@@ -1,0 +1,391 @@
+/* ==========================================================================
+   Bizz Fitness: estilos generales
+   Todos los colores, tamaños, espacios y radios están como variables acá abajo:
+   para ajustar la interfaz alcanza con cambiar estos valores.
+   Los estilos de cada componente están en componentes.css.
+   ========================================================================== */
+
+:root {
+  /* colores de la marca (salen del logo del moai cocinero) */
+  --color-marca: #f08a3c;
+  --color-marca-oscuro: #d96f22;
+  --color-marca-suave: #fde7d3;
+  --color-marca-texto: #c25f17;
+  --color-encabezado: #f6a56a;
+  --color-encabezado-fin: #f08a3c;
+  --color-cafe: #4c2102;
+  --color-cafe-claro: #67300a;
+  --color-crema: #f5e1c8;
+
+  /* colores de la interfaz (tema claro) */
+  --color-fondo: #fbf6ef;
+  --color-superficie: #ffffff;
+  --color-superficie-2: #f6efe6;
+  --color-borde: #eadfd2;
+  --color-texto: #2f2b27;
+  --color-texto-suave: #786f66;
+  --color-sombra: rgba(76, 33, 2, 0.08);
+
+  /* colores de estado */
+  --color-exito: #2f9e5b;
+  --color-exito-suave: #dff3e7;
+  --color-aviso: #c98a06;
+  --color-aviso-suave: #fcf0cf;
+  --color-peligro: #d64545;
+  --color-peligro-suave: #fbe3e3;
+  --color-info: #2f7fd1;
+  --color-info-suave: #e0eefb;
+
+  /* colores del gráfico de macronutrientes */
+  --color-proteina: #e0663a;
+  --color-carbohidrato: #f2b84b;
+  --color-grasa: #6b8f71;
+
+  /* tipografía */
+  --fuente: 'Roboto', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --tamano-texto: 16px;
+  --tamano-chico: 0.85rem;
+  --tamano-titulo: 2rem;
+  --tamano-titulo-marca: 2.6rem;
+  --tamano-numero-grande: 3rem;
+
+  /* espacios */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+
+  /* radios y medidas */
+  --radio-chico: 8px;
+  --radio: 14px;
+  --radio-grande: 22px;
+  --radio-pildora: 999px;
+  --ancho-maximo: 1180px;
+  --ancho-angosto: 760px;
+  --alto-control: 42px;
+  --tamano-logo: 96px;
+  --tamano-logo-movil: 64px;
+  --tamano-avatar: 34px;
+  --tamano-avatar-grande: 56px;
+  --ancho-minimo-tarjeta: 270px;
+
+  /* sombras y animaciones */
+  --sombra: 0 1px 2px var(--color-sombra), 0 6px 20px var(--color-sombra);
+  --sombra-elevada: 0 2px 6px var(--color-sombra), 0 18px 40px rgba(76, 33, 2, 0.16);
+  --transicion: 160ms ease;
+
+  color-scheme: light dark;
+}
+
+/* tema oscuro: se aplica solo si el sistema del usuario está en modo oscuro */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-marca-suave: #4a2c17;
+    --color-marca-texto: #ffc79c;
+    --color-encabezado: #5a3418;
+    --color-encabezado-fin: #3b2412;
+    --color-crema: #3a2c20;
+
+    --color-fondo: #171513;
+    --color-superficie: #221f1c;
+    --color-superficie-2: #2c2824;
+    --color-borde: #3a352f;
+    --color-texto: #f3ece3;
+    --color-texto-suave: #b3a89b;
+    --color-sombra: rgba(0, 0, 0, 0.35);
+
+    --color-exito: #5cc98a;
+    --color-exito-suave: #183526;
+    --color-aviso: #f0c14b;
+    --color-aviso-suave: #3a3016;
+    --color-peligro: #f07a7a;
+    --color-peligro-suave: #3d1d1d;
+    --color-info: #7ab4f0;
+    --color-info-suave: #182c40;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  font-family: var(--fuente);
+  font-weight: 400;
+  font-size: var(--tamano-texto);
+  line-height: 1.5;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.sin-scroll {
+  overflow: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  color: var(--color-texto);
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-marca) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- encabezado ---------- */
+
+.top {
+  color: white;
+  background: linear-gradient(135deg, var(--color-encabezado), var(--color-encabezado-fin));
+  box-shadow: 0 4px 18px var(--color-sombra);
+  position: relative;
+  z-index: 2;
+}
+
+.top-contenido {
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: var(--espacio-4) var(--espacio-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  flex-wrap: wrap;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  text-decoration: none;
+  color: white;
+  min-width: 0;
+}
+
+.logo {
+  border-radius: 70%;
+  object-fit: cover;
+}
+
+.marca .logo {
+  width: var(--tamano-logo);
+  height: var(--tamano-logo);
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 16px rgba(76, 33, 2, 0.25);
+  transition: transform var(--transicion);
+}
+
+.marca:hover .logo {
+  transform: rotate(-6deg) scale(1.04);
+}
+
+.marca-textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.marca-nombre {
+  font-size: var(--tamano-titulo-marca);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-shadow: 0 2px 8px rgba(76, 33, 2, 0.25);
+}
+
+.desc {
+  padding-top: var(--espacio-2);
+  font-size: 1.05rem;
+  font-weight: 500;
+  font-style: italic;
+  opacity: 0.92;
+}
+
+.sesion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  flex-wrap: wrap;
+}
+
+.sesion-usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-1) var(--espacio-3) var(--espacio-1) var(--espacio-1);
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: var(--radio-pildora);
+}
+
+.sesion-datos {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.sesion-datos small {
+  opacity: 0.85;
+}
+
+/* botones del encabezado (Registrarse / Iniciar sesión) */
+.button {
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: var(--radio-pildora);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--transicion), transform var(--transicion);
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button-claro {
+  background: rgba(255, 255, 255, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+}
+
+.button-claro:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.button-oscuro {
+  background: var(--color-cafe);
+}
+
+.button-oscuro:hover {
+  background: var(--color-cafe-claro);
+}
+
+/* menú de secciones */
+.navegacion {
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: 0 var(--espacio-4) var(--espacio-3);
+  display: flex;
+  gap: var(--espacio-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.navegacion::-webkit-scrollbar {
+  display: none;
+}
+
+.navegacion-enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-4);
+  border-radius: var(--radio-pildora);
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0.9;
+  transition: background var(--transicion), opacity var(--transicion);
+}
+
+.navegacion-enlace:hover {
+  background: rgba(255, 255, 255, 0.18);
+  opacity: 1;
+}
+
+.navegacion-enlace.activo {
+  background: white;
+  color: var(--color-cafe);
+  opacity: 1;
+  box-shadow: 0 2px 8px rgba(76, 33, 2, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  .navegacion-enlace.activo {
+    background: var(--color-marca);
+    color: white;
+  }
+}
+
+/* ---------- contenido y pie ---------- */
+
+.bottom {
+  flex: 1;
+  width: 100%;
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: var(--espacio-6) var(--espacio-5) var(--espacio-7);
+}
+
+.pie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-5);
+  color: var(--color-texto-suave);
+  font-size: var(--tamano-chico);
+  border-top: 1px solid var(--color-borde);
+}
+
+@media (max-width: 700px) {
+  :root {
+    --tamano-titulo: 1.6rem;
+    --tamano-titulo-marca: 1.9rem;
+    --tamano-numero-grande: 2.4rem;
+  }
+
+  .marca .logo {
+    width: var(--tamano-logo-movil);
+    height: var(--tamano-logo-movil);
+  }
+
+  .top-contenido,
+  .bottom {
+    padding-left: var(--espacio-4);
+    padding-right: var(--espacio-4);
+  }
+
+  .sesion-datos small {
+    display: none;
+  }
+}

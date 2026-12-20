@@ -8,6 +8,7 @@ GET http://localhost:3000/api/categorias/1
 ### Crear una categoría
 POST http://localhost:3000/api/categorias
 Content-Type: application/json
+
 {
     "nombre": "Premium",
     "descripcion": "Algunos beneficios"
@@ -16,6 +17,7 @@ Content-Type: application/json
 ### Modificar una categoría
 PUT http://localhost:3000/api/categorias/1
 Content-Type: application/json
+
 {
     "nombre": "Deluxe",
     "descripcion": "Algunos beneficios"
@@ -24,6 +26,7 @@ Content-Type: application/json
 ### Modificar parte de una categoría
 PATCH http://localhost:3000/api/categorias/1
 Content-Type: application/json
+
 {
     "descripcion": "Todos los beneficios"
 }

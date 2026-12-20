@@ -2,9 +2,13 @@
 
 GET http://localhost:3000/api/alimentos
 
-### obtener un alimento
+### listado filtrado: nombre, marca, rango de calorías cada 100 g y cantidad mínima de un nutriente cada 100 g
 
-get http://localhost:3000/api/alimentos/Pollo
+GET http://localhost:3000/api/alimentos?nombre=yog&caloriasMax=200&idNutriente=1&nutrienteMin=3
+
+### obtener un alimento (incluye sus nutrientes)
+
+get http://localhost:3000/api/alimentos/1
 
 ### crear un nuevo alimento
 
@@ -12,31 +16,41 @@ POST http://localhost:3000/api/alimentos
 Content-Type: application/json
 
 {
-  "id": 1,
   "nombre": "Yogurt",
   "marca": "La Serenísima",
   "presentacion": null,
-  "unidadMedida": "gramos"
+  "unidadMedida": "gramos",
+  "calorias": 63
 }
 ### Modificar elemento completo 
-put http://localhost:3000/api/alimentos/Yogurt
+put http://localhost:3000/api/alimentos/2
 Content-Type: application/json
 
 {
-  "nombre": "Yot", 
+  "nombre": "Yogurt", 
   "marca": "Sancor", 
   "presentacion": null, 
-  "unidadMedida": 123
-
+  "unidadMedida": "gramos",
+  "calorias": 70
 }
 ### Modificar parte de elemento
-PATCH http://localhost:3000/api/alimentos/Yogurt
+PATCH http://localhost:3000/api/alimentos/2
 Content-Type: application/json
 
 {
   "marca": "Sancor"
 
 }
+### calcular calorías por alimento-cantidad y el total
+POST http://localhost:3000/api/alimentos/calorias
+Content-Type: application/json
+
+{
+  "items": [
+    { "idAlimento": 1, "cantidad": 150 },
+    { "idAlimento": 2, "cantidad": 200 }
+  ]
+}
 ###
-DELETE http://localhost:3000/api/alimentos/Yogurt
+DELETE http://localhost:3000/api/alimentos/2
 Content-Type: application/json

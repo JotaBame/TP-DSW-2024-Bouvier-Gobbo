@@ -1,0 +1,39 @@
+### Obtener todos los precios
+GET http://localhost:3000/api/precios
+
+### Historial de precios de una categoría
+GET http://localhost:3000/api/precios?idCategoria=1
+
+### Obtener un precio
+GET http://localhost:3000/api/precios/1
+
+### Crear un precio (si no se manda fechaDesde, rige desde hoy)
+POST http://localhost:3000/api/precios
+Content-Type: application/json
+
+{
+  "idCategoria": 1,
+  "valor": 4500,
+  "fechaDesde": "2026-01-01"
+}
+
+### Modificar precio completo
+PUT http://localhost:3000/api/precios/1
+Content-Type: application/json
+
+{
+  "idCategoria": 1,
+  "valor": 5000,
+  "fechaDesde": "2026-01-01"
+}
+
+### Modificar parte del precio
+PATCH http://localhost:3000/api/precios/1
+Content-Type: application/json
+
+{
+  "valor": 5200
+}
+
+### Borrar precio
+DELETE http://localhost:3000/api/precios/1

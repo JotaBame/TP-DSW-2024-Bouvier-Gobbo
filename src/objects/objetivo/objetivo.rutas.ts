@@ -1,7 +1,10 @@
 import { Router } from "express"
 import { sanitizeObjetivoInput, findAll,findOne, add,update,deleteObjetivo} from "./objetivo.controlador.js"
+import { validarId } from "../../shared/sanitizar.js"
 
 export const objetivorouter = Router()
+
+objetivorouter.param("id", validarId)
 
 objetivorouter.get("/", findAll)
 objetivorouter.get("/:id", findOne)

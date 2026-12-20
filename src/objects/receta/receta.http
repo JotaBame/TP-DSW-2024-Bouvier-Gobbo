@@ -1,33 +1,37 @@
 
-### Obtener todas las recetas
+### Obtener todas las recetas (incluye autor, alimentos y calorías totales)
 GET http://localhost:3000/api/receta
 
-### Obtener una receta
+### Buscar recetas por nombre y/o autor
+GET http://localhost:3000/api/receta?nombre=tarta&idAutor=1
+
+### Obtener una receta (detalle completo)
 GET http://localhost:3000/api/receta/1
 
-### Crear una receta
+### Crear una receta (los alimentos se agregan después con /api/alimentoReceta)
 POST http://localhost:3000/api/receta
 Content-Type: application/json
+
 {
   "nombre": "Tarta de Arandanos",
   "Descripcion": "Rica tarta",
-  "idAutor": 1,
-  "idAlimentosReceta": [1]
+  "idAutor": 1
 }
 
 ### Modificar receta completa
 PUT http://localhost:3000/api/receta/1
 Content-Type: application/json
+
 {
   "nombre": "Tarta de Verdura",
   "Descripcion": "Tarta saludable",
-  "idAutor": 1,
-  "idAlimentosReceta": [1, 2]
+  "idAutor": 1
 }
 
 ### Modificar parte de la receta
 PATCH http://localhost:3000/api/receta/1
 Content-Type: application/json
+
 {
   "Descripcion": "Tarta muy saludable"
 }

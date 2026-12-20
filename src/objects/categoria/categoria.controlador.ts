@@ -1,6 +1,7 @@
 
 import { Request, Response, NextFunction } from "express";
 import { categoriaRepositorio } from "./categoria.repositorio.js";
+import { quitarIndefinidos } from "../../shared/sanitizar.js";
 
 const repositorio = new categoriaRepositorio();
 
@@ -10,6 +11,7 @@ export function sanitizeCategoriaInput(req: Request, res: Response, next: NextFu
         nombre: req.body.nombre,
         descripcion: req.body.descripcion
     };
+    quitarIndefinidos(req.body.sanitizedInput);
     next();
 }
 
@@ -33,9 +35,10 @@ export async function add(req: Request, res: Response) {
     res.status(201).send({ message: 'Categoría creada', categoria });
 }
 
-export async function update(id:string, req: Request, res: Response) {
+export async function update(req: Request, res: Response) {
     const input = req.body.sanitizedInput;
-    const categoria = await repositorio.update(input.id, input);
+    input.id = req.params.id;
+    const categoria = await repositorio.update(req.params.id, input);
     if (!categoria) {
         res.status(404).send({ message: 'Categoría no encontrada' });
         return;

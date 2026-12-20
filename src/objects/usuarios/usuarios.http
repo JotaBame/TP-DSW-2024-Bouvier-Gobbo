@@ -31,7 +31,7 @@ Content-Type: application/json
 
 }
 ### Modificar parte de elemento
-PATCH http://localhost:3000/api/usuarios/Facu
+PATCH http://localhost:3000/api/usuarios/2
 Content-Type: application/json
 
 {

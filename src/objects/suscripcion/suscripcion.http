@@ -1,0 +1,40 @@
+### Obtener todas las suscripciones
+GET http://localhost:3000/api/suscripciones
+
+### Suscripciones de un usuario (incluye si está activa)
+GET http://localhost:3000/api/suscripciones?idUsuario=1
+
+### Obtener una suscripción
+GET http://localhost:3000/api/suscripciones/1
+
+### Registrar una suscripción (fecha de fin y monto los calcula el sistema; sin fechaInicio empieza hoy)
+POST http://localhost:3000/api/suscripciones
+Content-Type: application/json
+
+{
+  "idUsuario": 1,
+  "idCategoria": 1
+}
+
+### Modificar suscripción completa
+PUT http://localhost:3000/api/suscripciones/1
+Content-Type: application/json
+
+{
+  "idUsuario": 1,
+  "idCategoria": 1,
+  "fechaInicio": "2026-01-01",
+  "fechaFin": "2026-01-31",
+  "monto": 4500
+}
+
+### Modificar parte de la suscripción
+PATCH http://localhost:3000/api/suscripciones/1
+Content-Type: application/json
+
+{
+  "fechaFin": "2026-02-15"
+}
+
+### Borrar (cancelar) suscripción
+DELETE http://localhost:3000/api/suscripciones/1

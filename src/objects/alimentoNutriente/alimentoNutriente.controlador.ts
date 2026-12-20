@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express"
-import { alimentoNutrienteRepositorio } from "./alimentoNutriente.repositorio"
+import { alimentoNutrienteRepositorio } from "./alimentoNutriente.repositorio.js"
+import { leerNumero, quitarIndefinidos } from "../../shared/sanitizar.js"
 
 const repositorio = new alimentoNutrienteRepositorio()
 
@@ -10,12 +11,14 @@ function sanitizeAlimentoNutrienteInput(req: Request, res: Response, next: NextF
     idNutriente: req.body.idNutriente,
     cantidad: req.body.cantidad
   }
+  quitarIndefinidos(req.body.sanitizedInput)
   next()
 }
 
 // CRUD functions
+//filtro opcional: ?idAlimento= para traer solo los valores nutricionales de un alimento
 async function findAll(req: Request, res: Response) {
-  const alimentoNutrientes = await repositorio.findAll();
+  const alimentoNutrientes = await repositorio.findAll({ idAlimento: leerNumero(req.query.idAlimento) });
   res.json({ alimentoNutrientes });
 }
 
@@ -36,7 +39,7 @@ async function add(req: Request, res: Response) {
 
 async function update(req: Request, res: Response) {
   req.body.sanitizedInput.id = req.params.id;
-  const alimentoNutriente = await repositorio.update(req.body.sanitizedInput.id, req.body.sanitizedInput);
+  const alimentoNutriente = await repositorio.update(req.params.id, req.body.sanitizedInput);
   if (!alimentoNutriente) {
     res.status(404).send({ message: 'AlimentoNutriente no encontrado' });
     return;

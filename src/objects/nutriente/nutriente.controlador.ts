@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express"
 import { nutrienteRepositorio } from "./nutriente.repositorio.js"
+import { quitarIndefinidos } from "../../shared/sanitizar.js"
 
 const repositorio = new nutrienteRepositorio()
 
@@ -9,6 +10,7 @@ function sanitizeNutrienteInput(req: Request, res: Response, next: NextFunction)
     nombre: req.body.nombre,
     unidadMedida: req.body.unidadMedida
   }
+  quitarIndefinidos(req.body.sanitizedInput)
   next()
 }
 
@@ -35,7 +37,7 @@ async function add(req: Request, res: Response) {
 
 async function update(req: Request, res: Response) {
   req.body.sanitizedInput.id = req.params.id;
-  const nutriente = await repositorio.update(req.body.sanitizedInput.id, req.body);
+  const nutriente = await repositorio.update(req.params.id, req.body.sanitizedInput);
   if (!nutriente) {
     res.status(404).send({ message: 'Nutriente no encontrado' });
     return;

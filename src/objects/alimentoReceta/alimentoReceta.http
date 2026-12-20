@@ -7,6 +7,7 @@ GET http://localhost:3000/api/alimentoReceta/1
 ### Crear un alimentoReceta
 POST http://localhost:3000/api/alimentoReceta
 Content-Type: application/json
+
 {
   "idAlimento": 1,
   "idRecetaAsociada": 1,
@@ -16,6 +17,7 @@ Content-Type: application/json
 ### Modificar alimentoReceta completo
 PUT http://localhost:3000/api/alimentoReceta/1
 Content-Type: application/json
+
 {
   "idAlimento": 2,
   "idRecetaAsociada": 2,
@@ -25,6 +27,7 @@ Content-Type: application/json
 ### Modificar parte del alimentoReceta
 PATCH http://localhost:3000/api/alimentoReceta/1
 Content-Type: application/json
+
 {
   "cantidadPorUnidad": 150
 }

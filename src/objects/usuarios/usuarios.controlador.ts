@@ -1,5 +1,6 @@
 import { Request, Response ,NextFunction } from "express"
 import { usuarioRepositorio } from "./usuarios.repositorio.js"
+import { quitarIndefinidos } from "../../shared/sanitizar.js"
 
 
 const repositorio = new usuarioRepositorio()
@@ -14,7 +15,7 @@ function sanitizeUsuarioInput(req: Request, res:Response, next:NextFunction){
     altura:req.body.altura,
     id: req.body.id
   }
- 
+  quitarIndefinidos(req.body.sanitizedInput)
   next()
 }
 
@@ -41,7 +42,7 @@ async function add(req: Request, res: Response) {
 
 async function update(req: Request, res: Response) {
   req.body.sanitizedInput.id = req.params.id;
-  const usuario = await repositorio.update(req.body.sanitizeUsuarioInput.id, req.body.sanitizedInput);
+  const usuario = await repositorio.update(req.params.id, req.body.sanitizedInput);
 
   if (!usuario) //no lo encontró
     {

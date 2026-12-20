@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express"
-import { alimentoRecetaRepositorio } from "./alimentoReceta.repositorio"
+import { alimentoRecetaRepositorio } from "./alimentoReceta.repositorio.js"
+import { leerNumero, quitarIndefinidos } from "../../shared/sanitizar.js"
 
 const repositorio = new alimentoRecetaRepositorio()
 
@@ -10,12 +11,14 @@ function sanitizeAlimentoRecetaInput(req: Request, res: Response, next: NextFunc
     idRecetaAsociada: req.body.idRecetaAsociada,
     cantidadPorUnidad: req.body.cantidadPorUnidad
   }
+  quitarIndefinidos(req.body.sanitizedInput)
   next()
 }
 
 // CRUD functions
+//filtro opcional: ?idRecetaAsociada= para traer solo los alimentos de una receta
 async function findAll(req: Request, res: Response) {
-  const alimentoRecetas = await repositorio.findAll();
+  const alimentoRecetas = await repositorio.findAll({ idRecetaAsociada: leerNumero(req.query.idRecetaAsociada) });
   res.json({ alimentoRecetas });
 }
 
@@ -36,7 +39,7 @@ async function add(req: Request, res: Response) {
 
 async function update(req: Request, res: Response) {
   req.body.sanitizedInput.id = req.params.id;
-  const alimentoReceta = await repositorio.update(req.body.sanitizedInput.id, req.body.sanitizedInput);
+  const alimentoReceta = await repositorio.update(req.params.id, req.body.sanitizedInput);
   if (!alimentoReceta) {
     res.status(404).send({ message: 'AlimentoReceta no encontrado' });
     return;

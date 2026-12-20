@@ -1,7 +1,10 @@
 import { Router } from "express"
 import { sanitizeAlimentoNutrienteInput, findAll, findOne, add, update, deleteAlimentoNutriente } from "./alimentoNutriente.controlador.js"
+import { validarId } from "../../shared/sanitizar.js"
 
 export const alimentoNutrienterouter = Router()
+
+alimentoNutrienterouter.param("id", validarId)
 
 alimentoNutrienterouter.get("/", findAll)
 alimentoNutrienterouter.get("/:id", findOne)

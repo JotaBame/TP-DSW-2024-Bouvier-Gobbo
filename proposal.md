@@ -2,7 +2,6 @@
 
 ## Grupo
 ### Integrantes
-* 52288 Facundo Gobbo
 * 50970 Juan Bouvier
 
 ### Repositorios

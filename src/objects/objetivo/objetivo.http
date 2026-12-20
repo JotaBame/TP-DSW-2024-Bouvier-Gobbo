@@ -1,33 +1,41 @@
 ### Obtener todos los objetivos
 GET http://localhost:3000/api/objetivos
 
+### Obtener los objetivos de un usuario
+GET http://localhost:3000/api/objetivos?idUsuario=1
+
 ### Obtener un objetivo
 GET http://localhost:3000/api/objetivos/1
 
-### crear un objetivo
+### crear un objetivo (tipo: 'Bajar de peso', 'Mantener peso' o 'Aumentar masa muscular')
 POST http://localhost:3000/api/objetivos
 Content-Type: application/json
+
 {
     "idUsuario": 1,
+    "tipo": "Bajar de peso",
     "pesoDeseado": 70,
     "fechaInicio": "2025-08-01",
     "fechaFin": "2025-12-31",
-    "recetasObjetivo": [1,2,3]
+    "recetasObjetivo": [1]
 }
 
 ### Modificar elemento completo
 PUT http://localhost:3000/api/objetivos/1
 Content-Type: application/json
+
 {
-    "idUsuario": 2,
+    "idUsuario": 1,
+    "tipo": "Mantener peso",
     "pesoDeseado": 65,
     "fechaInicio": "2025-09-01",
     "fechaFin": "2026-01-01",
-    "recetasObjetivo": [2,4]
+    "recetasObjetivo": [1]
 }
 ### Modificar parte de elemento
 PATCH http://localhost:3000/api/objetivos/1
 Content-Type: application/json
+
 {
   "pesoDeseado": 65
 }

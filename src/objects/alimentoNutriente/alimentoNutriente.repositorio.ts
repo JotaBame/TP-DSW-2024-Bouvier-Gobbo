@@ -1,21 +1,13 @@
 import { repositorio } from "../../shared/repositorio";
-import { AlimentoNutriente } from "./alimentoNutriente.entidad";
-import { pool } from "../../DB/conexiones-mysql";
+import { AlimentoNutriente } from "./alimentoNutriente.entidad.js";
+import { pool } from "../../DB/conexiones-mysql.js";
 
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 
-const alimentoNutrientes = [
-    new AlimentoNutriente(
-        1, // id
-        1, // idAlimento
-        [1, 2], // idNutriente
-        100 // cantidad
-    ),
-];
-
 export class alimentoNutrienteRepositorio implements repositorio<AlimentoNutriente> {
-    public async findAll(): Promise<AlimentoNutriente[] | undefined> {
-        const [alimentoNutrientes] = await pool.query('SELECT * FROM alimentoNutriente');
+    public async findAll(filtros: { idAlimento?: number } = {}): Promise<AlimentoNutriente[] | undefined> {
+        const where = filtros.idAlimento !== undefined ? 'WHERE idAlimento = ?' : '';
+        const [alimentoNutrientes] = await pool.query(`SELECT * FROM alimentoNutriente ${where} ORDER BY id`, [filtros.idAlimento]);
         return alimentoNutrientes as AlimentoNutriente[];
     }
     public async findOne(item: { id: string; }): Promise<AlimentoNutriente | undefined> {
@@ -28,13 +20,26 @@ export class alimentoNutrienteRepositorio implements repositorio<AlimentoNutrien
         return alimentoNutrientes[0] as AlimentoNutriente;
     }
     public async add(alimentoNutrienteInput: AlimentoNutriente): Promise<AlimentoNutriente | undefined> {
-        const [result] = await pool.query<ResultSetHeader>('INSERT INTO alimentoNutriente set ?', [alimentoNutrienteInput]);
+        //el id lo genera la base de datos
+        const { id, ...resto } = alimentoNutrienteInput;
+        const [result] = await pool.query<ResultSetHeader>('INSERT INTO alimentoNutriente set ?', [resto]);
+        alimentoNutrienteInput.id = result.insertId;
         return alimentoNutrienteInput;
     }
     public async update(id:string, item: AlimentoNutriente): Promise<AlimentoNutriente | undefined> {
-        throw new Error("Method not implemented.");
+        const alimentoNutrienteID = Number.parseInt(id);
+        const [result] = await pool.query<ResultSetHeader>('UPDATE alimentoNutriente SET ? WHERE id = ?', [item, alimentoNutrienteID]);
+        if (result.affectedRows === 0) {
+            return undefined;
+        }
+        return item;
     }
     public async delete(item: { id: string; }): Promise<AlimentoNutriente | undefined> {
-        throw new Error("Method not implemented.");
+        const id = Number.parseInt(item.id);
+        const [result] = await pool.query<ResultSetHeader>('DELETE FROM alimentoNutriente WHERE id = ?', [id]);
+        if (result.affectedRows === 0) {
+            return undefined;
+        }
+        return { id } as AlimentoNutriente;
     }
 }

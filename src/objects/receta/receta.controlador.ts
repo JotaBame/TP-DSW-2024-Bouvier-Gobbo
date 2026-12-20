@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express"
-import { recetaRepositorio } from "./receta.repositorio"
+import { recetaRepositorio } from "./receta.repositorio.js"
+import { leerNumero, leerTexto, quitarIndefinidos } from "../../shared/sanitizar.js"
 
 const repositorio = new recetaRepositorio()
 
@@ -11,12 +12,17 @@ function sanitizeRecetaInput(req: Request, res: Response, next: NextFunction) {
     idAutor: req.body.idAutor,
     idAlimentosReceta: req.body.idAlimentosReceta
   }
+  quitarIndefinidos(req.body.sanitizedInput)
   next()
 }
 
 // CRUD functions
+//listado con filtros opcionales: ?nombre= (búsqueda por nombre) y ?idAutor= (recetas creadas por un usuario)
 async function findAll(req: Request, res: Response) {
-  const recetas = await repositorio.findAll();
+  const recetas = await repositorio.findAll({
+    nombre: leerTexto(req.query.nombre),
+    idAutor: leerNumero(req.query.idAutor)
+  });
   res.json({ recetas });
 }
 

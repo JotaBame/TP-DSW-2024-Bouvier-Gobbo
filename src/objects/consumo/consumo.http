@@ -1,0 +1,52 @@
+### Diario de consumo: todos los registros
+GET http://localhost:3000/api/consumos
+
+### Registros de un usuario en un día
+GET http://localhost:3000/api/consumos?idUsuario=1&fecha=2026-12-19
+
+### Registros de un usuario en un rango de fechas
+GET http://localhost:3000/api/consumos?idUsuario=1&desde=2026-12-13&hasta=2026-12-19
+
+### Resumen de un día: por momento, total y meta del objetivo vigente (sin fecha = hoy)
+GET http://localhost:3000/api/consumos/dia?idUsuario=1&fecha=2026-12-19
+
+### Historial de los últimos días (sin hasta = hoy, sin dias = 7)
+GET http://localhost:3000/api/consumos/historial?idUsuario=1&dias=7
+
+### Un registro
+GET http://localhost:3000/api/consumos/1
+
+### Anotar un alimento (cantidad en su unidad de medida)
+POST http://localhost:3000/api/consumos
+Content-Type: application/json
+
+{
+  "idUsuario": 1,
+  "fecha": "2026-12-19",
+  "momento": "Merienda",
+  "idAlimento": 5,
+  "cantidad": 120
+}
+
+### Anotar una receta (cantidad = cuántas veces la receta; 0.5 es media)
+POST http://localhost:3000/api/consumos
+Content-Type: application/json
+
+{
+  "idUsuario": 1,
+  "fecha": "2026-12-19",
+  "momento": "Cena",
+  "idReceta": 1,
+  "cantidad": 0.5
+}
+
+### Cambiar la cantidad
+PATCH http://localhost:3000/api/consumos/1
+Content-Type: application/json
+
+{
+  "cantidad": 2
+}
+
+### Borrar un registro
+DELETE http://localhost:3000/api/consumos/1
