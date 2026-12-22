@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
     "incremental": true,
-    "target": "es2020",
-    "module": "ES2022",
-    "moduleResolution": "bundler",
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": "./src",

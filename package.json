@@ -3,7 +3,6 @@
   "devDependencies": {
     "@types/express": "5.0.2",
     "@types/node": "22.15.21",
-    "express": "^5.1.0",
     "tsc-watch": "6.0.4",
     "typescript": "5.1.3"
   },
@@ -11,17 +10,19 @@
   "main": "app.js",
   "scripts": {
     "build": "tsc -p ./tsconfig.json",
+    "start": "node ./dist/app.js",
+    
     "start:dev": "tsc-watch --noClear -p ./tsconfig.json --onSuccess \"node ./dist/app.js\""
   },
   "dependencies": {
-    "@mikro-orm/core": "6.4.16",
-    "@mikro-orm/mysql": "6.4.16",
-    "@mikro-orm/seeder": "6.4.16",
+    "@mikro-orm/cli": "^6.6.21",
+    "@mikro-orm/core": "^6.6.21",
+    "@mikro-orm/mysql": "^6.6.21",
+    "@mikro-orm/seeder": "^6.6.21",
     "@mikro-orm/sql-highlighter": "1.0.1",
-    "dependencies": "^0.0.1",
-    "mikro-orm": "^6.4.16",
+    "dotenv": "^18.0.10",
+    "express": "^5.1.0",
     "mysql2": "^3.14.3",
-    "pnpm": "^10.12.1",
     "reflect-metadata": "0.2.2"
   }
 }

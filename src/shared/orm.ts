@@ -1,27 +1,22 @@
-import { MikroORM } from "@mikro-orm/core";
-import { MySqlDriver } from "@mikro-orm/mysql";
-import { SqlHighlighter } from "@mikro-orm/sql-highlighter";
- 
+import 'dotenv/config';
+import { MikroORM } from '@mikro-orm/core';
+import { MySqlDriver } from '@mikro-orm/mysql';
+import { SqlHighlighter } from '@mikro-orm/sql-highlighter';
 
 export const orm = await MikroORM.init({
-  entities: ['dist/**/*.entidad.js'],
-  entitiesTs: ['src/**/*.entidad.ts'],
-  dbName: 'tp',
   driver: MySqlDriver,
-  clientUrl: 'mysql://dsw:1234@localhost:3306/tp',
+  entities: ['dist/**/*.entidad.js'], // compiled files
+  entitiesTs: ['src/**/*.entidad.ts'], // source files
+  clientUrl: process.env.DATABASE_URL,
   highlighter: new SqlHighlighter(),
-  debug: true,
+  debug: process.env.NODE_ENV !== 'production', // logs SQL queries outside production
   schemaGenerator: {
     disableForeignKeys: true,
     createForeignKeyConstraints: true,
     ignoreSchema: [],
   },
 });
+
 export const syncSchema = async () => {
-  const generator = orm.getSchemaGenerator();
-  /*   
-  await generator.dropSchema()
-  await generator.createSchema()
-  */
-  await generator.updateSchema();
+  await orm.schema.updateSchema({ safe: true }); // true = never drop tables or columns); // changes your tables to match the entities
 };
