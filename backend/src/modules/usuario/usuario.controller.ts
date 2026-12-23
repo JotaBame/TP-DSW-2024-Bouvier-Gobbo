@@ -7,6 +7,7 @@ import type { ParamId } from '../../shared/http/esquemas-comunes.js';
 import { Rol, Usuario } from './usuario.entity.js';
 import { crearUsuario } from './usuario.service.js';
 import { presentarUsuario } from './usuario.presentar.js';
+import { Dieta } from '../dieta/dieta.entity.js';
 import { caloriasDiariasDe } from '../dieta/dieta.service.js';
 import type { DatosCrearUsuario } from './usuario.schemas.js';
 
@@ -43,8 +44,13 @@ export async function modificar(_req: Request, res: Response) {
 export async function eliminar(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
   if (id === idUsuarioActual(res.locals)) throw new ErrorHttp(400, 'No podés borrar tu propia cuenta de admin.');
-  const em = orm().em;
-  await em.remove(await em.findOneOrFail(Usuario, id)).flush();
+  const usuario = await orm().em.findOneOrFail(Usuario, id);
+  // Primero sus dietas (se llevan sus lugares del calendario), porque esos lugares
+  // apuntan a comidas; después el usuario, que se lleva sus comidas.
+  await orm().em.transactional(async (em) => {
+    await em.nativeDelete(Dieta, { usuario: id });
+    await em.nativeDelete(Usuario, { id: usuario.id });
+  });
   res.status(204).end();
 }
 

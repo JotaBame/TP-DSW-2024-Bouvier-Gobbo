@@ -234,7 +234,7 @@ export function ComidaFormPage() {
         onConfirmar={borrar}
         onCancelar={() => setConfirmarBorrado(false)}
       >
-        Si está en alguna dieta, también sale de ese día.
+        Si está en alguna dieta, primero sacala de ahí.
       </Dialogo>
     </>
   );

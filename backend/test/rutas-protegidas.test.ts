@@ -94,3 +94,35 @@ describe('caso de uso: usuario arma comida', () => {
     expect(res.body.detalles.length).toBeGreaterThan(0);
   });
 });
+
+describe('casos de uso: dieta y seguimiento', () => {
+  it('arma una dieta para todos los días, la marca consumida y suma las calorías del día', async () => {
+    const token = await login('usuario@test.com', 'usuario12345');
+    const comidas = await request(app).get('/api/comidas').set('Authorization', `Bearer ${token}`).expect(200);
+    const comidaId = comidas.body.datos[0].id;
+
+    const dieta = await request(app)
+      .post('/api/dietas')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ pesoObjetivo: 58, objetivoDieta: 'Bajar', comidas: [{ comidaId, diaSemana: 'todos', horario: '08:00' }] })
+      .expect(201);
+    expect(dieta.body.datos.cantidadComidas).toBe(7);
+    await request(app).post(`/api/dietas/${dieta.body.datos.id}/seleccionar`).set('Authorization', `Bearer ${token}`).expect(200);
+
+    // 2026-12-21 es lunes.
+    const antes = await request(app).get('/api/seguimiento?fecha=2026-12-21').set('Authorization', `Bearer ${token}`).expect(200);
+    expect(antes.body.datos.caloriasDiarias).toBe(194.5);
+    const lugar = antes.body.datos.comidas[0].comidaDietaId;
+    await request(app).put(`/api/seguimiento/${lugar}`).set('Authorization', `Bearer ${token}`).send({ consumida: true }).expect(200);
+    const despues = await request(app).get('/api/seguimiento?fecha=2026-12-21').set('Authorization', `Bearer ${token}`).expect(200);
+    expect(despues.body.datos.caloriasConsumidas).toBe(194.5);
+    expect(despues.body.datos.porcentajeDeComidas).toBe(100);
+  });
+
+  it('el admin puede borrar a un usuario que tiene comidas en una dieta', async () => {
+    const tokenAdmin = await login('admin@test.com', 'admin12345');
+    const usuarios = await request(app).get('/api/usuarios?rol=usuario').set('Authorization', `Bearer ${tokenAdmin}`).expect(200);
+    const id = usuarios.body.datos.find((u: { email: string }) => u.email === 'usuario@test.com').id;
+    await request(app).delete(`/api/usuarios/${id}`).set('Authorization', `Bearer ${tokenAdmin}`).expect(204);
+  });
+});
