@@ -1,33 +1,24 @@
-# coverage reports
-coverage
+# dependencias
+node_modules/
 
-# API keys and secrets
+# compilados y cachés
+dist/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+
+# variables de entorno (nunca se suben; usá los .env.example)
 .env
+.env.*
+!.env.example
 
-# dependency directory
-node_modules/**/*
-
-# OS metadata
+# sistema operativo
 .DS_Store
 Thumbs.db
 
-# ignore built ts files
-dist/**/*
-
-# vscode
+# VS Code: se comparten solo estos archivos
 .vscode/*
 !.vscode/settings.json
-!.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-!.vscode/*.code-snippets
-
-## local jistory for vscode
-.history/
-
-## built vscode extensions
-*.vsix
-
-.tsconfig.tsbuildinfo
-
-.env
