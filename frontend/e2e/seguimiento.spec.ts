@@ -1,8 +1,8 @@
 // Recorre el caso de uso "Usuario realiza seguimiento" con el usuario demo.
 import { expect, test } from '@playwright/test';
 
-/** Usuario que crea el script datos-demo del backend. */
-const DEMO = { email: 'demo@bizzfitness.local', contraseña: 'demo12345' };
+/** Usuario de la dieta Volumen que carga el seeder del backend (backend/src/seeders). */
+const DEMO = { email: 'volumen@bizzfitness.local', contraseña: 'Volumen123' };
 
 test('el usuario entra, ve las comidas de hoy y marca una como consumida', async ({ page }) => {
   await page.goto('/login');

@@ -7,6 +7,7 @@ import { RequestContext } from '@mikro-orm/core';
 import { env } from './config/env.js';
 import { orm } from './shared/db/orm.js';
 import { manejarErrores, rutaInexistente } from './shared/http/errores.js';
+import { leerZonaHoraria } from './shared/http/zona-horaria.js';
 import { rutasAuth } from './modules/auth/auth.routes.js';
 import { rutasUsuarios } from './modules/usuario/usuario.routes.js';
 import { rutasNutrientes } from './modules/nutriente/nutriente.routes.js';
@@ -24,6 +25,8 @@ export function crearApp() {
   // Solo los orígenes de CORS_ORIGINS pueden llamar a la API desde un navegador.
   app.use(cors({ origin: env.CORS_ORIGINS }));
   app.use(express.json({ limit: LIMITE_BODY }));
+  // Zona horaria del cliente, para saber qué día es "hoy" para él.
+  app.use(leerZonaHoraria);
 
   // Para comprobar que el servidor está vivo (lo usa el hosting).
   app.get('/salud', (_req, res) => {

@@ -36,7 +36,9 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 4. Copiar `frontend/.env.example` como `frontend/.env`.
 5. Crear las tablas con las migraciones: `pnpm --filter backend migration:up`
 6. Crear el primer administrador (usa `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`): `pnpm --filter backend admin:crear`
-7. Opcional, datos de prueba (alimentos, comidas y una dieta del usuario `demo@bizzfitness.local`, contraseña `demo12345`): `pnpm --filter backend datos:demo`
+7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): alimentos, nutrientes y dos usuarios, cada uno con sus comidas y su dieta:
+   * `volumen@bizzfitness.local`, contraseña `Volumen123`: dieta de Volumen, con las mismas comidas todos los días y snacks que cambian según el día.
+   * `definicion@bizzfitness.local`, contraseña `Definicion123`: dieta de Definición, con un menú distinto cada día.
 8. Levantar todo, cada uno en su terminal:
    * `pnpm dev:back` (API en http://localhost:3000)
    * `pnpm dev:front` (app en http://localhost:5173)
@@ -65,5 +67,6 @@ El servidor también aplica las pendientes al arrancar.
 ## Login y roles
 
 * Al iniciar sesión la API devuelve un token JWT. El front lo guarda y lo manda en cada pedido en el encabezado `Authorization: Bearer <token>`.
+* La contraseña tiene que tener al menos 8 caracteres, una mayúscula, una minúscula y un número. Al cambiarla, la nueva tiene que ser distinta de la actual.
 * La contraseña se guarda con bcrypt (un hash), nunca tal cual.
 * Hay dos roles: `admin` gestiona alimentos, nutrientes y usuarios; `usuario` gestiona sus comidas y sus dietas.

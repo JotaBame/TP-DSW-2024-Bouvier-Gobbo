@@ -1,5 +1,5 @@
 // Test end-to-end: abre la app en un navegador de verdad.
-// Antes de correrlo: backend levantado con los datos demo (pnpm --filter backend datos:demo).
+// Antes de correrlo: backend levantado con los datos demo (pnpm --filter backend seeder:run).
 import { defineConfig, devices } from '@playwright/test';
 
 /** Dirección del front mientras corre el test. */

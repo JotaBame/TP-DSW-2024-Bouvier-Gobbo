@@ -19,6 +19,12 @@ export const CANTIDAD_BASE: Record<UnidadAlimento, number> = {
   [UnidadAlimento.UNIDAD]: 1,
 };
 
+/** Tope de calorías de un alimento, cada 100 g, cada 100 ml o por unidad. */
+export const KCAL_MAXIMAS = 10000;
+
+/** Cuántas unidades de un alimento "por unidad" puede llevar una comida como máximo (por ejemplo, huevos). */
+export const UNIDADES_MAXIMAS_POR_COMIDA = 100;
+
 @Entity()
 export class Alimento extends EntidadBase {
   @Property({ type: 'string', length: 100 })
@@ -38,8 +44,8 @@ export class Alimento extends EntidadBase {
 
   // imagen: pendiente hasta que lo confirme el profesor.
 
-  /** Calorías cada 100 g, cada 100 ml o por unidad (ver CANTIDAD_BASE). */
-  @Property({ type: 'decimal', precision: 7, scale: 2, runtimeType: 'number' })
+  /** Calorías cada 100 g, cada 100 ml o por unidad (ver CANTIDAD_BASE). Enteras: las kcal no llevan decimales. */
+  @Property({ type: 'integer' })
   kcalCada100g!: number;
 
   /**

@@ -3,6 +3,8 @@
 
 const URL_API = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const CLAVE_TOKEN = 'bizz.token';
+/** Por ejemplo "America/Argentina/Buenos_Aires". */
+const ZONA_HORARIA_NAVEGADOR = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** Error de una llamada a la API, con el código HTTP y el mensaje para mostrar. */
 export class ErrorApi extends Error {
@@ -38,6 +40,8 @@ async function pedir<T>(metodo: string, ruta: string, opciones: { body?: unknown
   const encabezados: Record<string, string> = {};
   const t = token.leer();
   if (t) encabezados.Authorization = `Bearer ${t}`;
+  // Zona horaria del navegador, para que el backend sepa qué día es "hoy" para el usuario.
+  encabezados['X-Zona-Horaria'] = ZONA_HORARIA_NAVEGADOR;
   if (opciones.body !== undefined) encabezados['Content-Type'] = 'application/json';
 
   let respuesta: Response;

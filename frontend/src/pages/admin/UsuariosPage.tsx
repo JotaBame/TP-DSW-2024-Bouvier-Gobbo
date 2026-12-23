@@ -90,7 +90,7 @@ export function UsuariosPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <Campo etiqueta="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={errores.email} />
-              <Campo etiqueta="Contraseña" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={contraseña} onChange={(e) => setContraseña(e.target.value)} error={errores.contraseña} />
+              <Campo etiqueta="Contraseña" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={contraseña} onChange={(e) => setContraseña(e.target.value)} error={errores.contraseña} ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número." />
               <Selector etiqueta="Rol" value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
                 <option value="admin">Administrador</option>
                 <option value="usuario">Usuario</option>

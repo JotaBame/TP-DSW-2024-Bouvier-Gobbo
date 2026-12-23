@@ -44,7 +44,10 @@ export const nutrientesServicio = {
   listar: (tipo?: TipoNutriente) => api.get<Nutriente[]>('/api/nutrientes', { tipo }),
   crear: (datos: Omit<Nutriente, 'id'>) => api.post<Nutriente>('/api/nutrientes', datos),
   modificar: (id: number, datos: Omit<Nutriente, 'id'>) => api.put<Nutriente>(`/api/nutrientes/${id}`, datos),
-  eliminar: (id: number) => api.delete(`/api/nutrientes/${id}`),
+  /** Alimentos que lo tienen cargado (para mostrarlos antes de borrar). */
+  alimentosQueLoUsan: (id: number) => api.get<{ id: number; nombre: string; marca: string }[]>(`/api/nutrientes/${id}/alimentos`),
+  /** Con sacarDeAlimentos, primero lo saca de los alimentos que lo usan. */
+  eliminar: (id: number, sacarDeAlimentos = false) => api.delete(`/api/nutrientes/${id}`, { sacarDeAlimentos: sacarDeAlimentos || undefined }),
 };
 
 export interface FiltroAlimentos {

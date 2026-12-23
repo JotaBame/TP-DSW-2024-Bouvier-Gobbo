@@ -14,8 +14,8 @@ import { erroresPorCampo } from '../../lib/errores';
 import { DIAS, formatearKcal, NOMBRE_DIA } from '../../lib/formato';
 import type { DiaOTodos, DiaSemana } from '../../models';
 
-/** Un lugar del calendario. "clave" identifica la fila en pantalla aunque todavía no tenga id. */
-interface Lugar {
+/** Una ComidaDieta en el formulario. "clave" identifica la fila en pantalla aunque todavía no tenga id. */
+interface FilaComidaDieta {
   clave: string;
   id?: number;
   comidaId: number;
@@ -40,7 +40,7 @@ export function DietaFormPage() {
 
   const [pesoObjetivo, setPesoObjetivo] = useState('');
   const [objetivoDieta, setObjetivoDieta] = useState('');
-  const [lugares, setLugares] = useState<Lugar[]>([]);
+  const [filas, setFilas] = useState<FilaComidaDieta[]>([]);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
 
@@ -53,7 +53,7 @@ export function DietaFormPage() {
     if (!dieta.datos) return;
     setPesoObjetivo(String(dieta.datos.pesoObjetivo));
     setObjetivoDieta(dieta.datos.objetivoDieta);
-    setLugares(dieta.datos.semana.flatMap((d) => d.comidas.map((c) => ({ clave: `id-${c.id}`, id: c.id, comidaId: c.comidaId, diaSemana: d.diaSemana, horario: c.horario }))));
+    setFilas(dieta.datos.semana.flatMap((d) => d.comidas.map((c) => ({ clave: `id-${c.id}`, id: c.id, comidaId: c.comidaId, diaSemana: d.diaSemana, horario: c.horario }))));
   }, [dieta.datos]);
 
   const comidaPorId = useMemo(() => new Map((comidas.datos ?? []).map((c) => [c.id, c])), [comidas.datos]);
@@ -62,16 +62,16 @@ export function DietaFormPage() {
     if (!nuevaComida) return;
     // "Todos los días" crea una fila por día; después cada día se puede cambiar por separado.
     const dias = nuevoDia === 'todos' ? DIAS : [nuevoDia];
-    setLugares([...lugares, ...dias.map((diaSemana) => ({ clave: nuevaClave(), comidaId: Number(nuevaComida), diaSemana, horario: nuevoHorario }))]);
+    setFilas([...filas, ...dias.map((diaSemana) => ({ clave: nuevaClave(), comidaId: Number(nuevaComida), diaSemana, horario: nuevoHorario }))]);
   }
 
-  const cambiarHorario = (clave: string, horario: string) => setLugares(lugares.map((l) => (l.clave === clave ? { ...l, horario } : l)));
-  const sacar = (clave: string) => setLugares(lugares.filter((l) => l.clave !== clave));
+  const cambiarHorario = (clave: string, horario: string) => setFilas(filas.map((l) => (l.clave === clave ? { ...l, horario } : l)));
+  const sacar = (clave: string) => setFilas(filas.filter((l) => l.clave !== clave));
 
   async function guardar(e: FormEvent) {
     e.preventDefault();
     setErrores({});
-    if (lugares.length === 0) {
+    if (filas.length === 0) {
       setErrores({ comidas: 'Agregá al menos una comida a la semana.' });
       return;
     }
@@ -79,7 +79,7 @@ export function DietaFormPage() {
     const datos = {
       pesoObjetivo: Number(pesoObjetivo),
       objetivoDieta,
-      comidas: lugares.map(({ id: idLugar, comidaId, diaSemana, horario }) => ({ id: idLugar, comidaId, diaSemana, horario })),
+      comidas: filas.map(({ id: idComidaDieta, comidaId, diaSemana, horario }) => ({ id: idComidaDieta, comidaId, diaSemana, horario })),
     };
     try {
       if (esNueva) await dietasServicio.crear(datos);
@@ -143,7 +143,7 @@ export function DietaFormPage() {
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
           {DIAS.map((dia) => {
-            const delDia = lugares.filter((l) => l.diaSemana === dia).sort((a, b) => a.horario.localeCompare(b.horario));
+            const delDia = filas.filter((l) => l.diaSemana === dia).sort((a, b) => a.horario.localeCompare(b.horario));
             const calorias = delDia.reduce((t, l) => t + (comidaPorId.get(l.comidaId)?.calorias ?? 0), 0);
             return (
               <Tarjeta key={dia} className="flex flex-col p-3">

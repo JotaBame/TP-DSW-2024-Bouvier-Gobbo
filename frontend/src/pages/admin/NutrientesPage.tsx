@@ -25,6 +25,8 @@ export function NutrientesPage() {
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
   const [aBorrar, setABorrar] = useState<Nutriente | null>(null);
+  /** Alimentos que usan el nutriente a borrar. null mientras se cargan. */
+  const [usos, setUsos] = useState<{ id: number; nombre: string; marca: string }[] | null>(null);
   const [borrando, setBorrando] = useState(false);
 
   function abrir(n?: Nutriente) {
@@ -51,12 +53,24 @@ export function NutrientesPage() {
     }
   }
 
+  /** Abre la confirmación y busca qué alimentos lo usan, para mostrarlos. */
+  async function pedirBorrado(n: Nutriente) {
+    setABorrar(n);
+    setUsos(null);
+    try {
+      setUsos(await nutrientesServicio.alimentosQueLoUsan(n.id));
+    } catch (err) {
+      setABorrar(null);
+      avisar('error', mensajeDeError(err));
+    }
+  }
+
   async function borrar() {
-    if (!aBorrar) return;
+    if (!aBorrar || usos === null) return;
     setBorrando(true);
     try {
-      await nutrientesServicio.eliminar(aBorrar.id);
-      avisar('exito', 'Nutriente borrado.');
+      await nutrientesServicio.eliminar(aBorrar.id, usos.length > 0);
+      avisar('exito', usos.length > 0 ? `Nutriente sacado de ${usos.length} alimento(s) y borrado.` : 'Nutriente borrado.');
       setABorrar(null);
       await recargar();
     } catch (err) {
@@ -114,7 +128,7 @@ export function NutrientesPage() {
                   <button type="button" onClick={() => abrir(n)} aria-label={`Editar ${n.nombre}`} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
                     <Pencil className="size-4" />
                   </button>
-                  <button type="button" onClick={() => setABorrar(n)} aria-label={`Borrar ${n.nombre}`} className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                  <button type="button" onClick={() => void pedirBorrado(n)} aria-label={`Borrar ${n.nombre}`} className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
                     <Trash2 className="size-4" />
                   </button>
                 </li>
@@ -123,8 +137,31 @@ export function NutrientesPage() {
           </ul>
         </Tarjeta>
       )}
-      <Dialogo abierto={aBorrar !== null} titulo={`¿Borrar ${aBorrar?.nombre ?? ''}?`} textoConfirmar="Borrar" peligroso cargando={borrando} onConfirmar={borrar} onCancelar={() => setABorrar(null)}>
-        Si algún alimento lo tiene cargado, no se puede borrar.
+      <Dialogo
+        abierto={aBorrar !== null}
+        titulo={`¿Borrar ${aBorrar?.nombre ?? ''}?`}
+        textoConfirmar={usos && usos.length > 0 ? 'Sacar de todos y borrar' : 'Borrar'}
+        peligroso
+        cargando={borrando || usos === null}
+        onConfirmar={borrar}
+        onCancelar={() => setABorrar(null)}
+      >
+        {usos === null ? (
+          'Buscando qué alimentos lo usan...'
+        ) : usos.length === 0 ? (
+          'Ningún alimento lo usa.'
+        ) : (
+          <>
+            <p>Lo usan estos alimentos. Si confirmás, se saca de todos y se borra:</p>
+            <ul className="mt-2 max-h-48 list-disc overflow-y-auto pl-5">
+              {usos.map((a) => (
+                <li key={a.id}>
+                  {a.nombre} <span className="text-slate-400">({a.marca})</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </Dialogo>
     </>
   );

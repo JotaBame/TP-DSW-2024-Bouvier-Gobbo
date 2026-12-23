@@ -5,8 +5,8 @@ import type { EntityManager, FilterQuery } from '@mikro-orm/core';
 import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp, noEncontrado } from '../../shared/http/errores.js';
 import { idUsuarioActual } from '../../shared/auth/middlewares.js';
-import type { ParamId } from '../../shared/http/esquemas-comunes.js';
-import { Alimento } from '../alimento/alimento.entity.js';
+import type { ParamId } from '../../shared/http/schemas-comunes.js';
+import { Alimento, UnidadAlimento, UNIDADES_MAXIMAS_POR_COMIDA } from '../alimento/alimento.entity.js';
 import { ComidaDieta } from '../dieta/comida-dieta.entity.js';
 import { Comida } from './comida.entity.js';
 import { AlimentoComida } from './alimento-comida.entity.js';
@@ -26,9 +26,9 @@ export async function buscarComidaPropia(em: EntityManager, id: number, idUsuari
 
 export async function listar(_req: Request, res: Response) {
   const { nombre, vegana, vegetariana, nutriente } = res.locals.query as FiltroComidas;
-  const donde: FilterQuery<Comida> = { usuario: idUsuarioActual(res.locals) };
-  if (nombre) donde.nombre = { $like: `%${nombre.replace(/[\\%_]/g, '\\$&')}%` };
-  const comidas = await orm().em.find(Comida, donde, { populate: ['alimentos.alimento.nutrientes'], orderBy: { nombre: 'asc' } });
+  const where: FilterQuery<Comida> = { usuario: idUsuarioActual(res.locals) };
+  if (nombre) where.nombre = { $like: `%${nombre.replace(/[\\%_]/g, '\\$&')}%` };
+  const comidas = await orm().em.find(Comida, where, { populate: ['alimentos.alimento.nutrientes'], orderBy: { nombre: 'asc' } });
 
   // Los filtros miran los alimentos de cada comida. Una comida sin alimentos no es vegana ni vegetariana.
   const filtradas = comidas.filter((c) => {
@@ -54,6 +54,15 @@ async function sincronizarAlimentos(em: EntityManager, comida: Comida, lista: No
   const nuevos = [...pedidos.keys()].filter((id) => !yaEstan.has(id));
   const disponibles = await em.find(Alimento, { id: { $in: nuevos }, activo: true });
   if (disponibles.length !== nuevos.length) throw new ErrorHttp(400, 'Algún alimento de la lista no existe o fue dado de baja.');
+
+  // Los alimentos que van por unidad (por ejemplo, huevos) tienen un tope por comida.
+  const deLaComida = [...comida.alimentos.getItems().map((ac) => ac.alimento), ...disponibles];
+  for (const alimento of deLaComida) {
+    const cantidad = pedidos.get(alimento.id);
+    if (alimento.unidadMedida === UnidadAlimento.UNIDAD && cantidad !== undefined && cantidad > UNIDADES_MAXIMAS_POR_COMIDA) {
+      throw new ErrorHttp(400, `${alimento.nombre} va por unidad: una comida puede llevar hasta ${UNIDADES_MAXIMAS_POR_COMIDA}.`);
+    }
+  }
 
   for (const actual of comida.alimentos.getItems()) {
     const cantidadUnidad = pedidos.get(actual.alimento.id);
@@ -94,7 +103,9 @@ export async function eliminar(_req: Request, res: Response) {
   const em = orm().em;
   const comida = await buscarComidaPropia(em, id, idUsuarioActual(res.locals));
   const enDietas = await em.count(ComidaDieta, { comida });
-  if (enDietas > 0) throw new ErrorHttp(409, `No se puede borrar: está en ${enDietas} lugar(es) de tus dietas. Sacala de ahí primero.`);
+  if (enDietas > 0) {
+    throw new ErrorHttp(409, `No se puede borrar: aparece ${enDietas} ${enDietas === 1 ? 'vez' : 'veces'} en tus dietas. Sacala de ahí primero.`);
+  }
   await em.remove(comida).flush();
   res.status(204).end();
 }

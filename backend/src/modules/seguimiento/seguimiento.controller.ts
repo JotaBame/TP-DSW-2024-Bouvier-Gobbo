@@ -6,6 +6,7 @@ import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp } from '../../shared/http/errores.js';
 import { idUsuarioActual } from '../../shared/auth/middlewares.js';
 import { diaSemanaDe, hoyIso } from '../../shared/fechas.js';
+import { zonaHorariaDe } from '../../shared/http/zona-horaria.js';
 import { porcentaje, redondear } from '../calorias/calorias.js';
 import { kcalTotal, tieneAlimentosDadosDeBaja } from '../comida/comida.presentar.js';
 import { ComidaDieta } from '../dieta/comida-dieta.entity.js';
@@ -13,7 +14,7 @@ import { buscarDietaSeleccionada } from '../dieta/dieta.service.js';
 
 /** Resumen del día: las comidas de hoy en la dieta seleccionada, cuáles se consumieron y las calorías. */
 export async function resumenDelDia(_req: Request, res: Response) {
-  const fecha = (res.locals.query as { fecha?: string }).fecha ?? hoyIso();
+  const fecha = (res.locals.query as { fecha?: string }).fecha ?? hoyIso(zonaHorariaDe(res.locals));
   const diaSemana = diaSemanaDe(fecha);
   const dieta = await buscarDietaSeleccionada(orm().em, idUsuarioActual(res.locals));
 
@@ -58,9 +59,10 @@ export async function marcar(_req: Request, res: Response) {
   const { comidaDietaId } = res.locals.params as { comidaDietaId: number };
   const { consumida } = res.locals.body as { consumida: boolean };
   const em = orm().em;
-  const lugar = await em.findOne(ComidaDieta, { id: comidaDietaId, dieta: { usuario: idUsuarioActual(res.locals) } });
-  if (!lugar) throw new ErrorHttp(404, 'Esa comida no está en tus dietas.');
-  lugar.consumida = consumida;
+  // Solo busca entre las dietas del usuario logueado: así nadie puede marcar comidas de otro.
+  const comidaDieta = await em.findOne(ComidaDieta, { id: comidaDietaId, dieta: { usuario: idUsuarioActual(res.locals) } });
+  if (!comidaDieta) throw new ErrorHttp(404, 'Esa comida no está en tus dietas.');
+  comidaDieta.consumida = consumida;
   await em.flush();
   res.json({ datos: { comidaDietaId, consumida } });
 }

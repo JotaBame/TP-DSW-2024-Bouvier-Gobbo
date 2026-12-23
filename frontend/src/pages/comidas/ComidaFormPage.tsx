@@ -29,6 +29,9 @@ interface Fila {
 }
 
 /** Cantidad que se propone al agregar un alimento: 100 g / 100 ml o 1 unidad. */
+/** Cuántas unidades de un alimento "por unidad" puede llevar una comida (igual que en el backend). */
+const UNIDADES_MAXIMAS_POR_COMIDA = 100;
+
 const cantidadInicial = (unidad: UnidadAlimento) => (unidad === 'unidad' ? '1' : '100');
 
 const caloriasDeFila = (f: Fila) => ((Number(f.cantidadUnidad) || 0) / f.cantidadBase) * f.kcalCada100g;
@@ -179,6 +182,7 @@ export function ComidaFormPage() {
                       <input
                         type="number"
                         min="0.1"
+                        max={f.unidadMedida === 'unidad' ? UNIDADES_MAXIMAS_POR_COMIDA : undefined}
                         step="any"
                         required
                         value={f.cantidadUnidad}

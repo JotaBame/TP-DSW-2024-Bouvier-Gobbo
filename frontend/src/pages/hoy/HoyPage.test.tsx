@@ -17,10 +17,10 @@ function resumen(consumida: boolean): ResumenDelDia {
     dieta: { id: 1, objetivoDieta: 'Comer ordenado' },
     comidas: [
       { comidaDietaId: 7, comidaId: 1, nombre: 'Desayuno de avena', horario: '08:00', calorias: 371, consumida, tieneAlimentosDadosDeBaja: false },
-      { comidaDietaId: 8, comidaId: 2, nombre: 'Pollo con arroz', horario: '13:00', calorias: 589.5, consumida: false, tieneAlimentosDadosDeBaja: true },
+      { comidaDietaId: 8, comidaId: 2, nombre: 'Pollo con arroz', horario: '13:00', calorias: 590, consumida: false, tieneAlimentosDadosDeBaja: true },
     ],
     caloriasConsumidas: consumida ? 371 : 0,
-    caloriasDiarias: 960.5,
+    caloriasDiarias: 961,
     comidasConsumidas: consumida ? 1 : 0,
     comidasDelDia: 2,
     porcentajeDeComidas: consumida ? 50 : 0,

@@ -1,7 +1,20 @@
 import type { DiaSemana } from '../modules/dieta/comida-dieta.entity.js';
 
-/** Zona horaria para saber qué día es "hoy" si el cliente no lo manda. */
+/**
+ * Zona horaria de respaldo, solo si el cliente no manda la suya (encabezado X-Zona-Horaria)
+ * o manda una que no existe. El servidor no puede saber dónde está cada usuario.
+ */
 export const ZONA_HORARIA = 'America/Argentina/Buenos_Aires';
+
+/** true si es una zona horaria que existe, por ejemplo "America/Argentina/Buenos_Aires". */
+export function esZonaHorariaValida(zona: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-CA', { timeZone: zona });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Fecha de hoy como AAAA-MM-DD en la zona horaria indicada. */
 export function hoyIso(zona = ZONA_HORARIA): string {

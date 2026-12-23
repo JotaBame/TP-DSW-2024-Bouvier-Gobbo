@@ -18,7 +18,7 @@
     "migration:down": "tsx src/scripts/migraciones.ts deshacer",
     "migration:up:prod": "node dist/scripts/migraciones.js aplicar",
     "admin:crear": "tsx src/scripts/crear-admin.ts",
-    "datos:demo": "tsx src/scripts/datos-demo.ts",
+    "seeder:run": "tsx src/scripts/seeder.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -26,6 +26,7 @@
     "@mikro-orm/core": "6.6.21",
     "@mikro-orm/migrations": "6.6.21",
     "@mikro-orm/mysql": "6.6.21",
+    "@mikro-orm/seeder": "6.6.21",
     "@mikro-orm/sql-highlighter": "1.0.1",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",

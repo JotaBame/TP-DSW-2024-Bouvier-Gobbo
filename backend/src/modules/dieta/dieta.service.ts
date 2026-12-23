@@ -17,5 +17,6 @@ export async function caloriasDiariasDe(em: EntityManager, idUsuario: number, fe
   const dieta = await buscarDietaSeleccionada(em, idUsuario);
   const diaSemana = diaSemanaDe(fecha);
   const delDia = (dieta?.comidas.getItems() ?? []).filter((cd) => cd.diaSemana === diaSemana);
-  return redondear(delDia.reduce((total, cd) => total + kcalTotal(cd.comida), 0));
+  // Se redondea cada comida antes de sumar, igual que en el seguimiento, para que los dos totales coincidan.
+  return delDia.reduce((total, cd) => total + redondear(kcalTotal(cd.comida)), 0);
 }
