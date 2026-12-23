@@ -172,3 +172,26 @@ describe('validaciones', () => {
     await request(app).post('/api/comidas').set('Authorization', `Bearer ${token}`).send(comida(100)).expect(201);
   });
 });
+
+describe('admin borra un nutriente que usan alimentos', () => {
+  it('pide confirmación, muestra los alimentos y con la confirmación lo saca de todos y lo borra', async () => {
+    const token = await login('admin@test.com', 'Admin12345');
+    const auth = { Authorization: `Bearer ${token}` };
+    const nutriente = await request(app).post('/api/nutrientes').set(auth).send({ nombre: 'Zinc', unidadMedida: 'mg', tipo: 'micro' }).expect(201);
+    const zinc = nutriente.body.datos.id;
+    const alimento = await request(app)
+      .post('/api/alimentos')
+      .set(auth)
+      .send({ nombre: 'Garbanzos', marca: 'X', unidadMedida: 'g', kcalCada100g: 364, esVegetariano: true, esVegano: true, nutrientes: [{ nutrienteId: zinc, cantidadCada100g: 3.4 }] })
+      .expect(201);
+
+    await request(app).delete(`/api/nutrientes/${zinc}`).set(auth).expect(409);
+    const usos = await request(app).get(`/api/nutrientes/${zinc}/alimentos`).set(auth).expect(200);
+    expect(usos.body.datos.map((a: { nombre: string }) => a.nombre)).toEqual(['Garbanzos']);
+
+    await request(app).delete(`/api/nutrientes/${zinc}?sacarDeAlimentos=true`).set(auth).expect(204);
+    await request(app).get(`/api/nutrientes/${zinc}`).set(auth).expect(404);
+    const detalle = await request(app).get(`/api/alimentos/${alimento.body.datos.id}`).set(auth).expect(200);
+    expect(detalle.body.datos.nutrientes).toEqual([]);
+  });
+});

@@ -8,3 +8,6 @@ export const schemaNutriente = z.object({
 });
 export const schemaModificarNutriente = schemaNutriente.partial();
 export const schemaFiltroNutrientes = z.object({ tipo: z.enum(TipoNutriente).optional() });
+
+/** Al borrar: con sacarDeAlimentos=true se saca de todos los alimentos que lo usan y después se borra. */
+export const schemaEliminarNutriente = z.object({ sacarDeAlimentos: z.stringbool().optional() });

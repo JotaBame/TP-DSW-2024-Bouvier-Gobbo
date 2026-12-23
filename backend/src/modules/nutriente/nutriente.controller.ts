@@ -35,14 +35,31 @@ export async function modificar(_req: Request, res: Response) {
   res.json({ datos: presentar(nutriente) });
 }
 
+/** Alimentos que tienen cargado este nutriente. El admin los ve antes de confirmar el borrado. */
+export async function alimentosQueLoUsan(_req: Request, res: Response) {
+  const { id } = res.locals.params as ParamId;
+  const em = orm().em;
+  await em.findOneOrFail(Nutriente, id);
+  const usos = await em.find(AlimentoNutriente, { nutriente: id }, { populate: ['alimento'], orderBy: { alimento: { nombre: 'asc' } } });
+  res.json({ datos: usos.map(({ alimento: a }) => ({ id: a.id, nombre: a.nombre, marca: a.marca })) });
+}
+
+/**
+ * Borra un nutriente. Si algún alimento lo usa, hace falta confirmarlo con sacarDeAlimentos=true:
+ * entonces se saca de todos esos alimentos y se borra, todo junto (si algo falla, no cambia nada).
+ */
 export async function eliminar(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
+  const { sacarDeAlimentos } = res.locals.query as { sacarDeAlimentos?: boolean };
   const em = orm().em;
   const nutriente = await em.findOneOrFail(Nutriente, id);
   const usos = await em.count(AlimentoNutriente, { nutriente });
-  if (usos > 0) {
-    throw new ErrorHttp(409, `No se puede borrar: lo usan ${usos} alimento(s). Sacalo de esos alimentos primero.`);
+  if (usos > 0 && !sacarDeAlimentos) {
+    throw new ErrorHttp(409, `Lo usan ${usos} alimento(s). Para borrarlo, confirmá que se saque de todos.`);
   }
-  await em.remove(nutriente).flush();
+  await em.transactional(async (tx) => {
+    await tx.nativeDelete(AlimentoNutriente, { nutriente: id });
+    await tx.nativeDelete(Nutriente, { id });
+  });
   res.status(204).end();
 }

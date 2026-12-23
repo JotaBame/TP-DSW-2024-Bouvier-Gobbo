@@ -43,7 +43,8 @@ Las contraseñas necesitan al menos 8 caracteres, una mayúscula, una minúscula
 |:-|:-|:-|
 | GET | `/api/nutrientes?tipo=macro\|micro` 🔒 | Listado. |
 | GET | `/api/nutrientes/:id` 🔒 | Uno. |
-| POST, PUT, PATCH, DELETE | `/api/nutrientes[/:id]` 🛡️ | CRUD. Cuerpo: `nombre`, `unidadMedida`, `tipo`. |
+| POST, PUT, PATCH, DELETE | `/api/nutrientes[/:id]` 🛡️ | CRUD. Cuerpo: `nombre`, `unidadMedida`, `tipo`. Si algún alimento lo usa, el DELETE responde 409, salvo con `?sacarDeAlimentos=true`: lo saca de todos y lo borra. |
+| GET | `/api/nutrientes/:id/alimentos` 🛡️ | Alimentos que lo tienen cargado. |
 
 ## Alimentos
 
