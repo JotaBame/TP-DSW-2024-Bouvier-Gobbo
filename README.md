@@ -34,7 +34,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
    ```
 3. Copiar `backend/.env.example` como `backend/.env` y completar los valores.
 4. Copiar `frontend/.env.example` como `frontend/.env`.
-5. Crear las tablas con las migraciones: `pnpm --filter backend migracion:aplicar`
+5. Crear las tablas con las migraciones: `pnpm --filter backend migration:up`
 6. Crear el primer administrador (usa `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`): `pnpm --filter backend admin:crear`
 7. Opcional, datos de prueba (alimentos, comidas y una dieta del usuario `demo@bizzfitness.local`, contraseña `demo12345`): `pnpm --filter backend datos:demo`
 8. Levantar todo, cada uno en su terminal:
@@ -45,9 +45,9 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 
 El esquema de la base sale de las entidades de MikroORM y se cambia solo con migraciones.
 
-* Después de cambiar una entidad: `pnpm --filter backend migracion:crear nombre-del-cambio`
-* Para aplicarlas: `pnpm --filter backend migracion:aplicar`
-* Para deshacer la última: `pnpm --filter backend migracion:deshacer`
+* Después de cambiar una entidad: `pnpm --filter backend migration:create nombre-del-cambio`
+* Para aplicarlas: `pnpm --filter backend migration:up`
+* Para deshacer la última: `pnpm --filter backend migration:down`
 
 El servidor también aplica las pendientes al arrancar.
 

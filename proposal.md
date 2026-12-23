@@ -13,6 +13,8 @@
 
 ## Tema
 ### Descripción
+La función principal es realizar un seguimiento de dietas, asignar comidas para las distintas horas del día y establecer los objetivos de peso.
+
 Bizz Fitness ayuda a seguir una dieta. Un administrador carga los alimentos con sus calorías y nutrientes cada 100 g, cada 100 ml o por unidad, y los clasifica como veganos o vegetarianos. Cada usuario arma sus comidas con esos alimentos y ve sus calorías. Con sus comidas arma dietas semanales que se repiten, elige cuál sigue, y la app le avisa con una notificación del navegador a la hora de cada comida. El usuario la marca como consumida y ve cuántas calorías lleva en el día y qué parte de las comidas del día representa.
 
 ### Modelo

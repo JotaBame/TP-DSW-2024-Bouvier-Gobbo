@@ -1,7 +1,7 @@
 // Crea, aplica o deshace migraciones.
-//   pnpm migracion:crear [nombre] -> compara las entidades con la última foto de la base y genera el SQL del cambio
-//   pnpm migracion:aplicar  -> aplica las migraciones que falten
-//   pnpm migracion:deshacer -> deshace la última
+//   pnpm migration:create [nombre] -> compara las entidades con la última foto de la base y genera el SQL del cambio
+//   pnpm migration:up      -> aplica las migraciones que falten
+//   pnpm migration:down     -> deshace la última
 // Cada migración generada se revisa y se commitea, así cada ambiente queda igual.
 import { iniciarOrm, cerrarOrm } from '../shared/db/orm.js';
 
