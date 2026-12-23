@@ -2,19 +2,19 @@
 
 ## Grupo
 ### Integrantes
-* 52288 Facundo Gobbo
 * 50970 Juan Bouvier
 
 ### Repositorios
-* [frontend app]([http://hyperlinkToGihubOrGitlab](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/tree/main))
+* 
  
-*Nota*: si utiliza un monorepo indicar un solo link con fullstack app.
 
 ## Bizz Fitness 
 ### Descripción
 Permite a los usuarios armar y mantener el seguimiento sobre sus dietas. Se podra crear recetas y consultar el valor nutricional de alimentos. Los usuarios tambien podran compartir sus recetas online.
 
-Tambien permitira a los usuarios realizar un seguimiento de sus dietas, asignar comidas para las distintas horas del dia y ayudará a establecer los objetivos de peso.
+La funcion principal es realizar un seguimiento de dietas, asignar comidas para las distintas horas del dia y establecer los objetivos de peso. 
+
+
 
 
 ### Modelo
@@ -25,9 +25,13 @@ Tambien permitira a los usuarios realizar un seguimiento de sus dietas, asignar 
 - Permitir que los usuarios ingresen el tipo y cantidad de alimento al sistema para poder calcular y devolver las cantidades de calorias por alimento-cantidad y por el total de los alimentos
 - Registrar los datos del usuario para establecer los objetivos de la dieta. 
 - Registrar los datos del alimento y su valor nutricional. Debe ser posbile distinguir en base a marca.
-- Crear recetas y publicarlas online.
+- Crear recetas y publicarlas online. Las recetas muestran sus alimentos y valor nutricional.
+- Crear planes de dietas.
 - Los usuarios podran pagar una membresia para acceder a ciertas funciones.
-  
+-- Buscar alimentos basado en necesidades nutricionales
+-- Filtrar por presupuesto esperado en base a la zona del usuario
+-- Buscar planes de dietas armados por otros usuarios
+
 ### Alcance Mínimo
 - Permitir que los usuarios ingresen el tipo y cantidad de alimento al sistema para poder calcular y devolver las cantidades de calorias por alimento-cantidad y por el total de los alimentos
 - Permitir al usuario elegir un objetivo de dieta.

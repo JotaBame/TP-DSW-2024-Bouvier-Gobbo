@@ -1,15 +1,12 @@
-import { connect } from 'http2';
+import 'dotenv/config';
 import mysql from 'mysql2/promise';
 
-//la configuracion que tiene la conexion a la base de datos más el guapo usuario con el que se ingresa
+// Same connection string as MikroORM, so both use the same database
 export const pool = mysql.createPool({
-  host: '127.0.0.1',
-  user: 'dsw',
-  password: '1234',
-  database: 'usuarios',
+  uri: process.env.DATABASE_URL,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  enableKeepAlive: true, //evita que de timeout desde el lado del servidor por inactividad
+  enableKeepAlive: true,         // avoids server timeouts from inactivity
   keepAliveInitialDelay: 0,
 });

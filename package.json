@@ -1,6 +1,7 @@
 {
   "packageManager": "pnpm@10.15.0+sha512.486ebc259d3e999a4e8691ce03b5cac4a71cbeca39372a9b762cb500cfdf0873e2cb16abe3d951b1ee2cf012503f027b98b6584e4df22524e0c7450d9ec7aa7b",
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "5.0.2",
     "@types/node": "22.15.21",
     "tsc-watch": "6.0.4",
@@ -11,14 +12,16 @@
   "scripts": {
     "build": "tsc -p ./tsconfig.json",
     "start": "node ./dist/app.js",
-    
-    "start:dev": "tsc-watch --noClear -p ./tsconfig.json --onSuccess \"node ./dist/app.js\""
+    "start:dev": "tsc-watch --noClear -p ./tsconfig.json --onSuccess \"node ./dist/app.js\"",
+    "migration:create": "tsc && mikro-orm migration:create",
+    "migration:up": "tsc && mikro-orm migration:up",
+    "test": "vitest run src"
   },
   "dependencies": {
     "@mikro-orm/cli": "^6.6.21",
     "@mikro-orm/core": "^6.6.21",
+    "@mikro-orm/migrations": "^6.6.21",
     "@mikro-orm/mysql": "^6.6.21",
-    "@mikro-orm/seeder": "^6.6.21",
     "@mikro-orm/sql-highlighter": "1.0.1",
     "dotenv": "^18.0.10",
     "express": "^5.1.0",
