@@ -47,6 +47,25 @@ export function hoyLocal(fecha = new Date()): string {
   return `${a}-${m}-${d}`;
 }
 
+/** "1999-03-10" (como la guarda la API) -> "10/03/1999" (como la ve el usuario). */
+export function isoAFechaVisible(iso: string): string {
+  const [a, m, d] = iso.split('-');
+  return a && m && d ? `${d}/${m}/${a}` : '';
+}
+
+/**
+ * "10/03/1999" (como la escribe el usuario) -> "1999-03-10" (como la espera la API).
+ * Si no es una fecha real (por ejemplo 31/02/2000), devuelve null.
+ */
+export function fechaVisibleAIso(texto: string): string | null {
+  const partes = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(texto.trim());
+  if (!partes) return null;
+  const [d, m, a] = partes.slice(1).map(Number);
+  const fecha = new Date(a, m - 1, d);
+  if (fecha.getFullYear() !== a || fecha.getMonth() !== m - 1 || fecha.getDate() !== d) return null;
+  return `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
 /** "23 de diciembre de 2026" a partir de AAAA-MM-DD. */
 export function formatearFecha(iso: string): string {
   const [a, m, d] = iso.split('-').map(Number);

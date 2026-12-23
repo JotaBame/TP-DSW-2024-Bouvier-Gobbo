@@ -40,7 +40,11 @@ export class ComidaDieta extends EntidadBase {
   @Property({ type: 'string', length: 5 })
   horario!: string;
 
-  /** Si ya la comió esta semana. Se vuelve a false al empezar cada semana. */
+  /**
+   * Si ya la comió. Arranca en false.
+   * Opt: le dice a TypeScript que no hace falta pasarla al crear, porque tiene valor por defecto.
+   * Volver a false al empezar cada semana: pendiente, hoy nada lo hace.
+   */
   @Property({ type: 'boolean', default: false })
   consumida: Opt<boolean> = false;
 }

@@ -1,7 +1,7 @@
 // Campos de datos personales, compartidos por el registro, el perfil y el alta de usuarios.
 // Recibe los valores (input property) y avisa cada cambio con onCambio (output property).
 import { Campo, Selector } from './ui/Campo';
-import { NOMBRE_ACTIVIDAD, NOMBRE_SEXO } from '../lib/formato';
+import { NOMBRE_ACTIVIDAD, NOMBRE_SEXO, fechaVisibleAIso, isoAFechaVisible } from '../lib/formato';
 import type { DatosPersonales, NivelActividad, Sexo } from '../models';
 
 export interface FormPersonal {
@@ -11,8 +11,12 @@ export interface FormPersonal {
   nivelActividad: NivelActividad | '';
   peso: string;
   altura: string;
+  /** Como la ve y la escribe el usuario: DD/MM/AAAA. */
   fechaNacimiento: string;
 }
+
+/** Peso mínimo en kg (igual que en el backend). */
+const PESO_MINIMO = 20;
 
 export const FORM_PERSONAL_VACIO: FormPersonal = {
   nombres: '',
@@ -25,7 +29,7 @@ export const FORM_PERSONAL_VACIO: FormPersonal = {
 };
 
 export function formDesdeDatos(d: DatosPersonales): FormPersonal {
-  return { ...d, peso: String(d.peso), altura: String(d.altura) };
+  return { ...d, peso: String(d.peso), altura: String(d.altura), fechaNacimiento: isoAFechaVisible(d.fechaNacimiento) };
 }
 
 /** Pasa el formulario a los tipos que espera la API. */
@@ -37,7 +41,8 @@ export function datosDesdeForm(f: FormPersonal): DatosPersonales {
     nivelActividad: f.nivelActividad as NivelActividad,
     peso: Number(f.peso),
     altura: Number(f.altura),
-    fechaNacimiento: f.fechaNacimiento,
+    // Si no es una fecha válida se manda tal cual y la API responde con el error del campo.
+    fechaNacimiento: fechaVisibleAIso(f.fechaNacimiento) ?? f.fechaNacimiento,
   };
 }
 
@@ -53,7 +58,7 @@ export function CamposPersonales({ valores, onCambio, errores = {} }: Props) {
     <div className="grid gap-4 sm:grid-cols-2">
       <Campo etiqueta="Nombres" required value={valores.nombres} onChange={cambiar('nombres')} error={errores.nombres} autoComplete="given-name" />
       <Campo etiqueta="Apellido" required value={valores.apellido} onChange={cambiar('apellido')} error={errores.apellido} autoComplete="family-name" />
-      <Selector etiqueta="Sexo" required value={valores.sexo} onChange={cambiar('sexo')} error={errores.sexo} ayuda="Se usa para estimar tus calorías diarias.">
+      <Selector etiqueta="Sexo" required value={valores.sexo} onChange={cambiar('sexo')} error={errores.sexo}>
         <option value="" disabled>
           Elegí una opción
         </option>
@@ -63,8 +68,8 @@ export function CamposPersonales({ valores, onCambio, errores = {} }: Props) {
           </option>
         ))}
       </Selector>
-      <Campo etiqueta="Fecha de nacimiento" type="date" required value={valores.fechaNacimiento} onChange={cambiar('fechaNacimiento')} error={errores.fechaNacimiento} />
-      <Campo etiqueta="Peso (kg)" type="number" inputMode="decimal" step="0.1" min="1" required value={valores.peso} onChange={cambiar('peso')} error={errores.peso} />
+      <Campo etiqueta="Fecha de nacimiento" placeholder="DD/MM/AAAA" inputMode="numeric" autoComplete="bday" required pattern="\d{1,2}/\d{1,2}/\d{4}" title="DD/MM/AAAA" value={valores.fechaNacimiento} onChange={cambiar('fechaNacimiento')} error={errores.fechaNacimiento} />
+      <Campo etiqueta="Peso (kg)" type="number" inputMode="decimal" step="0.1" min={PESO_MINIMO} required value={valores.peso} onChange={cambiar('peso')} error={errores.peso} />
       <Campo etiqueta="Altura (cm)" type="number" inputMode="numeric" step="1" min="50" required value={valores.altura} onChange={cambiar('altura')} error={errores.altura} />
       <Selector etiqueta="Actividad física" required value={valores.nivelActividad} onChange={cambiar('nivelActividad')} error={errores.nivelActividad} className="sm:col-span-2">
         <option value="" disabled>

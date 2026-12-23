@@ -2,7 +2,7 @@
 import type { Request, Response } from 'express';
 import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp } from '../../shared/http/errores.js';
-import type { ParamId } from '../../shared/http/esquemas-comunes.js';
+import type { ParamId } from '../../shared/http/schemas-comunes.js';
 import { Nutriente, type TipoNutriente } from './nutriente.entity.js';
 import { AlimentoNutriente } from '../alimento/alimento-nutriente.entity.js';
 

@@ -63,7 +63,7 @@ export function RegistroPage() {
             value={contraseña}
             onChange={(e) => setContraseña(e.target.value)}
             error={errores.contraseña}
-            ayuda="Al menos 8 caracteres."
+            ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número."
           />
         </div>
         <CamposPersonales valores={personales} onCambio={setPersonales} errores={errores} />

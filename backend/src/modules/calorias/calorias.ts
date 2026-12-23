@@ -2,8 +2,8 @@
 // Pendiente: /caloriasDiarias del usuario, hasta elegir una ecuación precisa.
 import { CANTIDAD_BASE, type UnidadAlimento } from '../alimento/alimento.entity.js';
 
-/** Cantidad de decimales con la que se devuelven las calorías. */
-const DECIMALES = 1;
+/** Cantidad de decimales con la que se devuelven las calorías: enteras, sin decimales. */
+const DECIMALES = 0;
 
 export function redondear(valor: number, decimales = DECIMALES): number {
   const factor = 10 ** decimales;

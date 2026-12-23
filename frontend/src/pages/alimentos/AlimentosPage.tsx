@@ -43,7 +43,7 @@ export function AlimentosPage() {
     setEliminando(true);
     try {
       const dadoDeBaja = await alimentosServicio.eliminar(aEliminar.id);
-      avisar('exito', dadoDeBaja ? 'Lo usan comidas: quedó dado de baja y a sus dueños se les avisa.' : 'Alimento eliminado.');
+      avisar('exito', dadoDeBaja ? 'Lo usan comidas: quedó dado de baja y se notifica a usuarios que lo hayan utilizado.' : 'Alimento eliminado.');
       setAEliminar(null);
       await recargar();
     } catch (e) {
@@ -138,7 +138,7 @@ export function AlimentosPage() {
       )}
 
       <Dialogo abierto={aEliminar !== null} titulo={`¿Eliminar ${aEliminar?.nombre ?? ''}?`} textoConfirmar="Eliminar" peligroso cargando={eliminando} onConfirmar={eliminar} onCancelar={() => setAEliminar(null)}>
-        Si alguna comida lo usa, no se borra: queda dado de baja y a sus dueños se les avisa que lo reemplacen.
+        Si alguna comida lo usa, no se borra: queda dado de baja y se notifica a usuarios que lo hayan utilizado.
       </Dialogo>
     </>
   );

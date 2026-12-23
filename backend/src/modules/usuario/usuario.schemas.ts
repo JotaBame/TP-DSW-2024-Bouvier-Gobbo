@@ -1,15 +1,23 @@
 import { z } from 'zod';
 import { NivelActividad, Rol, Sexo } from './usuario.entity.js';
-import { fechaIso } from '../../shared/http/esquemas-comunes.js';
+import { fechaIso } from '../../shared/http/schemas-comunes.js';
 
 /** Límites de las contraseñas. 72 es el máximo que bcrypt tiene en cuenta. */
 const CONTRASEÑA_MIN = 8;
 const CONTRASEÑA_MAX = 72;
 
+/** Peso mínimo y máximo de un usuario, en kg. */
+const PESO_MIN = 20;
+const PESO_MAX = 500;
+
+/** Para que no sea fácil de adivinar: largo mínimo, mayúscula, minúscula y número. */
 export const contraseña = z
-  .string()
+  .string('La contraseña tiene que ser texto')
   .min(CONTRASEÑA_MIN, `La contraseña tiene que tener al menos ${CONTRASEÑA_MIN} caracteres`)
-  .max(CONTRASEÑA_MAX, `La contraseña puede tener hasta ${CONTRASEÑA_MAX} caracteres`);
+  .max(CONTRASEÑA_MAX, `La contraseña puede tener hasta ${CONTRASEÑA_MAX} caracteres`)
+  .regex(/[a-z]/, 'La contraseña tiene que tener al menos una minúscula')
+  .regex(/[A-Z]/, 'La contraseña tiene que tener al menos una mayúscula')
+  .regex(/[0-9]/, 'La contraseña tiene que tener al menos un número');
 
 /** Datos personales del usuario. */
 const datosPersonales = {
@@ -17,27 +25,30 @@ const datosPersonales = {
   apellido: z.string().trim().min(1, 'Falta el apellido').max(80),
   sexo: z.enum(Sexo),
   nivelActividad: z.enum(NivelActividad),
-  peso: z.number().positive().max(500, 'El peso va en kg'),
-  altura: z.number().int().min(50).max(260, 'La altura va en cm'),
+  peso: z
+    .number('El peso tiene que ser un número')
+    .min(PESO_MIN, `El peso mínimo es ${PESO_MIN} kg`)
+    .max(PESO_MAX, `El peso va en kg: el máximo es ${PESO_MAX}`),
+  altura: z.number('La altura tiene que ser un número').int('La altura va en cm, sin decimales').min(50, 'La altura va en cm').max(260, 'La altura va en cm'),
   fechaNacimiento: fechaIso,
 };
 
 /** Registro público: siempre crea un usuario común. */
-export const esquemaRegistro = z.object({
+export const schemaRegistro = z.object({
   ...datosPersonales,
   email: z.email('El email no es válido').toLowerCase(),
   contraseña,
 });
-export type DatosRegistro = z.infer<typeof esquemaRegistro>;
+export type DatosRegistro = z.infer<typeof schemaRegistro>;
 
 /** Alta hecha por un admin: puede elegir el rol (así se crean los otros admins). */
-export const esquemaCrearUsuario = esquemaRegistro.extend({ rol: z.enum(Rol) });
-export type DatosCrearUsuario = z.infer<typeof esquemaCrearUsuario>;
+export const schemaCrearUsuario = schemaRegistro.extend({ rol: z.enum(Rol) });
+export type DatosCrearUsuario = z.infer<typeof schemaCrearUsuario>;
 
 /** PUT: todos los datos (menos la contraseña, que tiene su propio cambio). */
-export const esquemaReemplazarUsuario = esquemaCrearUsuario.omit({ contraseña: true });
+export const schemaReemplazarUsuario = schemaCrearUsuario.omit({ contraseña: true });
 /** PATCH: cualquier subconjunto. */
-export const esquemaModificarUsuario = esquemaReemplazarUsuario.partial();
+export const schemaModificarUsuario = schemaReemplazarUsuario.partial();
 
 /** El propio usuario modifica su perfil: no puede cambiarse el rol. */
-export const esquemaModificarPerfil = z.object(datosPersonales).partial();
+export const schemaModificarPerfil = z.object(datosPersonales).partial();

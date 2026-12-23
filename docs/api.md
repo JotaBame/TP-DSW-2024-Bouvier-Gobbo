@@ -16,12 +16,14 @@ Rutas con 🔒 piden el encabezado `Authorization: Bearer <token>`. Con 🛡️ 
 
 ## Auth
 
+Las contraseñas necesitan al menos 8 caracteres, una mayúscula, una minúscula y un número. El peso de un usuario va de 20 a 500 kg.
+
 | Método | Ruta | Qué hace |
 |:-|:-|:-|
 | POST | `/api/auth/registro` | Caso de uso "Usuario se registra". Cuerpo: datos personales, `email`, `contraseña`. Devuelve `token` y `usuario`. |
 | POST | `/api/auth/login` | Cuerpo: `email`, `contraseña`. Devuelve `token` y `usuario`. |
 | GET | `/api/auth/yo` 🔒 | El usuario del token. |
-| PUT | `/api/auth/contrasena` 🔒 | Cuerpo: `contraseñaActual`, `contraseñaNueva`. |
+| PUT | `/api/auth/contrasena` 🔒 | Cuerpo: `contraseñaActual`, `contraseñaNueva` (distinta de la actual). |
 
 ## Usuarios
 
@@ -54,7 +56,7 @@ Rutas con 🔒 piden el encabezado `Authorization: Bearer <token>`. Con 🛡️ 
 | DELETE | `/api/alimentos/:id` 🛡️ | Caso de uso "Administrador elimina alimento": si ninguna comida lo usa se borra (204); si alguna lo usa queda con `activo: false` (200). |
 | POST | `/api/alimentos/:id/reactivar` 🛡️ | Vuelve a `activo: true`. |
 
-`kcalCada100g` y `cantidadCada100g` son cada 100 g, cada 100 ml o por unidad, según `unidadMedida`.
+`kcalCada100g` y `cantidadCada100g` son cada 100 g, cada 100 ml o por unidad, según `unidadMedida`. `kcalCada100g` es un entero entre 0 y 10000.
 
 ## Comidas (solo las tuyas)
 
@@ -62,7 +64,7 @@ Rutas con 🔒 piden el encabezado `Authorization: Bearer <token>`. Con 🛡️ 
 |:-|:-|:-|
 | GET | `/api/comidas` 🔒 | Listado. Filtros: `nombre`, `vegana`, `vegetariana`, `nutriente` (id). |
 | GET | `/api/comidas/:id` 🔒 | Detalle: cada alimento con su `cantidadUnidad` y sus `/calorias`, el total y los nutrientes. |
-| POST | `/api/comidas` 🔒 | Caso de uso "Usuario arma receta". Cuerpo: `nombre`, `descripcion`, `alimentos: [{ alimentoId, cantidadUnidad }]`. |
+| POST | `/api/comidas` 🔒 | Caso de uso "Usuario arma receta". Cuerpo: `nombre`, `descripcion`, `alimentos: [{ alimentoId, cantidadUnidad }]`. Un alimento por unidad puede ir hasta 100 unidades. |
 | PUT, PATCH | `/api/comidas/:id` 🔒 | Modificar. |
 | DELETE | `/api/comidas/:id` 🔒 | Borrar. |
 
@@ -77,7 +79,7 @@ Rutas con 🔒 piden el encabezado `Authorization: Bearer <token>`. Con 🛡️ 
 | GET | `/api/dietas/:id?dia=` 🔒 | Una dieta con su semana. |
 | POST | `/api/dietas` 🔒 | Caso de uso "Usuario arma dieta". Cuerpo: `pesoObjetivo`, `objetivoDieta`, `comidas: [{ comidaId, diaSemana, horario }]`. `diaSemana: "todos"` la pone los 7 días. |
 | POST | `/api/dietas/:id/seleccionar` 🔒 | Elegir la dieta que seguís (las demás se desmarcan). |
-| PUT, PATCH | `/api/dietas/:id` 🔒 | Modificar. En `comidas`, los lugares con `id` se actualizan, los nuevos se crean y los que faltan se borran. |
+| PUT, PATCH | `/api/dietas/:id` 🔒 | Modificar. En `comidas`, las que vienen con `id` (ya existían) se actualizan, las nuevas se crean y las que faltan se borran. |
 | DELETE | `/api/dietas/:id` 🔒 | Borrar. |
 
 ## Seguimiento

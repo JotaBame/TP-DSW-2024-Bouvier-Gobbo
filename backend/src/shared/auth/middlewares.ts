@@ -17,8 +17,8 @@ declare global {
 
 export const autenticar: RequestHandler = (req, res, next) => {
   const encabezado = req.headers.authorization ?? '';
-  const [esquema, token] = encabezado.split(' ');
-  if (esquema !== 'Bearer' || !token) {
+  const [scheme, token] = encabezado.split(' ');
+  if (scheme !== 'Bearer' || !token) {
     throw new ErrorHttp(401, 'Tenés que iniciar sesión.');
   }
   const datos = verificarToken(token);

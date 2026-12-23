@@ -58,9 +58,10 @@ export async function marcar(_req: Request, res: Response) {
   const { comidaDietaId } = res.locals.params as { comidaDietaId: number };
   const { consumida } = res.locals.body as { consumida: boolean };
   const em = orm().em;
-  const lugar = await em.findOne(ComidaDieta, { id: comidaDietaId, dieta: { usuario: idUsuarioActual(res.locals) } });
-  if (!lugar) throw new ErrorHttp(404, 'Esa comida no está en tus dietas.');
-  lugar.consumida = consumida;
+  // Solo busca entre las dietas del usuario logueado: así nadie puede marcar comidas de otro.
+  const comidaDieta = await em.findOne(ComidaDieta, { id: comidaDietaId, dieta: { usuario: idUsuarioActual(res.locals) } });
+  if (!comidaDieta) throw new ErrorHttp(404, 'Esa comida no está en tus dietas.');
+  comidaDieta.consumida = consumida;
   await em.flush();
   res.json({ datos: { comidaDietaId, consumida } });
 }

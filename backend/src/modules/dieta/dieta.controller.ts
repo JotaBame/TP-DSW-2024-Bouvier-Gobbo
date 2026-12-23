@@ -4,7 +4,7 @@ import type { EntityManager } from '@mikro-orm/core';
 import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp, noEncontrado } from '../../shared/http/errores.js';
 import { idUsuarioActual } from '../../shared/auth/middlewares.js';
-import type { ParamId } from '../../shared/http/esquemas-comunes.js';
+import type { ParamId } from '../../shared/http/schemas-comunes.js';
 import { Comida } from '../comida/comida.entity.js';
 import { Dieta } from './dieta.entity.js';
 import { ComidaDieta, DIAS_EN_ORDEN, type DiaSemana } from './comida-dieta.entity.js';
@@ -50,7 +50,7 @@ export async function seleccionar(_req: Request, res: Response) {
 
 /**
  * Deja el calendario de la dieta igual a la lista recibida.
- * Los lugares con id se actualizan, los nuevos se crean y los que faltan se borran.
+ * Las ComidaDieta que ya existían (vienen con id) se actualizan, las nuevas se crean y las que faltan se borran.
  * diaSemana "todos" crea la misma comida en los 7 días.
  */
 async function sincronizarComidas(em: EntityManager, dieta: Dieta, lista: NonNullable<DatosDieta['comidas']>, idUsuario: number) {
@@ -63,8 +63,8 @@ async function sincronizarComidas(em: EntityManager, dieta: Dieta, lista: NonNul
   for (const item of lista) {
     if (item.id !== undefined) {
       const existente = actuales.get(item.id);
-      if (!existente) throw new ErrorHttp(400, `El lugar ${item.id} no es de esta dieta.`);
-      if (item.diaSemana === 'todos') throw new ErrorHttp(400, 'Para repetir una comida todos los días, agregala como nueva (sin id).');
+      if (!existente) throw new ErrorHttp(400, 'Una de las comidas de la dieta ya no existe. Recargá la página y volvé a intentar.');
+      if (item.diaSemana === 'todos') throw new ErrorHttp(400, 'Para repetir una comida todos los días, agregala de nuevo eligiendo "Todos los días".');
       em.assign(existente, { comida: item.comidaId, diaSemana: item.diaSemana, horario: item.horario });
       conservados.add(item.id);
       continue;

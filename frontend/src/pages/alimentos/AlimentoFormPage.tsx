@@ -105,7 +105,7 @@ export function AlimentoFormPage() {
                 </option>
               ))}
             </Selector>
-            <Campo etiqueta={`Calorías ${base}`} type="number" required min="0" step="any" value={kcalCada100g} onChange={(e) => setKcal(e.target.value)} error={errores.kcalCada100g} />
+            <Campo etiqueta={`Calorías ${base}`} type="number" inputMode="numeric" required min="0" max="10000" step="1" value={kcalCada100g} onChange={(e) => setKcal(e.target.value)} error={errores.kcalCada100g} />
           </div>
           <div className="flex gap-6">
             <Casilla etiqueta="Vegano" checked={esVegano} onChange={(e) => setEsVegano(e.target.checked)} />

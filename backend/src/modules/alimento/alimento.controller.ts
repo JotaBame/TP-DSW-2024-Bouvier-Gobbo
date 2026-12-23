@@ -4,7 +4,7 @@ import type { Request, Response } from 'express';
 import type { EntityManager, FilterQuery } from '@mikro-orm/core';
 import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp } from '../../shared/http/errores.js';
-import type { ParamId } from '../../shared/http/esquemas-comunes.js';
+import type { ParamId } from '../../shared/http/schemas-comunes.js';
 import { Rol } from '../usuario/usuario.entity.js';
 import { Nutriente } from '../nutriente/nutriente.entity.js';
 import { AlimentoComida } from '../comida/alimento-comida.entity.js';
@@ -19,14 +19,14 @@ const comoTexto = (s: string) => `%${s.replace(/[\\%_]/g, '\\$&')}%`;
 export async function listar(_req: Request, res: Response) {
   const filtro = res.locals.query as FiltroAlimentos;
   const esAdmin = res.locals.usuario?.rol === Rol.ADMIN;
-  const donde: FilterQuery<Alimento> = {};
-  if (!(esAdmin && filtro.incluirInactivos)) donde.activo = true;
-  if (filtro.nombre) donde.nombre = { $like: comoTexto(filtro.nombre) };
-  if (filtro.marca) donde.marca = { $like: comoTexto(filtro.marca) };
-  if (filtro.vegano) donde.esVegano = true;
-  if (filtro.vegetariano) donde.esVegetariano = true;
-  if (filtro.nutriente) donde.nutrientes = { nutriente: filtro.nutriente, cantidadCada100g: { $gt: 0 } };
-  const alimentos = await orm().em.find(Alimento, donde, { orderBy: { nombre: 'asc', marca: 'asc' } });
+  const where: FilterQuery<Alimento> = {};
+  if (!(esAdmin && filtro.incluirInactivos)) where.activo = true;
+  if (filtro.nombre) where.nombre = { $like: comoTexto(filtro.nombre) };
+  if (filtro.marca) where.marca = { $like: comoTexto(filtro.marca) };
+  if (filtro.vegano) where.esVegano = true;
+  if (filtro.vegetariano) where.esVegetariano = true;
+  if (filtro.nutriente) where.nutrientes = { nutriente: filtro.nutriente, cantidadCada100g: { $gt: 0 } };
+  const alimentos = await orm().em.find(Alimento, where, { orderBy: { nombre: 'asc', marca: 'asc' } });
   res.json({ datos: alimentos.map(presentarAlimentoResumen) });
 }
 
@@ -87,7 +87,7 @@ export async function modificar(_req: Request, res: Response) {
 /**
  * Caso de uso "Admin elimina alimento".
  * Si alguna comida lo usa, se da de baja: deja de aparecer para comidas nuevas
- * y esas comidas le avisan al usuario que lo reemplace. Si nadie lo usa, se borra.
+ * y se notifica a usuarios que lo hayan utilizado con un cartel en esas comidas. Si nadie lo usa, se borra.
  */
 export async function eliminar(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
@@ -99,7 +99,7 @@ export async function eliminar(_req: Request, res: Response) {
     await em.flush();
     res.json({
       datos: presentarAlimentoResumen(alimento),
-      mensaje: `Lo usan ${usos} comida(s): se dio de baja y a sus dueños se les avisa que lo reemplacen.`,
+      mensaje: `Lo usan ${usos} comida(s): se dio de baja y se notifica a usuarios que lo hayan utilizado.`,
     });
     return;
   }
