@@ -1,0 +1,128 @@
+// Test de integración: levanta la app real contra la base de pruebas y recorre
+// el login, los permisos por rol y el caso de uso "Usuario arma comida".
+// Necesita DATABASE_URL_TEST en el .env (una base vacía que se puede borrar).
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import type { Express } from 'express';
+import { iniciarOrm, cerrarOrm } from '../src/shared/db/orm.js';
+import { conContexto } from '../src/shared/db/con-contexto.js';
+import { crearApp } from '../src/app.js';
+import { crearUsuario } from '../src/modules/usuario/usuario.service.js';
+import { NivelActividad, Rol, Sexo } from '../src/modules/usuario/usuario.entity.js';
+
+let app: Express;
+const persona = {
+  nombres: 'Ana',
+  apellido: 'Prueba',
+  sexo: Sexo.FEMENINO,
+  nivelActividad: NivelActividad.BAJO,
+  peso: 60,
+  altura: 165,
+  fechaNacimiento: '1999-03-10',
+};
+
+async function login(email: string, contraseña: string): Promise<string> {
+  const res = await request(app).post('/api/auth/login').send({ email, contraseña }).expect(200);
+  return res.body.datos.token;
+}
+
+beforeAll(async () => {
+  const orm = await iniciarOrm();
+  // Base limpia y migraciones desde cero: así también se prueba que las migraciones andan.
+  await orm.schema.dropSchema({ dropMigrationsTable: true });
+  await orm.getMigrator().up();
+  await conContexto(() => crearUsuario({ ...persona, email: 'admin@test.com', contraseña: 'admin12345', rol: Rol.ADMIN }));
+  app = crearApp();
+});
+
+afterAll(cerrarOrm);
+
+describe('rutas protegidas', () => {
+  it('sin token responde 401', async () => {
+    await request(app).get('/api/alimentos').expect(401);
+  });
+
+  it('con un token falso responde 401', async () => {
+    await request(app).get('/api/alimentos').set('Authorization', 'Bearer no-es-un-token').expect(401);
+  });
+
+  it('un usuario común no puede crear alimentos (403) y un admin sí (201)', async () => {
+    const registro = await request(app)
+      .post('/api/auth/registro')
+      .send({ ...persona, email: 'usuario@test.com', contraseña: 'usuario12345' })
+      .expect(201);
+    expect(registro.body.datos.usuario.rol).toBe('usuario');
+    expect(registro.body.datos.usuario).not.toHaveProperty('contraseña');
+
+    const alimento = { nombre: 'Avena', marca: 'X', unidadMedida: 'g', kcalCada100g: 389, esVegetariano: true, esVegano: true, nutrientes: [] };
+    const tokenUsuario = registro.body.datos.token;
+    await request(app).post('/api/alimentos').set('Authorization', `Bearer ${tokenUsuario}`).send(alimento).expect(403);
+
+    const tokenAdmin = await login('admin@test.com', 'admin12345');
+    await request(app).post('/api/alimentos').set('Authorization', `Bearer ${tokenAdmin}`).send(alimento).expect(201);
+  });
+
+  it('el registro público no permite crearse admin', async () => {
+    const res = await request(app)
+      .post('/api/auth/registro')
+      .send({ ...persona, email: 'vivo@test.com', contraseña: 'vivo123456', rol: 'admin' })
+      .expect(201);
+    expect(res.body.datos.usuario.rol).toBe('usuario');
+  });
+});
+
+describe('caso de uso: usuario arma comida', () => {
+  it('calcula las calorías y nadie más puede verla', async () => {
+    const token = await login('usuario@test.com', 'usuario12345');
+    const alimentos = await request(app).get('/api/alimentos?nombre=avena').set('Authorization', `Bearer ${token}`).expect(200);
+    const avenaId = alimentos.body.datos[0].id;
+
+    const comida = await request(app)
+      .post('/api/comidas')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ nombre: 'Desayuno', descripcion: '', alimentos: [{ alimentoId: avenaId, cantidadUnidad: 50 }] })
+      .expect(201);
+    expect(comida.body.datos.calorias).toBe(194.5);
+
+    const otro = await login('vivo@test.com', 'vivo123456');
+    await request(app).get(`/api/comidas/${comida.body.datos.id}`).set('Authorization', `Bearer ${otro}`).expect(404);
+  });
+
+  it('rechaza datos inválidos con 400', async () => {
+    const token = await login('usuario@test.com', 'usuario12345');
+    const res = await request(app).post('/api/comidas').set('Authorization', `Bearer ${token}`).send({ nombre: '' }).expect(400);
+    expect(res.body.detalles.length).toBeGreaterThan(0);
+  });
+});
+
+describe('casos de uso: dieta y seguimiento', () => {
+  it('arma una dieta para todos los días, la marca consumida y suma las calorías del día', async () => {
+    const token = await login('usuario@test.com', 'usuario12345');
+    const comidas = await request(app).get('/api/comidas').set('Authorization', `Bearer ${token}`).expect(200);
+    const comidaId = comidas.body.datos[0].id;
+
+    const dieta = await request(app)
+      .post('/api/dietas')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ pesoObjetivo: 58, objetivoDieta: 'Bajar', comidas: [{ comidaId, diaSemana: 'todos', horario: '08:00' }] })
+      .expect(201);
+    expect(dieta.body.datos.cantidadComidas).toBe(7);
+    await request(app).post(`/api/dietas/${dieta.body.datos.id}/seleccionar`).set('Authorization', `Bearer ${token}`).expect(200);
+
+    // 2026-12-21 es lunes.
+    const antes = await request(app).get('/api/seguimiento?fecha=2026-12-21').set('Authorization', `Bearer ${token}`).expect(200);
+    expect(antes.body.datos.caloriasDiarias).toBe(194.5);
+    const lugar = antes.body.datos.comidas[0].comidaDietaId;
+    await request(app).put(`/api/seguimiento/${lugar}`).set('Authorization', `Bearer ${token}`).send({ consumida: true }).expect(200);
+    const despues = await request(app).get('/api/seguimiento?fecha=2026-12-21').set('Authorization', `Bearer ${token}`).expect(200);
+    expect(despues.body.datos.caloriasConsumidas).toBe(194.5);
+    expect(despues.body.datos.porcentajeDeComidas).toBe(100);
+  });
+
+  it('el admin puede borrar a un usuario que tiene comidas en una dieta', async () => {
+    const tokenAdmin = await login('admin@test.com', 'admin12345');
+    const usuarios = await request(app).get('/api/usuarios?rol=usuario').set('Authorization', `Bearer ${tokenAdmin}`).expect(200);
+    const id = usuarios.body.datos.find((u: { email: string }) => u.email === 'usuario@test.com').id;
+    await request(app).delete(`/api/usuarios/${id}`).set('Authorization', `Bearer ${tokenAdmin}`).expect(204);
+  });
+});

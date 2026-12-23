@@ -1,0 +1,18 @@
+// Recorre el caso de uso "Usuario realiza seguimiento" con el usuario demo.
+import { expect, test } from '@playwright/test';
+
+/** Usuario que crea el script datos-demo del backend. */
+const DEMO = { email: 'demo@bizzfitness.local', contraseña: 'demo12345' };
+
+test('el usuario entra, ve las comidas de hoy y marca una como consumida', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(DEMO.email);
+  await page.getByLabel('Contraseña').fill(DEMO.contraseña);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+
+  await expect(page.getByRole('heading', { name: /^Hoy/ })).toBeVisible();
+  const primera = page.getByRole('region', { name: 'Comidas de hoy' }).getByRole('button', { name: /Marcar|Consumida/ }).first();
+  const estabaMarcada = (await primera.getAttribute('aria-pressed')) === 'true';
+  await primera.click();
+  await expect(primera).toHaveAttribute('aria-pressed', String(!estabaMarcada));
+});

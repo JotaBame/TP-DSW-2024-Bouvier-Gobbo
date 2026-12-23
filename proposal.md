@@ -2,62 +2,76 @@
 
 ## Grupo
 ### Integrantes
-* 50970 Juan Bouvier
+* 50970 - Bouvier, Juan
 
 ### Repositorios
-* 
- 
+* [fullstack app](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo)
 
-## Bizz Fitness 
+### Tecnologías
+* Backend: Node.js, Express, TypeScript, MikroORM (con migraciones) y MySQL.
+* Frontend: React con Vite y TypeScript, en lugar de Angular, sujeto a aprobación del profesor. Lo elijo por aprendizaje y porque es el framework de front con más búsquedas laborales; asumo la responsabilidad de cumplir los requisitos del TP con esta tecnología.
+
+## Tema
 ### Descripción
-Permite a los usuarios armar y mantener el seguimiento sobre sus dietas. Se podra crear recetas y consultar el valor nutricional de alimentos. Los usuarios tambien podran compartir sus recetas online.
+La función principal es realizar un seguimiento de dietas, asignar comidas para las distintas horas del día y establecer los objetivos de peso.
 
-La funcion principal es realizar un seguimiento de dietas, asignar comidas para las distintas horas del dia y establecer los objetivos de peso. 
-
-
-
+Bizz Fitness ayuda a seguir una dieta. Un administrador carga los alimentos con sus calorías y nutrientes cada 100 g, cada 100 ml o por unidad, y los clasifica como veganos o vegetarianos. Cada usuario arma sus comidas con esos alimentos y ve sus calorías. Con sus comidas arma dietas semanales que se repiten, elige cuál sigue, y la app le avisa con una notificación del navegador a la hora de cada comida. El usuario la marca como consumida y ve cuántas calorías lleva en el día y qué parte de las comidas del día representa.
 
 ### Modelo
-![Imagen de WhatsApp 2025-04-09 a las 19 53 25_9577f074](https://github.com/user-attachments/assets/970f2414-5015-4031-abbc-fb6e1427e6ab)
+* Modelo de dominio: [docs/modelo-de-dominio.drawio](docs/modelo-de-dominio.drawio)
+* DER: [docs/der.drawio](docs/der.drawio)
 
+Clases del modelo de dominio:
+* **Usuario:** nombres, apellido, email, sexo (masculino | femenino), nivelActividad (bajo | medio | alto), contraseña, rol (admin | usuario), peso, altura, /caloriasDiarias, fechaNacimiento, fechaRegistro.
+* **Nutriente:** nombre, unidadMedida, tipo (Macro | Micro).
+* **Alimento:** nombre, marca, unidadMedida, esVegetariano, esVegano, imagen, kcalCada100g, activo.
+* **AlimentoNutriente** (clase asociativa entre Alimento y Nutriente): cantidadCada100g.
+* **Comida:** nombre, descripcion. La publica un Usuario.
+* **AlimentoComida** (clase asociativa entre Comida y Alimento): cantidadUnidad, /calorias.
+* **Dieta:** fechaCreacion, pesoObjetivo, objetivoDieta, seleccionada. Pertenece a un Usuario.
+* **ComidaDieta** (entre Dieta y Comida): diaSemana, horario, consumida.
 
-## Alcance Funcional 
-- Permitir que los usuarios ingresen el tipo y cantidad de alimento al sistema para poder calcular y devolver las cantidades de calorias por alimento-cantidad y por el total de los alimentos
-- Registrar los datos del usuario para establecer los objetivos de la dieta. 
-- Registrar los datos del alimento y su valor nutricional. Debe ser posbile distinguir en base a marca.
-- Crear recetas y publicarlas online. Las recetas muestran sus alimentos y valor nutricional.
-- Crear planes de dietas.
-- Los usuarios podran pagar una membresia para acceder a ciertas funciones.
--- Buscar alimentos basado en necesidades nutricionales
--- Filtrar por presupuesto esperado en base a la zona del usuario
--- Buscar planes de dietas armados por otros usuarios
+Atributos derivados:
+* /calorias de AlimentoComida: la cantidad del alimento por sus calorías cada 100 g (o por unidad).
+* /caloriasDiarias de Usuario: la suma de las calorías de las comidas del día en la dieta seleccionada.
+
+Fuera de alcance: funcionalidades de red social (publicar dietas y comidas para otros usuarios, buscar las de otros, likes, comentarios y guardar recetas de otros).
+
+## Alcance Funcional
+
+### Casos de uso
+|CUU|Nombre|Detalle|
+|:-|:-|:-|
+|1|Usuario arma receta|Arma una comida con alimentos y cantidades; el sistema calcula las calorías de cada alimento y el total.|
+|2|Administrador añade alimentos|Carga un alimento con su marca, unidad de medida, calorías, si es vegano o vegetariano, y sus nutrientes (pueden quedar incompletos).|
+|3|Usuario arma dieta|Reparte sus comidas en los días de la semana con un horario. Puede poner una comida todos los días y después editar cada día.|
+|4|Usuario consulta dieta semanal|Ve la dieta que sigue organizada por día, con las calorías de cada día.|
+|5|Usuario se registra|Crea su cuenta con sus datos personales.|
+|6|Administrador se registra|Un administrador da de alta a otro administrador.|
+|7|Usuario realiza seguimiento|A la hora de cada comida recibe una notificación del navegador, la marca como consumida y ve las calorías consumidas en el día y el porcentaje de las comidas del día que representa.|
+|8|Administrador elimina alimento|Si ninguna comida lo usa, se borra. Si alguna lo usa, queda dado de baja (activo = falso) y a los dueños de esas comidas se les avisa que lo reemplacen.|
 
 ### Alcance Mínimo
-- Permitir que los usuarios ingresen el tipo y cantidad de alimento al sistema para poder calcular y devolver las cantidades de calorias por alimento-cantidad y por el total de los alimentos
-- Permitir al usuario elegir un objetivo de dieta.
 
 Regularidad:
 |Req|Detalle|
 |:-|:-|
-|CRUD simple|1. CRUD Usuario<br>2. CRUD Alimento<br>3. CRUD Nutriente|
-|CRUD dependiente|1. CRUD Receta {depende de} CRUD Alimento <br>2. CRUD Objetivos {depende de} CRUD Usuario|
-|Listado<br>+<br>detalle| 1. Listado de alimentos filtrado por nombre, valor nutricional por 100 g => detalle CRUD Alimento<br> 2. Listado de recetas => detalle muestra datos completos de las recetas creadas por el usuario|
-|CUU/Epic|1. Registrar alimento. <br>2. Registrar Receta<br>3. Registrar Usuario|
-
+|CRUD simple|1. CRUD Nutriente|
+|CRUD dependiente|1. CRUD Alimento {depende de} CRUD Nutriente|
+|Listado<br>+<br>detalle|1. Listado de alimentos filtrado por nombre, vegano, vegetariano y nutriente, muestra nombre, marca y calorías => detalle muestra los datos del alimento y sus nutrientes|
+|CUU/Epic|1. Usuario arma receta|
 
 Adicionales para Aprobación
 |Req|Detalle|
 |:-|:-|
-|CRUD |1. CRUD Usuario<br>2. CRUD Alimento<br>3. CRUD Nutriente<br>4. CRUD Receta<br>5. CRUD Alimento Receta<br>6. CRUD Objetivo<br>7. CRUD Categoria Subscripcion|
-|CUU/Epic|1. Registrar alimento. <br>2. Registrar Receta<br>3. Registrar Usuario<br>4. Registrar Subscripcion|
+|CRUD|1. CRUD Usuario<br>2. CRUD Nutriente<br>3. CRUD Alimento<br>4. CRUD Comida<br>5. CRUD Dieta|
+|CUU/Epic|1. Usuario arma dieta<br>2. Usuario realiza seguimiento|
 
+Niveles de acceso: el administrador gestiona alimentos, nutrientes y usuarios; el usuario gestiona sus comidas y sus dietas.
 
 ### Alcance Adicional Voluntario
 
-*Nota*: El Alcance Adicional Voluntario es opcional, pero ayuda a que la funcionalidad del sistema esté completa y será considerado en la nota en función de su complejidad y esfuerzo.
-
 |Req|Detalle|
 |:-|:-|
-|Listados |1. Listado de micronutriente por alimento (exclusivo de membresia) <br>2. Listado de todos los micronutrientes, permite consultar una lista de alimentos que los contenga.<br>3.A final de mes, listado de calorias consumidas por dia y un total a final de mes. Incluye el porcentaje por el cual se excede.|
-|CUU/Epic|1. Registrar calorias consumidas por dia de la semana<br>2. Informar sugerencias de dieta|
-|Otros|1. Envío de recordatorio de vencimiento de Suscripcion|
+|Listados|1. Listado de comidas filtrado por vegana, vegetariana y nutriente|
+|CUU/Epic|1. Usuario consulta dieta semanal<br>2. Administrador elimina alimento|
