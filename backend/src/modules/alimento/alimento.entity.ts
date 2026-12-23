@@ -2,7 +2,7 @@ import { Cascade, Collection, Entity, Enum, OneToMany, Property, type Opt } from
 import { EntidadBase } from '../../shared/db/entidad-base.js';
 import { AlimentoNutriente } from './alimento-nutriente.entity.js';
 
-/** Cómo se mide el alimento. Define la "base" de sus valores nutricionales. */
+/** Cómo se mide el alimento: gramos, mililitros o unidades. */
 export enum UnidadAlimento {
   GRAMO = 'g',
   MILILITRO = 'ml',
@@ -10,7 +10,7 @@ export enum UnidadAlimento {
 }
 
 /**
- * Cantidad a la que se refieren kcalPorBase y los nutrientes:
+ * Cantidad a la que se refieren kcalCada100g y cantidadCada100g:
  * 100 g, 100 ml o 1 unidad (por ejemplo, 1 huevo).
  */
 export const CANTIDAD_BASE: Record<UnidadAlimento, number> = {
@@ -30,23 +30,21 @@ export class Alimento extends EntidadBase {
   @Enum({ items: () => UnidadAlimento })
   unidadMedida!: UnidadAlimento;
 
-  /** Calorías cada 100 g, cada 100 ml o por unidad (ver CANTIDAD_BASE). */
-  @Property({ type: 'decimal', precision: 7, scale: 2, runtimeType: 'number' })
-  kcalPorBase!: number;
-
   @Property({ type: 'boolean', default: false })
   esVegetariano: Opt<boolean> = false;
 
   @Property({ type: 'boolean', default: false })
   esVegano: Opt<boolean> = false;
 
-  /** Link a la imagen. Queda opcional hasta que lo confirme el profesor. */
-  @Property({ type: 'string', length: 500, nullable: true })
-  imagenUrl?: string | null;
+  // imagen: pendiente hasta que lo confirme el profesor.
+
+  /** Calorías cada 100 g, cada 100 ml o por unidad (ver CANTIDAD_BASE). */
+  @Property({ type: 'decimal', precision: 7, scale: 2, runtimeType: 'number' })
+  kcalCada100g!: number;
 
   /**
-   * false = dado de baja. Si un alimento ya se usa en comidas no se borra:
-   * se oculta para las comidas nuevas y las viejas siguen calculando bien.
+   * false = dado de baja por un admin. Las comidas que lo usan avisan al usuario
+   * que lo reemplace.
    */
   @Property({ type: 'boolean', default: true })
   activo: Opt<boolean> = true;

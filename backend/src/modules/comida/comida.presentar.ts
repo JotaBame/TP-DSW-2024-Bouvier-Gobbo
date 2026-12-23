@@ -4,16 +4,20 @@ import type { Comida } from './comida.entity.js';
 
 /** Calorías totales de una comida. Necesita alimentos.alimento cargado. */
 export function kcalTotal(comida: Comida): number {
-  return comida.alimentos.getItems().reduce((t, ca) => t + kcalDeAlimento(ca.alimento, ca.cantidad), 0);
+  return comida.alimentos.getItems().reduce((t, ac) => t + kcalDeAlimento(ac.alimento, ac.cantidadUnidad), 0);
 }
+
+/** true si algún alimento de la comida fue dado de baja: hay que avisar al usuario que lo reemplace. */
+export const tieneAlimentosDadosDeBaja = (c: Comida) => c.alimentos.getItems().some((ac) => !ac.alimento.activo);
 
 export function presentarComidaResumen(c: Comida) {
   return {
     id: c.id,
     nombre: c.nombre,
-    descripcion: c.descripcion ?? null,
+    descripcion: c.descripcion,
     cantidadAlimentos: c.alimentos.length,
-    kcal: redondear(kcalTotal(c)),
+    calorias: redondear(kcalTotal(c)),
+    tieneAlimentosDadosDeBaja: tieneAlimentosDadosDeBaja(c),
   };
 }
 
@@ -24,13 +28,13 @@ export function presentarComidaResumen(c: Comida) {
 export function presentarComida(c: Comida) {
   const nutrientes = new Map<number, { id: number; nombre: string; unidadMedida: string; tipo: string; cantidad: number }>();
 
-  const alimentos = c.alimentos.getItems().map((ca) => {
-    const a = ca.alimento;
-    const proporcion = ca.cantidad / CANTIDAD_BASE[a.unidadMedida];
+  const alimentos = c.alimentos.getItems().map((ac) => {
+    const a = ac.alimento;
+    const proporcion = ac.cantidadUnidad / CANTIDAD_BASE[a.unidadMedida];
     for (const an of a.nutrientes.getItems()) {
       const n = an.nutriente;
       const acumulado = nutrientes.get(n.id) ?? { id: n.id, nombre: n.nombre, unidadMedida: n.unidadMedida, tipo: n.tipo, cantidad: 0 };
-      acumulado.cantidad += an.cantidadPorBase * proporcion;
+      acumulado.cantidad += an.cantidadCada100g * proporcion;
       nutrientes.set(n.id, acumulado);
     }
     return {
@@ -38,8 +42,8 @@ export function presentarComida(c: Comida) {
       nombre: a.nombre,
       marca: a.marca,
       unidadMedida: a.unidadMedida,
-      cantidad: ca.cantidad,
-      kcal: redondear(kcalDeAlimento(a, ca.cantidad)),
+      cantidadUnidad: ac.cantidadUnidad,
+      calorias: redondear(kcalDeAlimento(a, ac.cantidadUnidad)),
       activo: a.activo,
       esVegano: a.esVegano,
       esVegetariano: a.esVegetariano,
@@ -48,7 +52,7 @@ export function presentarComida(c: Comida) {
 
   return {
     ...presentarComidaResumen(c),
-    // Una comida es vegana/vegetariana si todos sus alimentos lo son.
+    // Una comida es vegana o vegetariana si todos sus alimentos lo son (sirve para filtrar).
     esVegana: alimentos.length > 0 && alimentos.every((a) => a.esVegano),
     esVegetariana: alimentos.length > 0 && alimentos.every((a) => a.esVegetariano),
     alimentos,

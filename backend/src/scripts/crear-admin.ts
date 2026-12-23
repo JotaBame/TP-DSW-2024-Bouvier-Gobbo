@@ -6,10 +6,10 @@ import { iniciarOrm, cerrarOrm, orm } from '../shared/db/orm.js';
 import { conContexto } from '../shared/db/con-contexto.js';
 import { NivelActividad, Rol, Sexo, Usuario } from '../modules/usuario/usuario.entity.js';
 import { crearUsuario } from '../modules/usuario/usuario.service.js';
-import { password } from '../modules/usuario/usuario.schemas.js';
+import { contraseña } from '../modules/usuario/usuario.schemas.js';
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD } = z
-  .object({ ADMIN_EMAIL: z.email().toLowerCase(), ADMIN_PASSWORD: password })
+  .object({ ADMIN_EMAIL: z.email().toLowerCase(), ADMIN_PASSWORD: contraseña })
   .parse(process.env);
 
 await iniciarOrm();
@@ -21,13 +21,13 @@ try {
     }
     await crearUsuario({
       email: ADMIN_EMAIL,
-      password: ADMIN_PASSWORD,
+      contraseña: ADMIN_PASSWORD,
       rol: Rol.ADMIN,
       nombres: 'Admin',
       apellido: 'Bizz Fitness',
       // Datos de relleno: el admin no usa el cálculo de calorías.
       sexo: Sexo.FEMENINO,
-      nivelActividad: NivelActividad.SEDENTARIO,
+      nivelActividad: NivelActividad.BAJO,
       peso: 60,
       altura: 165,
       fechaNacimiento: '1990-01-01',

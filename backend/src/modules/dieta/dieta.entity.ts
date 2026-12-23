@@ -1,29 +1,26 @@
-import { Cascade, Collection, Entity, ManyToOne, OneToMany, Property, type Rel } from '@mikro-orm/core';
+import { Cascade, Collection, Entity, ManyToOne, OneToMany, Property, type Opt, type Rel } from '@mikro-orm/core';
 import { EntidadBase } from '../../shared/db/entidad-base.js';
 import { Usuario } from '../usuario/usuario.entity.js';
 import { ComidaDieta } from './comida-dieta.entity.js';
+import { hoyIso } from '../../shared/fechas.js';
 
-/**
- * Plan semanal de comidas que se repite cada semana.
- * Un usuario puede tener varias; la vigente es la de fecha de inicio más reciente
- * que ya empezó.
- */
+/** Plan semanal de comidas, que se repite cada semana. */
 @Entity()
 export class Dieta extends EntidadBase {
-  @Property({ type: 'string', length: 100 })
-  nombre!: string;
-
-  /** AAAA-MM-DD */
-  @Property({ type: 'date' })
-  fechaInicio!: string;
+  /** AAAA-MM-DD, en hora de Argentina. Se completa sola al crearla. */
+  @Property({ type: 'date', onCreate: () => hoyIso() })
+  fechaCreacion: Opt<string> = hoyIso();
 
   /** Peso objetivo en kg. */
-  @Property({ type: 'decimal', precision: 5, scale: 2, runtimeType: 'number', nullable: true })
-  pesoObjetivo?: number | null;
+  @Property({ type: 'decimal', precision: 5, scale: 2, runtimeType: 'number' })
+  pesoObjetivo!: number;
 
-  /** Para qué es la dieta: bajar de peso, ganar masa muscular, etc. */
-  @Property({ type: 'string', length: 200, nullable: true })
-  objetivo?: string | null;
+  @Property({ type: 'string', length: 200 })
+  objetivoDieta!: string;
+
+  /** La dieta que el usuario eligió seguir. Una sola por usuario. */
+  @Property({ type: 'boolean', default: false })
+  seleccionada: Opt<boolean> = false;
 
   @ManyToOne(() => Usuario, { deleteRule: 'cascade' })
   usuario!: Rel<Usuario>;

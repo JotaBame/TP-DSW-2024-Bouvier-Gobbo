@@ -2,9 +2,12 @@ import { Entity, ManyToOne, PrimaryKeyProp, Property, type Rel } from '@mikro-or
 import { Comida } from './comida.entity.js';
 import { Alimento } from '../alimento/alimento.entity.js';
 
-/** Cuánto de un alimento lleva una comida, en la unidad del alimento (g, ml o unidades). */
+/**
+ * Cuánto de un alimento lleva una comida, en la unidad del alimento (g, ml o unidades).
+ * /calorias es derivado: se calcula al presentar la comida, no se guarda.
+ */
 @Entity()
-export class ComidaAlimento {
+export class AlimentoComida {
   @ManyToOne(() => Comida, { primary: true, deleteRule: 'cascade' })
   comida!: Rel<Comida>;
 
@@ -14,5 +17,5 @@ export class ComidaAlimento {
   [PrimaryKeyProp]?: ['comida', 'alimento'];
 
   @Property({ type: 'decimal', precision: 8, scale: 2, runtimeType: 'number' })
-  cantidad!: number;
+  cantidadUnidad!: number;
 }

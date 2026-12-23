@@ -15,14 +15,14 @@ const persona = {
   nombres: 'Ana',
   apellido: 'Prueba',
   sexo: Sexo.FEMENINO,
-  nivelActividad: NivelActividad.LIGERO,
+  nivelActividad: NivelActividad.BAJO,
   peso: 60,
   altura: 165,
   fechaNacimiento: '1999-03-10',
 };
 
-async function login(email: string, password: string): Promise<string> {
-  const res = await request(app).post('/api/auth/login').send({ email, password }).expect(200);
+async function login(email: string, contraseña: string): Promise<string> {
+  const res = await request(app).post('/api/auth/login').send({ email, contraseña }).expect(200);
   return res.body.datos.token;
 }
 
@@ -31,7 +31,7 @@ beforeAll(async () => {
   // Base limpia y migraciones desde cero: así también se prueba que las migraciones andan.
   await orm.schema.dropSchema({ dropMigrationsTable: true });
   await orm.getMigrator().up();
-  await conContexto(() => crearUsuario({ ...persona, email: 'admin@test.com', password: 'admin12345', rol: Rol.ADMIN }));
+  await conContexto(() => crearUsuario({ ...persona, email: 'admin@test.com', contraseña: 'admin12345', rol: Rol.ADMIN }));
   app = crearApp();
 });
 
@@ -49,12 +49,12 @@ describe('rutas protegidas', () => {
   it('un usuario común no puede crear alimentos (403) y un admin sí (201)', async () => {
     const registro = await request(app)
       .post('/api/auth/registro')
-      .send({ ...persona, email: 'usuario@test.com', password: 'usuario12345' })
+      .send({ ...persona, email: 'usuario@test.com', contraseña: 'usuario12345' })
       .expect(201);
     expect(registro.body.datos.usuario.rol).toBe('usuario');
-    expect(registro.body.datos.usuario).not.toHaveProperty('passwordHash');
+    expect(registro.body.datos.usuario).not.toHaveProperty('contraseña');
 
-    const alimento = { nombre: 'Avena', marca: 'X', unidadMedida: 'g', kcalPorBase: 389, esVegetariano: true, esVegano: true, nutrientes: [] };
+    const alimento = { nombre: 'Avena', marca: 'X', unidadMedida: 'g', kcalCada100g: 389, esVegetariano: true, esVegano: true, nutrientes: [] };
     const tokenUsuario = registro.body.datos.token;
     await request(app).post('/api/alimentos').set('Authorization', `Bearer ${tokenUsuario}`).send(alimento).expect(403);
 
@@ -65,7 +65,7 @@ describe('rutas protegidas', () => {
   it('el registro público no permite crearse admin', async () => {
     const res = await request(app)
       .post('/api/auth/registro')
-      .send({ ...persona, email: 'vivo@test.com', password: 'vivo123456', rol: 'admin' })
+      .send({ ...persona, email: 'vivo@test.com', contraseña: 'vivo123456', rol: 'admin' })
       .expect(201);
     expect(res.body.datos.usuario.rol).toBe('usuario');
   });
@@ -80,9 +80,9 @@ describe('caso de uso: usuario arma comida', () => {
     const comida = await request(app)
       .post('/api/comidas')
       .set('Authorization', `Bearer ${token}`)
-      .send({ nombre: 'Desayuno', alimentos: [{ alimentoId: avenaId, cantidad: 50 }] })
+      .send({ nombre: 'Desayuno', descripcion: '', alimentos: [{ alimentoId: avenaId, cantidadUnidad: 50 }] })
       .expect(201);
-    expect(comida.body.datos.kcal).toBe(194.5);
+    expect(comida.body.datos.calorias).toBe(194.5);
 
     const otro = await login('vivo@test.com', 'vivo123456');
     await request(app).get(`/api/comidas/${comida.body.datos.id}`).set('Authorization', `Bearer ${otro}`).expect(404);

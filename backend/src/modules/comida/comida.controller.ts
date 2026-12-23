@@ -9,7 +9,7 @@ import type { ParamId } from '../../shared/http/esquemas-comunes.js';
 import { Alimento } from '../alimento/alimento.entity.js';
 import { ComidaDieta } from '../dieta/comida-dieta.entity.js';
 import { Comida } from './comida.entity.js';
-import { ComidaAlimento } from './comida-alimento.entity.js';
+import { AlimentoComida } from './alimento-comida.entity.js';
 import { presentarComida, presentarComidaResumen } from './comida.presentar.js';
 import type { DatosComida } from './comida.schemas.js';
 
@@ -39,7 +39,7 @@ export async function obtener(_req: Request, res: Response) {
 
 /** Deja los alimentos de la comida iguales a la lista recibida. */
 async function sincronizarAlimentos(em: EntityManager, comida: Comida, lista: NonNullable<DatosComida['alimentos']>) {
-  const pedidos = new Map(lista.map((a) => [a.alimentoId, a.cantidad]));
+  const pedidos = new Map(lista.map((a) => [a.alimentoId, a.cantidadUnidad]));
   const yaEstan = new Set(comida.alimentos.getItems().map((ca) => ca.alimento.id));
   // Los alimentos nuevos tienen que existir y estar activos; los que ya estaban pueden quedar aunque se hayan dado de baja.
   const nuevos = [...pedidos.keys()].filter((id) => !yaEstan.has(id));
@@ -47,12 +47,12 @@ async function sincronizarAlimentos(em: EntityManager, comida: Comida, lista: No
   if (disponibles.length !== nuevos.length) throw new ErrorHttp(400, 'Algún alimento de la lista no existe o fue dado de baja.');
 
   for (const actual of comida.alimentos.getItems()) {
-    const cantidad = pedidos.get(actual.alimento.id);
-    if (cantidad === undefined) comida.alimentos.remove(actual);
-    else actual.cantidad = cantidad;
+    const cantidadUnidad = pedidos.get(actual.alimento.id);
+    if (cantidadUnidad === undefined) comida.alimentos.remove(actual);
+    else actual.cantidadUnidad = cantidadUnidad;
   }
   for (const alimento of disponibles) {
-    comida.alimentos.add(em.create(ComidaAlimento, { comida, alimento, cantidad: pedidos.get(alimento.id)! }));
+    comida.alimentos.add(em.create(AlimentoComida, { comida, alimento, cantidadUnidad: pedidos.get(alimento.id)! }));
   }
 }
 
@@ -60,7 +60,7 @@ export async function crear(_req: Request, res: Response) {
   const { alimentos = [], ...datos } = res.locals.body as DatosComida;
   const em = orm().em;
   const idUsuario = idUsuarioActual(res.locals);
-  const comida = em.create(Comida, { nombre: datos.nombre!, descripcion: datos.descripcion ?? null, usuario: idUsuario });
+  const comida = em.create(Comida, { nombre: datos.nombre!, descripcion: datos.descripcion!, usuario: idUsuario });
   await sincronizarAlimentos(em, comida, alimentos);
   await em.flush();
   em.clear();

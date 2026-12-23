@@ -35,8 +35,8 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "cantidad_por_base": {
-          "name": "cantidad_por_base",
+        "cantidad_cada100g": {
+          "name": "cantidad_cada100g",
           "type": "decimal(9,3)",
           "unsigned": false,
           "autoincrement": false,
@@ -134,38 +134,6 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "creado_en": {
-          "name": "creado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "actualizado_en": {
-          "name": "actualizado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
         "dieta_id": {
           "name": "dieta_id",
           "type": "int",
@@ -222,8 +190,8 @@
           ],
           "mappedType": "enum"
         },
-        "hora_aproximada": {
-          "name": "hora_aproximada",
+        "horario": {
+          "name": "horario",
           "type": "varchar(5)",
           "unsigned": false,
           "autoincrement": false,
@@ -237,6 +205,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "consumida": {
+          "name": "consumida",
+          "type": "tinyint(1)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 3,
+          "scale": 0,
+          "default": "false",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "boolean"
         }
       },
       "name": "comida_dieta",
@@ -319,38 +303,6 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "creado_en": {
-          "name": "creado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "actualizado_en": {
-          "name": "actualizado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
         "nombre": {
           "name": "nombre",
           "type": "varchar(100)",
@@ -403,22 +355,6 @@
           ],
           "mappedType": "enum"
         },
-        "kcal_por_base": {
-          "name": "kcal_por_base",
-          "type": "decimal(7,2)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": 7,
-          "scale": 2,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "decimal"
-        },
         "es_vegetariano": {
           "name": "es_vegetariano",
           "type": "tinyint(1)",
@@ -451,21 +387,21 @@
           "enumItems": [],
           "mappedType": "boolean"
         },
-        "imagen_url": {
-          "name": "imagen_url",
-          "type": "varchar(500)",
+        "kcal_cada100g": {
+          "name": "kcal_cada100g",
+          "type": "decimal(7,2)",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
+          "nullable": false,
           "unique": false,
-          "length": 500,
-          "precision": null,
-          "scale": null,
-          "default": "'NULL'",
+          "length": null,
+          "precision": 7,
+          "scale": 2,
+          "default": null,
           "comment": null,
           "enumItems": [],
-          "mappedType": "string"
+          "mappedType": "decimal"
         },
         "activo": {
           "name": "activo",
@@ -519,38 +455,6 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "creado_en": {
-          "name": "creado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "actualizado_en": {
-          "name": "actualizado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
         "nombre": {
           "name": "nombre",
           "type": "varchar(100)",
@@ -573,12 +477,12 @@
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
+          "nullable": false,
           "unique": false,
           "length": 65535,
           "precision": null,
           "scale": null,
-          "default": "'NULL'",
+          "default": null,
           "comment": null,
           "enumItems": [],
           "mappedType": "text"
@@ -674,8 +578,8 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "cantidad": {
-          "name": "cantidad",
+        "cantidad_unidad": {
+          "name": "cantidad_unidad",
           "type": "decimal(8,2)",
           "unsigned": false,
           "autoincrement": false,
@@ -691,13 +595,13 @@
           "mappedType": "decimal"
         }
       },
-      "name": "comida_alimento",
+      "name": "alimento_comida",
       "indexes": [
         {
           "columnNames": [
             "alimento_id"
           ],
-          "keyName": "comida_alimento_alimento_id_index",
+          "keyName": "alimento_comida_alimento_id_index",
           "unique": false,
           "primary": false,
           "constraint": false
@@ -706,7 +610,7 @@
           "columnNames": [
             "comida_id"
           ],
-          "keyName": "comida_alimento_comida_id_index",
+          "keyName": "alimento_comida_comida_id_index",
           "unique": false,
           "primary": false,
           "constraint": false
@@ -725,12 +629,12 @@
       ],
       "checks": [],
       "foreignKeys": {
-        "comida_alimento_alimento_id_foreign": {
+        "alimento_comida_alimento_id_foreign": {
           "columnNames": [
             "alimento_id"
           ],
-          "constraintName": "comida_alimento_alimento_id_foreign",
-          "localTableName": "comida_alimento",
+          "constraintName": "alimento_comida_alimento_id_foreign",
+          "localTableName": "alimento_comida",
           "referencedTableName": "alimento",
           "referencedColumnNames": [
             "id"
@@ -738,12 +642,12 @@
           "updateRule": "cascade",
           "deleteRule": "restrict"
         },
-        "comida_alimento_comida_id_foreign": {
+        "alimento_comida_comida_id_foreign": {
           "columnNames": [
             "comida_id"
           ],
-          "constraintName": "comida_alimento_comida_id_foreign",
-          "localTableName": "comida_alimento",
+          "constraintName": "alimento_comida_comida_id_foreign",
+          "localTableName": "alimento_comida",
           "referencedTableName": "comida",
           "referencedColumnNames": [
             "id"
@@ -772,38 +676,6 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "integer"
-        },
-        "creado_en": {
-          "name": "creado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "actualizado_en": {
-          "name": "actualizado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
         },
         "nombres": {
           "name": "nombres",
@@ -853,8 +725,47 @@
           "enumItems": [],
           "mappedType": "string"
         },
-        "password_hash": {
-          "name": "password_hash",
+        "sexo": {
+          "name": "sexo",
+          "type": "enum('masculino','femenino')",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 9,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "masculino",
+            "femenino"
+          ],
+          "mappedType": "enum"
+        },
+        "nivel_actividad": {
+          "name": "nivel_actividad",
+          "type": "enum('bajo','medio','alto')",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 5,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "bajo",
+            "medio",
+            "alto"
+          ],
+          "mappedType": "enum"
+        },
+        "contraseña": {
+          "name": "contraseña",
           "type": "varchar(100)",
           "unsigned": false,
           "autoincrement": false,
@@ -885,47 +796,6 @@
           "enumItems": [
             "admin",
             "usuario"
-          ],
-          "mappedType": "enum"
-        },
-        "sexo": {
-          "name": "sexo",
-          "type": "enum('masculino','femenino')",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 9,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [
-            "masculino",
-            "femenino"
-          ],
-          "mappedType": "enum"
-        },
-        "nivel_actividad": {
-          "name": "nivel_actividad",
-          "type": "enum('sedentario','ligero','moderado','intenso','muy_intenso')",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 11,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [
-            "sedentario",
-            "ligero",
-            "moderado",
-            "intenso",
-            "muy_intenso"
           ],
           "mappedType": "enum"
         },
@@ -976,6 +846,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "date"
+        },
+        "fecha_registro": {
+          "name": "fecha_registro",
+          "type": "datetime",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 0,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
         }
       },
       "name": "usuario",
@@ -1022,56 +908,8 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "creado_en": {
-          "name": "creado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "actualizado_en": {
-          "name": "actualizado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "nombre": {
-          "name": "nombre",
-          "type": "varchar(100)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 100,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "fecha_inicio": {
-          "name": "fecha_inicio",
+        "fecha_creacion": {
+          "name": "fecha_creacion",
           "type": "date",
           "unsigned": false,
           "autoincrement": false,
@@ -1081,7 +919,7 @@
           "length": null,
           "precision": null,
           "scale": null,
-          "default": null,
+          "default": "'2026-12-23'",
           "comment": null,
           "enumItems": [],
           "mappedType": "date"
@@ -1092,31 +930,47 @@
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
+          "nullable": false,
           "unique": false,
           "length": null,
           "precision": 5,
           "scale": 2,
-          "default": "NULL",
+          "default": null,
           "comment": null,
           "enumItems": [],
           "mappedType": "decimal"
         },
-        "objetivo": {
-          "name": "objetivo",
+        "objetivo_dieta": {
+          "name": "objetivo_dieta",
           "type": "varchar(200)",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
+          "nullable": false,
           "unique": false,
           "length": 200,
           "precision": null,
           "scale": null,
-          "default": "'NULL'",
+          "default": null,
           "comment": null,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "seleccionada": {
+          "name": "seleccionada",
+          "type": "tinyint(1)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 3,
+          "scale": 0,
+          "default": "false",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "boolean"
         },
         "usuario_id": {
           "name": "usuario_id",
@@ -1192,172 +1046,6 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "integer"
-        },
-        "creado_en": {
-          "name": "creado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "actualizado_en": {
-          "name": "actualizado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "comida_dieta_id": {
-          "name": "comida_dieta_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": true,
-          "length": null,
-          "precision": 10,
-          "scale": 0,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "fecha": {
-          "name": "fecha",
-          "type": "date",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "date"
-        }
-      },
-      "name": "registro_comida",
-      "indexes": [
-        {
-          "columnNames": [
-            "id"
-          ],
-          "keyName": "PRIMARY",
-          "unique": true,
-          "primary": true,
-          "constraint": true
-        },
-        {
-          "columnNames": [
-            "comida_dieta_id",
-            "fecha"
-          ],
-          "keyName": "registro_comida_comida_dieta_id_fecha_unique",
-          "unique": true,
-          "primary": false,
-          "constraint": true,
-          "composite": true
-        },
-        {
-          "columnNames": [
-            "comida_dieta_id"
-          ],
-          "keyName": "registro_comida_comida_dieta_id_index",
-          "unique": false,
-          "primary": false,
-          "constraint": false
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "registro_comida_comida_dieta_id_foreign": {
-          "columnNames": [
-            "comida_dieta_id"
-          ],
-          "constraintName": "registro_comida_comida_dieta_id_foreign",
-          "localTableName": "registro_comida",
-          "referencedTableName": "comida_dieta",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "updateRule": "cascade",
-          "deleteRule": "cascade"
-        }
-      },
-      "nativeEnums": {},
-      "comment": ""
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": 10,
-          "scale": 0,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "creado_en": {
-          "name": "creado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "actualizado_en": {
-          "name": "actualizado_en",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 0,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
         },
         "nombre": {
           "name": "nombre",

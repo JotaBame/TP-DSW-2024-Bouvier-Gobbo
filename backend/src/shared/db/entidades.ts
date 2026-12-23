@@ -4,10 +4,9 @@ import { Nutriente } from '../../modules/nutriente/nutriente.entity.js';
 import { Alimento } from '../../modules/alimento/alimento.entity.js';
 import { AlimentoNutriente } from '../../modules/alimento/alimento-nutriente.entity.js';
 import { Comida } from '../../modules/comida/comida.entity.js';
-import { ComidaAlimento } from '../../modules/comida/comida-alimento.entity.js';
+import { AlimentoComida } from '../../modules/comida/alimento-comida.entity.js';
 import { Dieta } from '../../modules/dieta/dieta.entity.js';
 import { ComidaDieta } from '../../modules/dieta/comida-dieta.entity.js';
-import { RegistroComida } from '../../modules/seguimiento/registro-comida.entity.js';
 import { EntidadBase } from './entidad-base.js';
 
 export const entidades = [
@@ -17,8 +16,7 @@ export const entidades = [
   Alimento,
   AlimentoNutriente,
   Comida,
-  ComidaAlimento,
+  AlimentoComida,
   Dieta,
   ComidaDieta,
-  RegistroComida,
 ];

@@ -3,15 +3,15 @@ import { NivelActividad, Rol, Sexo } from './usuario.entity.js';
 import { fechaIso } from '../../shared/http/esquemas-comunes.js';
 
 /** Límites de las contraseñas. 72 es el máximo que bcrypt tiene en cuenta. */
-const PASSWORD_MIN = 8;
-const PASSWORD_MAX = 72;
+const CONTRASEÑA_MIN = 8;
+const CONTRASEÑA_MAX = 72;
 
-export const password = z
+export const contraseña = z
   .string()
-  .min(PASSWORD_MIN, `La contraseña tiene que tener al menos ${PASSWORD_MIN} caracteres`)
-  .max(PASSWORD_MAX, `La contraseña puede tener hasta ${PASSWORD_MAX} caracteres`);
+  .min(CONTRASEÑA_MIN, `La contraseña tiene que tener al menos ${CONTRASEÑA_MIN} caracteres`)
+  .max(CONTRASEÑA_MAX, `La contraseña puede tener hasta ${CONTRASEÑA_MAX} caracteres`);
 
-/** Datos personales que se usan para calcular las calorías diarias. */
+/** Datos personales del usuario. */
 const datosPersonales = {
   nombres: z.string().trim().min(1, 'Falta el nombre').max(80),
   apellido: z.string().trim().min(1, 'Falta el apellido').max(80),
@@ -26,7 +26,7 @@ const datosPersonales = {
 export const esquemaRegistro = z.object({
   ...datosPersonales,
   email: z.email('El email no es válido').toLowerCase(),
-  password,
+  contraseña,
 });
 export type DatosRegistro = z.infer<typeof esquemaRegistro>;
 
@@ -35,7 +35,7 @@ export const esquemaCrearUsuario = esquemaRegistro.extend({ rol: z.enum(Rol) });
 export type DatosCrearUsuario = z.infer<typeof esquemaCrearUsuario>;
 
 /** PUT: todos los datos (menos la contraseña, que tiene su propio cambio). */
-export const esquemaReemplazarUsuario = esquemaCrearUsuario.omit({ password: true });
+export const esquemaReemplazarUsuario = esquemaCrearUsuario.omit({ contraseña: true });
 /** PATCH: cualquier subconjunto. */
 export const esquemaModificarUsuario = esquemaReemplazarUsuario.partial();
 

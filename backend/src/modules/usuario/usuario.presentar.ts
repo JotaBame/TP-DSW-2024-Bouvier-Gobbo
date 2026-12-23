@@ -1,7 +1,5 @@
-// Arma lo que la API devuelve de un usuario. Nunca incluye el hash de la contraseña.
+// Arma lo que la API devuelve de un usuario. Nunca incluye la contraseña.
 import type { Usuario } from './usuario.entity.js';
-import { caloriasDiarias } from '../calorias/calorias.js';
-import { hoyIso } from '../../shared/fechas.js';
 
 export function presentarUsuario(u: Usuario) {
   return {
@@ -9,14 +7,13 @@ export function presentarUsuario(u: Usuario) {
     nombres: u.nombres,
     apellido: u.apellido,
     email: u.email,
-    rol: u.rol,
     sexo: u.sexo,
     nivelActividad: u.nivelActividad,
+    rol: u.rol,
     peso: u.peso,
     altura: u.altura,
     fechaNacimiento: u.fechaNacimiento,
-    fechaRegistro: u.creadoEn,
-    caloriasDiarias: caloriasDiarias(u, hoyIso()),
+    fechaRegistro: u.fechaRegistro,
   };
 }
 export type UsuarioPresentado = ReturnType<typeof presentarUsuario>;

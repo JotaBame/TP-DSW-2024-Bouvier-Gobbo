@@ -3,17 +3,16 @@ import { UnidadAlimento } from './alimento.entity.js';
 
 const nutrienteDelAlimento = z.object({
   nutrienteId: z.number().int().positive(),
-  cantidadPorBase: z.number().min(0, 'La cantidad no puede ser negativa'),
+  cantidadCada100g: z.number().min(0, 'La cantidad no puede ser negativa'),
 });
 
 const camposAlimento = z.object({
   nombre: z.string().trim().min(1, 'Falta el nombre').max(100),
   marca: z.string().trim().min(1, 'Falta la marca').max(80),
   unidadMedida: z.enum(UnidadAlimento),
-  kcalPorBase: z.number().min(0, 'Las calorías no pueden ser negativas').max(10000),
+  kcalCada100g: z.number().min(0, 'Las calorías no pueden ser negativas').max(10000),
   esVegetariano: z.boolean(),
   esVegano: z.boolean(),
-  imagenUrl: z.url('El link de la imagen no es válido').nullable().optional(),
   nutrientes: z.array(nutrienteDelAlimento),
 });
 

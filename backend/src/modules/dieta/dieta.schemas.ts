@@ -1,20 +1,21 @@
 import { z } from 'zod';
 import { DiaSemana } from './comida-dieta.entity.js';
-import { fechaIso, horaHHMM } from '../../shared/http/esquemas-comunes.js';
+import { horaHHMM } from '../../shared/http/esquemas-comunes.js';
+
+/** Un día puntual, o "todos" para repetir la misma comida los 7 días. */
+const diaOTodos = z.union([z.enum(DiaSemana), z.literal('todos')]);
 
 const comidaEnLaDieta = z.object({
   /** Id del lugar en la dieta. Mandalo para modificar uno existente; sin id se crea uno nuevo. */
   id: z.number().int().positive().optional(),
   comidaId: z.number().int().positive(),
-  diaSemana: z.enum(DiaSemana),
-  horaAproximada: horaHHMM,
+  diaSemana: diaOTodos,
+  horario: horaHHMM,
 });
 
 const camposDieta = z.object({
-  nombre: z.string().trim().min(1, 'Falta el nombre').max(100),
-  fechaInicio: fechaIso,
-  pesoObjetivo: z.number().positive().max(500).nullable().optional(),
-  objetivo: z.string().trim().max(200).nullable().optional(),
+  pesoObjetivo: z.number().positive().max(500, 'El peso va en kg'),
+  objetivoDieta: z.string().trim().min(1, 'Falta el objetivo').max(200),
   comidas: z.array(comidaEnLaDieta).min(1, 'La dieta necesita al menos una comida'),
 });
 

@@ -7,6 +7,7 @@ import type { ParamId } from '../../shared/http/esquemas-comunes.js';
 import { Rol, Usuario } from './usuario.entity.js';
 import { crearUsuario } from './usuario.service.js';
 import { presentarUsuario } from './usuario.presentar.js';
+import { caloriasDiariasDe } from '../dieta/dieta.service.js';
 import type { DatosCrearUsuario } from './usuario.schemas.js';
 
 export async function listar(_req: Request, res: Response) {
@@ -48,7 +49,10 @@ export async function eliminar(_req: Request, res: Response) {
 }
 
 export async function verPerfil(_req: Request, res: Response) {
-  res.json({ datos: presentarUsuario(await orm().em.findOneOrFail(Usuario, idUsuarioActual(res.locals))) });
+  const em = orm().em;
+  const idUsuario = idUsuarioActual(res.locals);
+  const usuario = await em.findOneOrFail(Usuario, idUsuario);
+  res.json({ datos: { ...presentarUsuario(usuario), caloriasDiarias: await caloriasDiariasDe(em, idUsuario) } });
 }
 
 export async function modificarPerfil(_req: Request, res: Response) {

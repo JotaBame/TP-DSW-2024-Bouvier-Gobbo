@@ -8,10 +8,9 @@ export function presentarAlimentoResumen(a: Alimento) {
     marca: a.marca,
     unidadMedida: a.unidadMedida,
     cantidadBase: CANTIDAD_BASE[a.unidadMedida],
-    kcalPorBase: a.kcalPorBase,
+    kcalCada100g: a.kcalCada100g,
     esVegetariano: a.esVegetariano,
     esVegano: a.esVegano,
-    imagenUrl: a.imagenUrl ?? null,
     activo: a.activo,
   };
 }
@@ -27,7 +26,7 @@ export function presentarAlimento(a: Alimento) {
         nombre: an.nutriente.nombre,
         unidadMedida: an.nutriente.unidadMedida,
         tipo: an.nutriente.tipo,
-        cantidadPorBase: an.cantidadPorBase,
+        cantidadCada100g: an.cantidadCada100g,
       }))
       .sort((x, y) => x.tipo.localeCompare(y.tipo) || x.nombre.localeCompare(y.nombre)),
   };
