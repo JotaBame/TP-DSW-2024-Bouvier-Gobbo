@@ -1,32 +1,22 @@
-// Carga datos de ejemplo para probar la app: nutrientes, alimentos y dos usuarios demo,
+// Datos de ejemplo que cargan los seeders: nutrientes, alimentos y dos usuarios demo,
 // cada uno con sus comidas y una dieta:
 //   - Volumen: las mismas cuatro comidas todos los días, más snacks que cambian según el día.
 //   - Definición: un menú distinto cada día de la semana.
 // Los valores nutricionales son aproximados (solo para demo).
-// Se puede correr varias veces: lo que ya existe no se duplica.
-import 'dotenv/config';
-import type { EntityManager } from '@mikro-orm/core';
-import { iniciarOrm, cerrarOrm, orm } from '../shared/db/orm.js';
-import { conContexto } from '../shared/db/con-contexto.js';
-import { Nutriente, TipoNutriente } from '../modules/nutriente/nutriente.entity.js';
-import { Alimento, UnidadAlimento } from '../modules/alimento/alimento.entity.js';
-import { AlimentoNutriente } from '../modules/alimento/alimento-nutriente.entity.js';
-import { NivelActividad, Rol, Sexo, Usuario } from '../modules/usuario/usuario.entity.js';
-import { Comida } from '../modules/comida/comida.entity.js';
-import { AlimentoComida } from '../modules/comida/alimento-comida.entity.js';
-import { Dieta } from '../modules/dieta/dieta.entity.js';
-import { ComidaDieta, DiaSemana } from '../modules/dieta/comida-dieta.entity.js';
-import { crearUsuario } from '../modules/usuario/usuario.service.js';
+import { TipoNutriente } from '../modules/nutriente/nutriente.entity.js';
+import { UnidadAlimento } from '../modules/alimento/alimento.entity.js';
+import { NivelActividad, Sexo } from '../modules/usuario/usuario.entity.js';
+import { DiaSemana } from '../modules/dieta/comida-dieta.entity.js';
 
 // ---------- Nutrientes ----------
 
-interface NutrienteDemo {
+export interface NutrienteDemo {
   nombre: string;
   unidadMedida: string;
   tipo: TipoNutriente;
 }
 
-const NUTRIENTES: NutrienteDemo[] = [
+export const NUTRIENTES: NutrienteDemo[] = [
   { nombre: 'Proteínas', unidadMedida: 'g', tipo: TipoNutriente.MACRO },
   { nombre: 'Carbohidratos', unidadMedida: 'g', tipo: TipoNutriente.MACRO },
   { nombre: 'Grasas', unidadMedida: 'g', tipo: TipoNutriente.MACRO },
@@ -39,7 +29,7 @@ const NUTRIENTES: NutrienteDemo[] = [
 
 // ---------- Alimentos ----------
 
-interface AlimentoDemo {
+export interface AlimentoDemo {
   nombre: string;
   marca: string;
   unidadMedida: UnidadAlimento;
@@ -53,7 +43,7 @@ interface AlimentoDemo {
 
 const { GRAMO, MILILITRO, UNIDAD } = UnidadAlimento;
 
-const ALIMENTOS: AlimentoDemo[] = [
+export const ALIMENTOS: AlimentoDemo[] = [
   { nombre: 'Avena arrollada', marca: 'Quaker', unidadMedida: GRAMO, kcalCada100g: 389, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 16.9, Carbohidratos: 66.3, Grasas: 6.9, Fibra: 10.6, Hierro: 4.7 } },
   { nombre: 'Leche descremada', marca: 'La Serenísima', unidadMedida: MILILITRO, kcalCada100g: 35, esVegetariano: true, esVegano: false, nutrientes: { Proteínas: 3.4, Carbohidratos: 5, Grasas: 0.1, Calcio: 125 } },
   { nombre: 'Huevo', marca: 'Genérico', unidadMedida: UNIDAD, kcalCada100g: 72, esVegetariano: true, esVegano: false, nutrientes: { Proteínas: 6.3, Grasas: 4.8, Hierro: 0.9 } },
@@ -81,16 +71,16 @@ const ALIMENTOS: AlimentoDemo[] = [
 
 // ---------- Usuarios demo ----------
 
-interface ComidaDemo {
+export interface ComidaDemo {
   descripcion: string;
   /** Nombre del alimento y cantidad, en su unidad (g, ml o unidades). */
   alimentos: [string, number][];
 }
 
 /** Una comida de la dieta: nombre de la comida y horario HH:MM. */
-type ComidaDelDia = [string, string];
+export type ComidaDelDia = [string, string];
 
-interface UsuarioDemo {
+export interface UsuarioDemo {
   email: string;
   contraseña: string;
   nombres: string;
@@ -192,63 +182,4 @@ const DEFINICION: UsuarioDemo = {
   },
 };
 
-const USUARIOS_DEMO = [VOLUMEN, DEFINICION];
-
-// ---------- Carga ----------
-
-/** Crea el usuario demo con sus comidas y su dieta (seleccionada). Si ya existía, no hace nada. */
-async function cargarUsuario(em: EntityManager, demo: UsuarioDemo, alimentos: Map<string, Alimento>): Promise<void> {
-  if (await em.count(Usuario, { email: demo.email })) {
-    console.log(`${demo.email} ya existía: no se cambió.`);
-    return;
-  }
-  const { comidas: comidasDemo, semana, dieta: datosDieta, ...datosUsuario } = demo;
-  const usuario = await crearUsuario({ ...datosUsuario, rol: Rol.USUARIO });
-
-  const comidas = new Map<string, Comida>();
-  for (const [nombre, { descripcion, alimentos: items }] of Object.entries(comidasDemo)) {
-    const comida = em.create(Comida, { nombre, descripcion, usuario });
-    for (const [alimento, cantidadUnidad] of items) {
-      em.create(AlimentoComida, { comida, alimento: alimentos.get(alimento)!, cantidadUnidad });
-    }
-    comidas.set(nombre, comida);
-  }
-
-  const dieta = em.create(Dieta, { ...datosDieta, seleccionada: true, usuario });
-  for (const [diaSemana, delDia] of Object.entries(semana) as [DiaSemana, ComidaDelDia[]][]) {
-    for (const [comida, horario] of delDia) {
-      em.create(ComidaDieta, { dieta, comida: comidas.get(comida)!, diaSemana, horario });
-    }
-  }
-  await em.flush();
-  console.log(`Cargado: ${demo.email} / ${demo.contraseña} (dieta ${datosDieta.objetivoDieta})`);
-}
-
-await iniciarOrm();
-try {
-  await conContexto(async () => {
-    const em = orm().em;
-
-    const nutrientes = new Map<string, Nutriente>();
-    for (const n of NUTRIENTES) {
-      nutrientes.set(n.nombre, (await em.findOne(Nutriente, { nombre: n.nombre })) ?? em.create(Nutriente, n));
-    }
-
-    const alimentos = new Map<string, Alimento>();
-    for (const { nutrientes: valores, ...datos } of ALIMENTOS) {
-      let alimento = await em.findOne(Alimento, { nombre: datos.nombre, marca: datos.marca });
-      if (!alimento) {
-        alimento = em.create(Alimento, datos);
-        for (const [nutriente, cantidadCada100g] of Object.entries(valores)) {
-          em.create(AlimentoNutriente, { alimento, nutriente: nutrientes.get(nutriente)!, cantidadCada100g });
-        }
-      }
-      alimentos.set(datos.nombre, alimento);
-    }
-    await em.flush();
-
-    for (const demo of USUARIOS_DEMO) await cargarUsuario(em, demo, alimentos);
-  });
-} finally {
-  await cerrarOrm();
-}
+export const USUARIOS_DEMO = [VOLUMEN, DEFINICION];

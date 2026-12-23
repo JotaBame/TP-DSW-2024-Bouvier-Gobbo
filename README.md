@@ -36,7 +36,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 4. Copiar `frontend/.env.example` como `frontend/.env`.
 5. Crear las tablas con las migraciones: `pnpm --filter backend migration:up`
 6. Crear el primer administrador (usa `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`): `pnpm --filter backend admin:crear`
-7. Opcional, datos de prueba (`pnpm --filter backend datos:demo`): alimentos, nutrientes y dos usuarios, cada uno con sus comidas y su dieta:
+7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): alimentos, nutrientes y dos usuarios, cada uno con sus comidas y su dieta:
    * `volumen@bizzfitness.local`, contraseña `Volumen123`: dieta de Volumen, con las mismas comidas todos los días y snacks que cambian según el día.
    * `definicion@bizzfitness.local`, contraseña `Definicion123`: dieta de Definición, con un menú distinto cada día.
 8. Levantar todo, cada uno en su terminal:

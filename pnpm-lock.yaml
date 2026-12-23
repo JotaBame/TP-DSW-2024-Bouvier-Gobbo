@@ -19,6 +19,9 @@ importers:
       '@mikro-orm/mysql':
         specifier: 6.6.21
         version: 6.6.21(@mikro-orm/core@6.6.21)(@types/node@22.20.8)
+      '@mikro-orm/seeder':
+        specifier: 6.6.21
+        version: 6.6.21(@mikro-orm/core@6.6.21)
       '@mikro-orm/sql-highlighter':
         specifier: 1.0.1
         version: 1.0.1
@@ -353,6 +356,12 @@ packages:
 
   '@mikro-orm/mysql@6.6.21':
     resolution: {integrity: sha512-UZgOvhLrlPCC8l3ss35opN2qGZbDl3usST9hp5cyotHaUp/HT2Xxwmy9Xyb+trBrF06Y+hN1U5kAAKEvMCFdoA==}
+    engines: {node: '>= 18.12.0'}
+    peerDependencies:
+      '@mikro-orm/core': ^6.0.0
+
+  '@mikro-orm/seeder@6.6.21':
+    resolution: {integrity: sha512-Alp88WOIXPm+68GwXofHCDA/e0hhV2CLh45pW0WBv/XtaaxKL96xz2J0w7Rqyk05nhsUMFVONaAWb4/Mtw4Z4Q==}
     engines: {node: '>= 18.12.0'}
     peerDependencies:
       '@mikro-orm/core': ^6.0.0
@@ -2180,6 +2189,12 @@ snapshots:
       - sqlite3
       - supports-color
       - tedious
+
+  '@mikro-orm/seeder@6.6.21(@mikro-orm/core@6.6.21)':
+    dependencies:
+      '@mikro-orm/core': 6.6.21
+      fs-extra: 11.3.3
+      globby: 11.1.0
 
   '@mikro-orm/sql-highlighter@1.0.1':
     dependencies:
