@@ -20,4 +20,14 @@ export const esquemaComida = camposComida.refine(sinRepetidos, mensajeRepetidos)
 export const esquemaModificarComida = camposComida.partial().refine(sinRepetidos, mensajeRepetidos);
 export type DatosComida = Partial<z.infer<typeof camposComida>>;
 
-export const esquemaFiltroComidas = z.object({ nombre: z.string().trim().optional() });
+/** Filtros del modelo: vegana, vegetariana, y que tenga un micro o macronutriente. */
+export const esquemaFiltroComidas = z.object({
+  nombre: z.string().trim().optional(),
+  /** Solo comidas con todos sus alimentos veganos. */
+  vegana: z.stringbool().optional(),
+  /** Solo comidas con todos sus alimentos vegetarianos. */
+  vegetariana: z.stringbool().optional(),
+  /** Solo comidas que tienen este nutriente en alguno de sus alimentos. */
+  nutriente: z.coerce.number().int().positive().optional(),
+});
+export type FiltroComidas = z.infer<typeof esquemaFiltroComidas>;

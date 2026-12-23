@@ -11,7 +11,7 @@ import { ComidaDieta } from '../dieta/comida-dieta.entity.js';
 import { Comida } from './comida.entity.js';
 import { AlimentoComida } from './alimento-comida.entity.js';
 import { presentarComida, presentarComidaResumen } from './comida.presentar.js';
-import type { DatosComida } from './comida.schemas.js';
+import type { DatosComida, FiltroComidas } from './comida.schemas.js';
 
 /** Busca una comida del usuario. Si es de otro, responde 404 (no revela que existe). */
 export async function buscarComidaPropia(em: EntityManager, id: number, idUsuario: number, detalle = false) {
@@ -25,11 +25,20 @@ export async function buscarComidaPropia(em: EntityManager, id: number, idUsuari
 }
 
 export async function listar(_req: Request, res: Response) {
-  const { nombre } = res.locals.query as { nombre?: string };
+  const { nombre, vegana, vegetariana, nutriente } = res.locals.query as FiltroComidas;
   const donde: FilterQuery<Comida> = { usuario: idUsuarioActual(res.locals) };
   if (nombre) donde.nombre = { $like: `%${nombre.replace(/[\\%_]/g, '\\$&')}%` };
-  const comidas = await orm().em.find(Comida, donde, { populate: ['alimentos.alimento'], orderBy: { nombre: 'asc' } });
-  res.json({ datos: comidas.map(presentarComidaResumen) });
+  const comidas = await orm().em.find(Comida, donde, { populate: ['alimentos.alimento.nutrientes'], orderBy: { nombre: 'asc' } });
+
+  // Los filtros miran los alimentos de cada comida. Una comida sin alimentos no es vegana ni vegetariana.
+  const filtradas = comidas.filter((c) => {
+    const alimentos = c.alimentos.getItems().map((ac) => ac.alimento);
+    if (vegana && !(alimentos.length > 0 && alimentos.every((a) => a.esVegano))) return false;
+    if (vegetariana && !(alimentos.length > 0 && alimentos.every((a) => a.esVegetariano))) return false;
+    if (nutriente && !alimentos.some((a) => a.nutrientes.getItems().some((an) => an.nutriente.id === nutriente))) return false;
+    return true;
+  });
+  res.json({ datos: filtradas.map(presentarComidaResumen) });
 }
 
 export async function obtener(_req: Request, res: Response) {
