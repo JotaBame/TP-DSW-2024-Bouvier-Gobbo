@@ -9,6 +9,7 @@ import { conContexto } from '../src/shared/db/con-contexto.js';
 import { crearApp } from '../src/app.js';
 import { crearUsuario } from '../src/modules/usuario/usuario.service.js';
 import { NivelActividad, Rol, Sexo } from '../src/modules/usuario/usuario.entity.js';
+import { hoyIso } from '../src/shared/fechas.js';
 
 let app: Express;
 const persona = {
@@ -193,5 +194,24 @@ describe('admin borra un nutriente que usan alimentos', () => {
     await request(app).get(`/api/nutrientes/${zinc}`).set(auth).expect(404);
     const detalle = await request(app).get(`/api/alimentos/${alimento.body.datos.id}`).set(auth).expect(200);
     expect(detalle.body.datos.nutrientes).toEqual([]);
+  });
+});
+
+describe('zona horaria del cliente', () => {
+  it('la fecha de creación de una dieta usa el día de la zona que manda el front', async () => {
+    const token = await login('vivo@test.com', 'Vivo123456');
+    const comidas = await request(app).get('/api/comidas').set('Authorization', `Bearer ${token}`).expect(200);
+    const crear = (zona: string) =>
+      request(app)
+        .post('/api/dietas')
+        .set('Authorization', `Bearer ${token}`)
+        .set('X-Zona-Horaria', zona)
+        .send({ pesoObjetivo: 60, objetivoDieta: zona, comidas: [{ comidaId: comidas.body.datos[0].id, diaSemana: 'lunes', horario: '08:00' }] })
+        .expect(201);
+    // Kiritimati está en UTC+14 y Pago Pago en UTC-11: casi siempre tienen distinto día.
+    const adelante = await crear('Pacific/Kiritimati');
+    const atras = await crear('Pacific/Pago_Pago');
+    expect(adelante.body.datos.fechaCreacion).toBe(hoyIso('Pacific/Kiritimati'));
+    expect(atras.body.datos.fechaCreacion).toBe(hoyIso('Pacific/Pago_Pago'));
   });
 });

@@ -6,6 +6,7 @@ import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp } from '../../shared/http/errores.js';
 import { idUsuarioActual } from '../../shared/auth/middlewares.js';
 import { diaSemanaDe, hoyIso } from '../../shared/fechas.js';
+import { zonaHorariaDe } from '../../shared/http/zona-horaria.js';
 import { porcentaje, redondear } from '../calorias/calorias.js';
 import { kcalTotal, tieneAlimentosDadosDeBaja } from '../comida/comida.presentar.js';
 import { ComidaDieta } from '../dieta/comida-dieta.entity.js';
@@ -13,7 +14,7 @@ import { buscarDietaSeleccionada } from '../dieta/dieta.service.js';
 
 /** Resumen del día: las comidas de hoy en la dieta seleccionada, cuáles se consumieron y las calorías. */
 export async function resumenDelDia(_req: Request, res: Response) {
-  const fecha = (res.locals.query as { fecha?: string }).fecha ?? hoyIso();
+  const fecha = (res.locals.query as { fecha?: string }).fecha ?? hoyIso(zonaHorariaDe(res.locals));
   const diaSemana = diaSemanaDe(fecha);
   const dieta = await buscarDietaSeleccionada(orm().em, idUsuarioActual(res.locals));
 

@@ -9,6 +9,8 @@ import { crearUsuario } from './usuario.service.js';
 import { presentarUsuario } from './usuario.presentar.js';
 import { Dieta } from '../dieta/dieta.entity.js';
 import { caloriasDiariasDe } from '../dieta/dieta.service.js';
+import { hoyIso } from '../../shared/fechas.js';
+import { zonaHorariaDe } from '../../shared/http/zona-horaria.js';
 import type { DatosCrearUsuario } from './usuario.schemas.js';
 
 export async function listar(_req: Request, res: Response) {
@@ -58,7 +60,7 @@ export async function verPerfil(_req: Request, res: Response) {
   const em = orm().em;
   const idUsuario = idUsuarioActual(res.locals);
   const usuario = await em.findOneOrFail(Usuario, idUsuario);
-  res.json({ datos: { ...presentarUsuario(usuario), caloriasDiarias: await caloriasDiariasDe(em, idUsuario) } });
+  res.json({ datos: { ...presentarUsuario(usuario), caloriasDiarias: await caloriasDiariasDe(em, idUsuario, hoyIso(zonaHorariaDe(res.locals))) } });
 }
 
 export async function modificarPerfil(_req: Request, res: Response) {

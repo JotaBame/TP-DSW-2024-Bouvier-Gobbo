@@ -9,6 +9,8 @@ import { Comida } from '../comida/comida.entity.js';
 import { Dieta } from './dieta.entity.js';
 import { ComidaDieta, DIAS_EN_ORDEN, type DiaSemana } from './comida-dieta.entity.js';
 import { buscarDietaSeleccionada } from './dieta.service.js';
+import { hoyIso } from '../../shared/fechas.js';
+import { zonaHorariaDe } from '../../shared/http/zona-horaria.js';
 import { presentarDieta, presentarDietaResumen } from './dieta.presentar.js';
 import type { DatosDieta } from './dieta.schemas.js';
 
@@ -81,7 +83,13 @@ export async function crear(_req: Request, res: Response) {
   const { comidas = [], ...datos } = res.locals.body as DatosDieta;
   const em = orm().em;
   const idUsuario = idUsuarioActual(res.locals);
-  const dieta = em.create(Dieta, { pesoObjetivo: datos.pesoObjetivo!, objetivoDieta: datos.objetivoDieta!, usuario: idUsuario });
+  const dieta = em.create(Dieta, {
+    pesoObjetivo: datos.pesoObjetivo!,
+    objetivoDieta: datos.objetivoDieta!,
+    usuario: idUsuario,
+    // El día de hoy en la zona horaria del usuario.
+    fechaCreacion: hoyIso(zonaHorariaDe(res.locals)),
+  });
   await sincronizarComidas(em, dieta, comidas, idUsuario);
   await em.flush();
   em.clear();

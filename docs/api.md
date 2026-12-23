@@ -4,6 +4,8 @@ Todas las respuestas son JSON. Si sale bien vienen como `{ "datos": ... }`; si s
 
 Rutas con 🔒 piden el encabezado `Authorization: Bearer <token>`. Con 🛡️ además piden rol admin.
 
+El front manda en todos los pedidos el encabezado `X-Zona-Horaria` con la zona del navegador (por ejemplo `America/Argentina/Buenos_Aires`). El backend lo usa para saber qué día es "hoy" para el usuario: calorías del perfil, seguimiento sin fecha y fecha de creación de una dieta. Si no llega o no existe, usa la hora de Argentina.
+
 ## Errores
 
 | Código | Cuándo |

@@ -8,7 +8,8 @@ import { hoyIso } from '../../shared/fechas.js';
 @Entity()
 export class Dieta extends EntidadBase {
   /**
-   * AAAA-MM-DD, en hora de Argentina. Se completa sola al guardarla por primera vez (onCreate).
+   * AAAA-MM-DD. Al crearla desde la API se pone el día de hoy en la zona horaria del usuario.
+   * Si nadie la pone (por ejemplo, el seeder), onCreate usa la zona de respaldo al guardarla.
    * Sin valor inicial a propósito: si no, MikroORM toma la fecha de hoy como valor por defecto
    * fijo de la columna y cada día aparece una migración nueva.
    */
