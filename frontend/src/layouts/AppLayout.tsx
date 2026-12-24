@@ -30,7 +30,7 @@ const MENU: Record<Rol, Enlace[]> = {
 export function Logo({ claro = false }: { claro?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <img src="/favicon.svg" alt="" className="size-8" />
+      <img src="/moai.png" alt="" className="size-8" />
       <span className={`text-lg font-semibold tracking-tight ${claro ? 'text-white' : 'text-slate-900'}`}>
         Bizz <span className="text-marca-600">Fitness</span>
       </span>

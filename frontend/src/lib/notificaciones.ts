@@ -35,7 +35,7 @@ export function programarAvisos(comidas: ComidaDelDia[], alAbrir: () => void): (
       window.setTimeout(() => {
         const aviso = new Notification(`Hora de: ${c.nombre}`, {
           body: `${c.horario} · ${formatearKcal(c.calorias)}. Marcala como consumida cuando la comas.`,
-          icon: '/favicon.svg',
+          icon: '/moai.png',
           tag: `comida-${c.comidaDietaId}`,
         });
         aviso.onclick = () => {
