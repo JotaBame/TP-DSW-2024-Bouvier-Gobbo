@@ -1,7 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link, type LinkProps } from 'react-router';
 import { Spinner } from './Cargando';
 
-type Variante = 'primario' | 'secundario' | 'fantasma' | 'peligro';
+type Variante = 'primario' | 'secundario' | 'fantasma' | 'peligro' | 'sobreColor';
 type Tamanio = 'sm' | 'md';
 
 const VARIANTES: Record<Variante, string> = {
@@ -9,6 +10,8 @@ const VARIANTES: Record<Variante, string> = {
   secundario: 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 hover:ring-slate-300',
   fantasma: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   peligro: 'bg-rose-600 text-white shadow-sm hover:bg-rose-700',
+  /** Para usar sobre un fondo verde u oscuro. */
+  sobreColor: 'bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25',
 };
 
 const TAMANIOS: Record<Tamanio, string> = {
@@ -23,16 +26,35 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   cargando?: boolean;
 }
 
+/** Clases comunes de Boton y BotonEnlace, para que se vean iguales. */
+function clasesBoton(variante: Variante, tamanio: Tamanio, className: string) {
+  return `inline-flex items-center justify-center rounded-xl font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTES[variante]} ${TAMANIOS[tamanio]} ${className}`;
+}
+
 export function Boton({ variante = 'primario', tamanio = 'md', icono, cargando, disabled, className = '', children, ...resto }: Props) {
   return (
-    <button
-      type="button"
-      disabled={disabled || cargando}
-      className={`inline-flex items-center justify-center rounded-xl font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTES[variante]} ${TAMANIOS[tamanio]} ${className}`}
-      {...resto}
-    >
+    <button type="button" disabled={disabled || cargando} className={clasesBoton(variante, tamanio, className)} {...resto}>
       {cargando ? <Spinner className="size-4" /> : icono}
       {children}
     </button>
+  );
+}
+
+interface PropsEnlace extends LinkProps {
+  variante?: Variante;
+  tamanio?: Tamanio;
+  icono?: ReactNode;
+}
+
+/**
+ * Un enlace que se ve como Boton. Se usa en lugar de poner un Boton adentro de un Link:
+ * un botón dentro de un enlace no es HTML válido y en algunos navegadores el clic no navega.
+ */
+export function BotonEnlace({ variante = 'primario', tamanio = 'md', icono, className = '', children, ...resto }: PropsEnlace) {
+  return (
+    <Link className={clasesBoton(variante, tamanio, className)} {...resto}>
+      {icono}
+      {children}
+    </Link>
   );
 }

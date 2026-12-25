@@ -1,7 +1,7 @@
 // Estructura de la app logueada: barra lateral en pantallas grandes y
 // barra inferior en el celular (mobile-first).
 import { NavLink, Outlet } from 'react-router';
-import { Apple, CalendarDays, CircleUserRound, FlaskConical, LogOut, Sun, Users, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { Apple, CalendarDays, CircleUserRound, FlaskConical, House, LogOut, Users, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { useSesion } from '../auth/SesionContext';
 import type { Rol } from '../models';
 
@@ -13,7 +13,7 @@ interface Enlace {
 
 const MENU: Record<Rol, Enlace[]> = {
   usuario: [
-    { a: '/', texto: 'Hoy', icono: Sun },
+    { a: '/', texto: 'Inicio', icono: House },
     { a: '/comidas', texto: 'Comidas', icono: UtensilsCrossed },
     { a: '/dietas', texto: 'Dietas', icono: CalendarDays },
     { a: '/alimentos', texto: 'Alimentos', icono: Apple },

@@ -261,6 +261,10 @@ function BuscadorAlimentos({ yaAgregados, onAgregar }: { yaAgregados: Set<number
             aria-label="Buscar alimento"
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
+            // El buscador está dentro del formulario de la comida: Enter acá no tiene que enviarlo.
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.preventDefault();
+            }}
             className="h-10 w-full rounded-lg border border-slate-200 pr-3 pl-9 text-sm focus:border-marca-500 focus:ring-2 focus:ring-marca-500/20 focus:outline-none"
           />
         </div>

@@ -5,7 +5,7 @@ import { Plus, TriangleAlert, UtensilsCrossed } from 'lucide-react';
 import { comidasServicio } from '../../api/servicios';
 import { useCarga } from '../../hooks/useCarga';
 import { useDemorado } from '../../hooks/useDemorado';
-import { Boton } from '../../components/ui/Boton';
+import { BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { FILTRO_VACIO, FiltrosNutricionales } from '../../components/FiltrosNutricionales';
@@ -32,9 +32,9 @@ export function ComidasPage() {
         titulo="Mis comidas"
         descripcion="Tus recetas, armadas con los alimentos del catálogo."
         acciones={
-          <Link to="/comidas/nueva">
-            <Boton icono={<Plus className="size-4" />}>Nueva comida</Boton>
-          </Link>
+          <BotonEnlace to="/comidas/nueva" icono={<Plus className="size-4" />}>
+            Nueva comida
+          </BotonEnlace>
         }
       />
       <FiltrosNutricionales valores={filtro} onCambio={setFiltro} placeholder="Nombre de la comida" />

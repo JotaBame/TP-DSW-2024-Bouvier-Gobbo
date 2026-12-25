@@ -8,7 +8,7 @@ import { useSesion } from '../../auth/SesionContext';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
 import { useDemorado } from '../../hooks/useDemorado';
 import { useAvisos } from '../../components/ui/Avisos';
-import { Boton } from '../../components/ui/Boton';
+import { BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { Casilla } from '../../components/ui/Campo';
 import { Dialogo } from '../../components/ui/Dialogo';
@@ -70,9 +70,9 @@ export function AlimentosPage() {
         descripcion="Calorías y nutrientes cada 100 g, cada 100 ml o por unidad."
         acciones={
           esAdmin && (
-            <Link to="/alimentos/nuevo">
-              <Boton icono={<Plus className="size-4" />}>Nuevo alimento</Boton>
-            </Link>
+            <BotonEnlace to="/alimentos/nuevo" icono={<Plus className="size-4" />}>
+              Nuevo alimento
+            </BotonEnlace>
           )
         }
       />

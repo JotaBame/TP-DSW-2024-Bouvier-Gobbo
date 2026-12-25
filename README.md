@@ -57,7 +57,7 @@ El servidor también aplica las pendientes al arrancar.
 
 * Todo: `pnpm test`
 * Backend: tests unitarios de los cálculos de calorías y tests de integración de las rutas, la dieta y el seguimiento (usan la base `bizz_test`).
-* Frontend: test de componente de la pantalla Hoy.
+* Frontend: tests de componente del inicio (con y sin sesión), del calendario semanal y de armar una comida, y test de la regla de la próxima comida.
 * End-to-end (navegador real), con el backend levantado y los datos demo cargados:
   ```
   pnpm --filter frontend exec playwright install chromium

@@ -1,11 +1,10 @@
-// Las dietas del usuario. Elige cuál sigue; esa es la que aparece en "Hoy".
+// Las dietas del usuario. Elige cuál sigue; esa es la que aparece en el inicio y en el calendario semanal.
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { CalendarDays, CircleCheck, Plus, Target, Trash2 } from 'lucide-react';
 import { dietasServicio } from '../../api/servicios';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
 import { useAvisos } from '../../components/ui/Avisos';
-import { Boton } from '../../components/ui/Boton';
+import { Boton, BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { Dialogo } from '../../components/ui/Dialogo';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
@@ -53,9 +52,9 @@ export function DietasPage() {
         titulo="Mis dietas"
         descripcion="Cada dieta es una semana que se repite. Elegí cuál seguís."
         acciones={
-          <Link to="/dietas/nueva">
-            <Boton icono={<Plus className="size-4" />}>Nueva dieta</Boton>
-          </Link>
+          <BotonEnlace to="/dietas/nueva" icono={<Plus className="size-4" />}>
+            Nueva dieta
+          </BotonEnlace>
         }
       />
       {error && <MensajeError mensaje={error} onReintentar={recargar} />}
@@ -92,11 +91,9 @@ export function DietasPage() {
                   </span>
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2 pt-2">
-                  <Link to={`/dietas/${d.id}`}>
-                    <Boton variante="secundario" tamanio="sm">
-                      Ver semana
-                    </Boton>
-                  </Link>
+                  <BotonEnlace to={`/dietas/${d.id}`} variante="secundario" tamanio="sm">
+                    Ver semana
+                  </BotonEnlace>
                   {!d.seleccionada && (
                     <Boton tamanio="sm" cargando={eligiendo === d.id} onClick={() => seleccionar(d)}>
                       Seguir esta dieta

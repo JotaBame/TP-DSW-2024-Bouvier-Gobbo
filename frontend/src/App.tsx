@@ -1,12 +1,15 @@
-// Rutas de la app. Las de /admin solo las ve el rol admin; el resto pide estar logueado.
+// Rutas de la app. El inicio se ve con o sin sesión; las de /admin solo las ve el rol admin;
+// el resto pide estar logueado.
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { SesionProvider, useSesion } from './auth/SesionContext';
 import { RutaProtegida } from './auth/RutaProtegida';
 import { AvisosProvider } from './components/ui/Avisos';
-import { AppLayout } from './layouts/AppLayout';
+import { LayoutPrincipal } from './layouts/LayoutPrincipal';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegistroPage } from './pages/auth/RegistroPage';
-import { HoyPage } from './pages/hoy/HoyPage';
+import { InicioPage } from './pages/inicio/InicioPage';
+import { InicioInvitado } from './pages/inicio/InicioInvitado';
+import { CalendarioPage } from './pages/calendario/CalendarioPage';
 import { ComidasPage } from './pages/comidas/ComidasPage';
 import { ComidaFormPage } from './pages/comidas/ComidaFormPage';
 import { DietasPage } from './pages/dietas/DietasPage';
@@ -17,10 +20,11 @@ import { NutrientesPage } from './pages/admin/NutrientesPage';
 import { UsuariosPage } from './pages/admin/UsuariosPage';
 import { PerfilPage } from './pages/perfil/PerfilPage';
 
-/** El admin no tiene dieta: su inicio es el listado de alimentos. */
+/** Sin sesión, la invitación a entrar. El admin no tiene dieta: su inicio es el listado de alimentos. */
 function Inicio() {
   const { usuario } = useSesion();
-  return usuario?.rol === 'admin' ? <Navigate to="/alimentos" replace /> : <HoyPage />;
+  if (!usuario) return <InicioInvitado />;
+  return usuario.rol === 'admin' ? <Navigate to="/alimentos" replace /> : <InicioPage />;
 }
 
 export function App() {
@@ -31,9 +35,9 @@ export function App() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/registro" element={<RegistroPage />} />
-            <Route element={<RutaProtegida />}>
-              <Route element={<AppLayout />}>
-                <Route index element={<Inicio />} />
+            <Route element={<LayoutPrincipal />}>
+              <Route index element={<Inicio />} />
+              <Route element={<RutaProtegida />}>
                 <Route path="alimentos" element={<AlimentosPage />} />
                 <Route path="perfil" element={<PerfilPage />} />
                 <Route element={<RutaProtegida roles={['usuario']} />}>
@@ -43,6 +47,7 @@ export function App() {
                   <Route path="dietas" element={<DietasPage />} />
                   <Route path="dietas/nueva" element={<DietaFormPage />} />
                   <Route path="dietas/:id" element={<DietaFormPage />} />
+                  <Route path="calendario" element={<CalendarioPage />} />
                 </Route>
                 <Route element={<RutaProtegida roles={['admin']} />}>
                   <Route path="alimentos/nuevo" element={<AlimentoFormPage />} />
