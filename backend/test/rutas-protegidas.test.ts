@@ -40,11 +40,15 @@ afterAll(cerrarOrm);
 
 describe('rutas protegidas', () => {
   it('sin token responde 401', async () => {
-    await request(app).get('/api/alimentos').expect(401);
+    await request(app).get('/api/comidas').expect(401);
   });
 
   it('con un token falso responde 401', async () => {
-    await request(app).get('/api/alimentos').set('Authorization', 'Bearer no-es-un-token').expect(401);
+    await request(app).get('/api/comidas').set('Authorization', 'Bearer no-es-un-token').expect(401);
+  });
+
+  it('sin token no se puede cargar un alimento (401)', async () => {
+    await request(app).post('/api/alimentos').send({}).expect(401);
   });
 
   it('un usuario común no puede crear alimentos (403) y un admin sí (201)', async () => {
@@ -69,6 +73,37 @@ describe('rutas protegidas', () => {
       .send({ ...persona, email: 'vivo@test.com', contraseña: 'Vivo123456', rol: 'admin' })
       .expect(201);
     expect(res.body.datos.usuario.rol).toBe('usuario');
+  });
+});
+
+describe('alimentos sin cuenta', () => {
+  it('cualquiera puede ver el listado, el detalle y los nutrientes, pero no los dados de baja', async () => {
+    const listado = await request(app).get('/api/alimentos?nombre=avena').expect(200);
+    expect(listado.body.datos.map((a: { nombre: string }) => a.nombre)).toEqual(['Avena']);
+    await request(app).get(`/api/alimentos/${listado.body.datos[0].id}`).expect(200);
+    await request(app).get('/api/nutrientes').expect(200);
+    // Un token vencido o falso no rompe una ruta pública: se ve como visitante.
+    await request(app).get('/api/alimentos').set('Authorization', 'Bearer no-es-un-token').expect(200);
+
+    const tokenAdmin = await login('admin@test.com', 'Admin12345');
+    const auth = { Authorization: `Bearer ${tokenAdmin}` };
+    const viejo = await request(app)
+      .post('/api/alimentos')
+      .set(auth)
+      .send({ nombre: 'Galletita vieja', marca: 'X', unidadMedida: 'g', kcalCada100g: 450, esVegetariano: true, esVegano: false, nutrientes: [] })
+      .expect(201);
+    const comidaQueLoUsa = await request(app)
+      .post('/api/comidas')
+      .set(auth)
+      .send({ nombre: 'Merienda vieja', descripcion: '', alimentos: [{ alimentoId: viejo.body.datos.id, cantidadUnidad: 30 }] })
+      .expect(201);
+    await request(app).delete(`/api/alimentos/${viejo.body.datos.id}`).set(auth).expect(200);
+
+    const visitante = await request(app).get('/api/alimentos?nombre=galletita&incluirInactivos=true').expect(200);
+    expect(visitante.body.datos).toEqual([]);
+    const admin = await request(app).get('/api/alimentos?nombre=galletita&incluirInactivos=true').set(auth).expect(200);
+    expect(admin.body.datos).toHaveLength(1);
+    await request(app).delete(`/api/comidas/${comidaQueLoUsa.body.datos.id}`).set(auth).expect(204);
   });
 });
 
@@ -118,6 +153,21 @@ describe('casos de uso: dieta y seguimiento', () => {
     const despues = await request(app).get('/api/seguimiento?fecha=2026-12-21').set('Authorization', `Bearer ${token}`).expect(200);
     expect(despues.body.datos.caloriasConsumidas).toBe(195);
     expect(despues.body.datos.porcentajeDeComidas).toBe(100);
+
+    // Pantalla de inicio: dieta recién creada, 1 de 7 comidas marcadas y siempre hay una próxima comida.
+    const inicio = await request(app).get('/api/inicio').set('Authorization', `Bearer ${token}`).expect(200);
+    expect(inicio.body.datos.tieneDieta).toBe(true);
+    expect(inicio.body.datos.dieta).toMatchObject({ semanasConLaDieta: 0, comidasMarcadasEnLaSemana: 1, comidasDeLaSemana: 7 });
+    expect(inicio.body.datos.hoy.caloriasDiarias).toBe(195);
+    expect(inicio.body.datos.proximaComida).toMatchObject({ horario: '08:00', calorias: 195 });
+  });
+
+  it('la pantalla de inicio sin dieta elegida avisa que no tiene dieta', async () => {
+    const token = await login('vivo@test.com', 'Vivo123456');
+    const inicio = await request(app).get('/api/inicio').set('Authorization', `Bearer ${token}`).expect(200);
+    expect(inicio.body.datos).toMatchObject({ tieneDieta: false, dieta: null, proximaComida: null });
+    expect(inicio.body.datos.hoy.comidas).toEqual([]);
+    await request(app).get('/api/inicio').expect(401);
   });
 
   it('el admin puede borrar a un usuario que tiene comidas en una dieta', async () => {

@@ -15,6 +15,7 @@ import { rutasAlimentos } from './modules/alimento/alimento.routes.js';
 import { rutasComidas } from './modules/comida/comida.routes.js';
 import { rutasDietas } from './modules/dieta/dieta.routes.js';
 import { rutasSeguimiento } from './modules/seguimiento/seguimiento.routes.js';
+import { rutasInicio } from './modules/inicio/inicio.routes.js';
 
 /** Tamaño máximo del cuerpo JSON de una petición. */
 const LIMITE_BODY = '100kb';
@@ -43,6 +44,7 @@ export function crearApp() {
   app.use('/api/comidas', rutasComidas);
   app.use('/api/dietas', rutasDietas);
   app.use('/api/seguimiento', rutasSeguimiento);
+  app.use('/api/inicio', rutasInicio);
 
   app.use(rutaInexistente);
   app.use(manejarErrores);

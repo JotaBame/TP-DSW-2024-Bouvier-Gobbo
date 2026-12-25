@@ -1,6 +1,7 @@
 // Middlewares que protegen las rutas.
 //   autenticar: exige un token válido (si no, 401).
 //   autorizar:  exige además uno de los roles indicados (si no, 403).
+//   autenticarSiHayToken: para rutas públicas; si llega un token válido, deja al usuario en res.locals.
 import type { RequestHandler } from 'express';
 import { ErrorHttp } from '../http/errores.js';
 import { verificarToken, type DatosToken } from './token.js';
@@ -26,6 +27,18 @@ export const autenticar: RequestHandler = (req, res, next) => {
     throw new ErrorHttp(401, 'La sesión no es válida o venció. Iniciá sesión otra vez.');
   }
   res.locals.usuario = datos;
+  next();
+};
+
+/**
+ * Para rutas que se pueden usar sin cuenta (por ejemplo, ver alimentos).
+ * Si llega un token válido, guarda al usuario como autenticar (así un admin sigue viendo lo suyo).
+ * Si no llega, o es falso o venció, sigue como visitante: una ruta pública no debería fallar por eso.
+ */
+export const autenticarSiHayToken: RequestHandler = (req, res, next) => {
+  const [scheme, token] = (req.headers.authorization ?? '').split(' ');
+  const datos = scheme === 'Bearer' && token ? verificarToken(token) : null;
+  if (datos) res.locals.usuario = datos;
   next();
 };
 

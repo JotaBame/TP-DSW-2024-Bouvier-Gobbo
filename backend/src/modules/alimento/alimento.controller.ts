@@ -1,5 +1,5 @@
 // CRUD de alimentos. Alta, cambio y baja: solo admins (casos de uso "Admin añade alimento"
-// y "Admin elimina alimento"). Listado con filtros y detalle: cualquier usuario logueado.
+// y "Admin elimina alimento"). Listado con filtros y detalle: cualquiera, aunque no tenga cuenta.
 import type { Request, Response } from 'express';
 import type { EntityManager, FilterQuery } from '@mikro-orm/core';
 import { orm } from '../../shared/db/orm.js';

@@ -11,23 +11,23 @@ const migrador = orm.getMigrator();
 
 try {
   switch (accion) {
-    case 'crear': {
+    case 'create': {
       const resultado = await migrador.createMigration(undefined, false, false, nombre);
       console.log(resultado.fileName ? `Migración creada: ${resultado.fileName}` : 'No hay cambios en las entidades.');
       break;
     }
-    case 'aplicar': {
+    case 'up': {
       const aplicadas = await migrador.up();
       console.log(aplicadas.length ? `Aplicadas: ${aplicadas.map((m) => m.name).join(', ')}` : 'La base ya está al día.');
       break;
     }
-    case 'deshacer': {
+    case 'down': {
       const deshechas = await migrador.down();
       console.log(deshechas.length ? `Deshecha: ${deshechas.map((m) => m.name).join(', ')}` : 'No hay nada para deshacer.');
       break;
     }
     default:
-      console.error('Uso: migraciones.ts crear | aplicar | deshacer');
+      console.error('Uso: migrations.ts create | up | down');
       process.exitCode = 1;
   }
 } finally {

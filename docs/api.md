@@ -2,7 +2,7 @@
 
 Todas las respuestas son JSON. Si sale bien vienen como `{ "datos": ... }`; si sale mal, como `{ "mensaje": "...", "detalles": ... }`.
 
-Rutas con 🔒 piden el encabezado `Authorization: Bearer <token>`. Con 🛡️ además piden rol admin.
+Rutas con 🔒 piden el encabezado `Authorization: Bearer <token>`. Con 🛡️ además piden rol admin. Con 🌐 se pueden usar sin cuenta; si llega un token válido, se tiene en cuenta (por ejemplo, para que un admin vea los alimentos dados de baja).
 
 El front manda en todos los pedidos el encabezado `X-Zona-Horaria` con la zona del navegador (por ejemplo `America/Argentina/Buenos_Aires`). El backend lo usa para saber qué día es "hoy" para el usuario: calorías del perfil, seguimiento sin fecha y fecha de creación de una dieta. Si no llega o no existe, usa la hora de Argentina.
 
@@ -43,8 +43,8 @@ Las contraseñas necesitan al menos 8 caracteres, una mayúscula, una minúscula
 
 | Método | Ruta | Qué hace |
 |:-|:-|:-|
-| GET | `/api/nutrientes?tipo=macro\|micro` 🔒 | Listado. |
-| GET | `/api/nutrientes/:id` 🔒 | Uno. |
+| GET | `/api/nutrientes?tipo=macro\|micro` 🌐 | Listado (lo usa el buscador de alimentos para filtrar). |
+| GET | `/api/nutrientes/:id` 🌐 | Uno. |
 | POST, PUT, PATCH, DELETE | `/api/nutrientes[/:id]` 🛡️ | CRUD. Cuerpo: `nombre`, `unidadMedida`, `tipo`. Si algún alimento lo usa, el DELETE responde 409, salvo con `?sacarDeAlimentos=true`: lo saca de todos y lo borra. |
 | GET | `/api/nutrientes/:id/alimentos` 🛡️ | Alimentos que lo tienen cargado. |
 
@@ -52,8 +52,8 @@ Las contraseñas necesitan al menos 8 caracteres, una mayúscula, una minúscula
 
 | Método | Ruta | Qué hace |
 |:-|:-|:-|
-| GET | `/api/alimentos` 🔒 | Listado. Filtros: `nombre`, `marca`, `vegano`, `vegetariano`, `nutriente` (id) e `incluirInactivos` (solo admin). |
-| GET | `/api/alimentos/:id` 🔒 | Detalle con sus nutrientes. |
+| GET | `/api/alimentos` 🌐 | Listado. Filtros: `nombre`, `marca`, `vegano`, `vegetariano`, `nutriente` (id) e `incluirInactivos` (solo admin). |
+| GET | `/api/alimentos/:id` 🌐 | Detalle con sus nutrientes. |
 | POST | `/api/alimentos` 🛡️ | Caso de uso "Administrador añade alimentos". Cuerpo: `nombre`, `marca`, `unidadMedida` (`g`, `ml` o `unidad`), `kcalCada100g`, `esVegetariano`, `esVegano`, `nutrientes: [{ nutrienteId, cantidadCada100g }]` (puede ir vacío). |
 | PUT, PATCH | `/api/alimentos/:id` 🛡️ | Modificar. |
 | DELETE | `/api/alimentos/:id` 🛡️ | Caso de uso "Administrador elimina alimento": si ninguna comida lo usa se borra (204); si alguna lo usa queda con `activo: false` (200). |
@@ -89,7 +89,15 @@ Las contraseñas necesitan al menos 8 caracteres, una mayúscula, una minúscula
 
 | Método | Ruta | Qué hace |
 |:-|:-|:-|
-| GET | `/api/seguimiento?fecha=AAAA-MM-DD` 🔒 | Caso de uso "Usuario realiza seguimiento": las comidas del día en la dieta seleccionada, `caloriasConsumidas`, `caloriasDiarias`, `porcentajeDeComidas` y `porcentajeDeCalorias`. |
+| GET | `/api/seguimiento?fecha=AAAA-MM-DD` 🔒 | Caso de uso "Usuario realiza seguimiento": las comidas del día en la dieta seleccionada (cada una con `diaSemana` y `horario`), `caloriasConsumidas`, `caloriasDiarias`, `porcentajeDeComidas` y `porcentajeDeCalorias`. |
 | PUT | `/api/seguimiento/:comidaDietaId` 🔒 | Cuerpo: `consumida` (true o false). |
 
 Pendiente: cuándo y cómo vuelven las comidas a "no consumidas" al empezar la semana.
+
+## Inicio
+
+| Método | Ruta | Qué hace |
+|:-|:-|:-|
+| GET | `/api/inicio` 🔒 | Todo lo que muestra la pantalla de inicio en un pedido. `tieneDieta`: si eligió una dieta para seguir. `dieta`: `objetivoDieta`, `fechaCreacion`, `diasConLaDieta`, `semanasConLaDieta` (semanas completas desde que se creó), `comidasMarcadasEnLaSemana` y `comidasDeLaSemana`. `hoy`: lo mismo que `/api/seguimiento` para hoy. `proximaComida`: la primera de hoy sin consumir cuyo horario no pasó; si hoy no queda ninguna, la primera de los días siguientes (con `fecha` y `esHoy`). `null` si no hay dieta. |
+
+Los días y la hora de "ahora" salen de la zona del encabezado `X-Zona-Horaria`. Como el modelo no guarda desde cuándo seguís una dieta, las semanas se cuentan desde su fecha de creación.
