@@ -175,3 +175,30 @@ export interface ResumenDelDia {
   porcentajeDeComidas: number;
   porcentajeDeCalorias: number;
 }
+
+/** La próxima comida de la dieta: de hoy o, si hoy no queda ninguna, del día siguiente que tenga. */
+export interface ProximaComida extends ComidaDelDia {
+  diaSemana: DiaSemana;
+  fecha: string;
+  esHoy: boolean;
+}
+
+/** Cuánto lleva con la dieta que sigue (se cuenta desde que se creó la dieta). */
+export interface AvanceDeLaDieta {
+  id: number;
+  objetivoDieta: string;
+  fechaCreacion: string;
+  diasConLaDieta: number;
+  /** Semanas completas. */
+  semanasConLaDieta: number;
+  comidasMarcadasEnLaSemana: number;
+  comidasDeLaSemana: number;
+}
+
+/** Lo que muestra la pantalla de inicio, en un solo pedido (GET /api/inicio). */
+export interface ResumenInicio {
+  tieneDieta: boolean;
+  dieta: AvanceDeLaDieta | null;
+  hoy: ResumenDelDia;
+  proximaComida: ProximaComida | null;
+}

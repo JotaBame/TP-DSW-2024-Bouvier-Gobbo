@@ -1,5 +1,5 @@
-// Rutas de la app. El inicio se ve con o sin sesión; las de /admin solo las ve el rol admin;
-// el resto pide estar logueado.
+// Rutas de la app. El inicio y Alimentos se ven con o sin sesión; las de /admin solo las ve
+// el rol admin; el resto pide estar logueado.
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { SesionProvider, useSesion } from './auth/SesionContext';
 import { RutaProtegida } from './auth/RutaProtegida';
@@ -37,8 +37,8 @@ export function App() {
             <Route path="/registro" element={<RegistroPage />} />
             <Route element={<LayoutPrincipal />}>
               <Route index element={<Inicio />} />
+              <Route path="alimentos" element={<AlimentosPage />} />
               <Route element={<RutaProtegida />}>
-                <Route path="alimentos" element={<AlimentosPage />} />
                 <Route path="perfil" element={<PerfilPage />} />
                 <Route element={<RutaProtegida roles={['usuario']} />}>
                   <Route path="comidas" element={<ComidasPage />} />

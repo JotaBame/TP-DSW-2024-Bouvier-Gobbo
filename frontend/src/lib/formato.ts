@@ -76,3 +76,14 @@ export function diaDeHoy(fecha = new Date()): DiaSemana {
   const indice = (fecha.getDay() + 6) % 7; // getDay: domingo = 0; acá lunes = 0
   return DIAS[indice];
 }
+
+/** Texto de cuánto lleva con la dieta: "Empezaste hoy", "Llevás 5 días", "Llevás 2 semanas y 3 días". */
+export function textoTiempoConDieta(dias: number): string {
+  if (dias <= 0) return 'Empezaste hoy';
+  const semanas = Math.floor(dias / 7);
+  const resto = dias % 7;
+  const textoDias = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`;
+  if (semanas === 0) return `Llevás ${textoDias(dias)}`;
+  const textoSemanas = `${semanas} ${semanas === 1 ? 'semana' : 'semanas'}`;
+  return resto === 0 ? `Llevás ${textoSemanas}` : `Llevás ${textoSemanas} y ${textoDias(resto)}`;
+}

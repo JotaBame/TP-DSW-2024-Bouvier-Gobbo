@@ -1,10 +1,11 @@
 // Inicio del usuario logueado (reemplaza a "Hoy"). Caso de uso "Usuario realiza seguimiento":
-// resumen de la dieta que sigue, calorías y progreso del día, próxima comida, comidas de hoy
-// para marcar, avisos del navegador y los accesos rápidos al costado.
+// resumen de la dieta que sigue, calorías y progreso del día, próxima comida, cuánto lleva con
+// la dieta, comidas de hoy para marcar, avisos del navegador y los accesos rápidos al costado.
+// Todo sale de un solo pedido: GET /api/inicio.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Bell, BellOff, CalendarDays, CalendarPlus, Check, Clock, PartyPopper, TriangleAlert } from 'lucide-react';
-import { seguimientoServicio } from '../../api/servicios';
+import { Bell, BellOff, CalendarDays, CalendarPlus, Check, Clock, Flag, TriangleAlert } from 'lucide-react';
+import { inicioServicio, seguimientoServicio } from '../../api/servicios';
 import { useSesion } from '../../auth/SesionContext';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
 import { useAvisos } from '../../components/ui/Avisos';
@@ -12,10 +13,10 @@ import { AnilloProgreso } from '../../components/ui/AnilloProgreso';
 import { Boton, BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
-import { formatearFecha, formatearKcal, hoyLocal, NOMBRE_DIA } from '../../lib/formato';
+import { formatearFecha, formatearKcal, NOMBRE_DIA, textoTiempoConDieta } from '../../lib/formato';
 import { notificacionesDisponibles, pedirPermiso, permisoNotificaciones, programarAvisos } from '../../lib/notificaciones';
-import { proximaComida, textoFaltante } from '../../lib/proximaComida';
-import type { ComidaDelDia } from '../../models';
+import { cuandoEs, yaPaso } from '../../lib/proximaComida';
+import type { AvanceDeLaDieta, ComidaDelDia, ProximaComida as DatosProximaComida } from '../../models';
 import { AccesosRapidos } from './AccesosRapidos';
 
 /** Cada cuánto se recalcula la próxima comida (y cuánto falta), en milisegundos. */
@@ -33,18 +34,23 @@ function useAhora(): Date {
 
 export function InicioPage() {
   const { usuario } = useSesion();
-  const fecha = hoyLocal();
   const ahora = useAhora();
   const avisar = useAvisos();
-  const { datos, error, cargando, recargar, setDatos } = useCarga(() => seguimientoServicio.delDia(fecha), [fecha]);
+  const { datos, error, cargando, recargar, setDatos } = useCarga(() => inicioServicio.resumen(), []);
   const [permiso, setPermiso] = useState(permisoNotificaciones());
   const [marcando, setMarcando] = useState<number | null>(null);
 
   // Cada vez que cambian las comidas se reprograman los avisos (y se cancelan los viejos).
   useEffect(() => {
     if (!datos) return;
-    return programarAvisos(datos.comidas, () => window.scrollTo({ top: 0 }));
+    return programarAvisos(datos.hoy.comidas, () => window.scrollTo({ top: 0 }));
   }, [datos, permiso]);
+
+  // Cuando pasa el horario de la próxima comida de hoy, se vuelve a pedir cuál es la siguiente.
+  const proxima = datos?.proximaComida ?? null;
+  useEffect(() => {
+    if (!cargando && proxima?.esHoy && yaPaso(proxima.horario, ahora)) void recargar();
+  }, [ahora, proxima, cargando, recargar]);
 
   async function activarAvisos() {
     setPermiso(await pedirPermiso());
@@ -54,7 +60,7 @@ export function InicioPage() {
     setMarcando(comida.comidaDietaId);
     try {
       await seguimientoServicio.marcar(comida.comidaDietaId, !comida.consumida);
-      setDatos(await seguimientoServicio.delDia(fecha));
+      setDatos(await inicioServicio.resumen());
     } catch (e) {
       avisar('error', mensajeDeError(e));
     } finally {
@@ -65,19 +71,18 @@ export function InicioPage() {
   if (cargando && !datos) return <Cargando />;
   if (error) return <MensajeError mensaje={error} onReintentar={recargar} />;
   if (!datos) return null;
-
-  const proxima = proximaComida(datos.comidas, ahora);
+  const { hoy } = datos;
 
   return (
     <>
       <EncabezadoPagina
         titulo={usuario ? `Hola, ${usuario.nombres}` : 'Inicio'}
-        descripcion={`Hoy es ${NOMBRE_DIA[datos.diaSemana].toLowerCase()}, ${formatearFecha(datos.fecha)}.`}
+        descripcion={`Hoy es ${NOMBRE_DIA[hoy.diaSemana].toLowerCase()}, ${formatearFecha(hoy.fecha)}.`}
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <div className="min-w-0 space-y-6">
-          {!datos.dieta ? (
+          {!datos.tieneDieta || !datos.dieta ? (
             <EstadoVacio
               icono={<CalendarDays className="size-6" />}
               titulo="Todavía no seguís ninguna dieta"
@@ -97,24 +102,20 @@ export function InicioPage() {
             <>
               <div className="grid gap-6 md:grid-cols-2">
                 <ResumenDelDia
-                  caloriasConsumidas={datos.caloriasConsumidas}
-                  caloriasDiarias={datos.caloriasDiarias}
-                  porcentajeDeCalorias={datos.porcentajeDeCalorias}
-                  comidasConsumidas={datos.comidasConsumidas}
-                  comidasDelDia={datos.comidasDelDia}
-                  porcentajeDeComidas={datos.porcentajeDeComidas}
+                  caloriasConsumidas={hoy.caloriasConsumidas}
+                  caloriasDiarias={hoy.caloriasDiarias}
+                  porcentajeDeCalorias={hoy.porcentajeDeCalorias}
+                  comidasConsumidas={hoy.comidasConsumidas}
+                  comidasDelDia={hoy.comidasDelDia}
+                  porcentajeDeComidas={hoy.porcentajeDeComidas}
                   objetivoDieta={datos.dieta.objetivoDieta}
                   permiso={permiso}
                   onActivarAvisos={activarAvisos}
                 />
-                <ProximaComida
-                  comida={proxima}
-                  hayComidasHoy={datos.comidas.length > 0}
-                  ahora={ahora}
-                  marcando={proxima !== null && marcando === proxima.comidaDietaId}
-                  onMarcar={cambiarConsumida}
-                />
+                <ProximaComida comida={proxima} ahora={ahora} marcando={proxima !== null && marcando === proxima.comidaDietaId} onMarcar={cambiarConsumida} />
               </div>
+
+              <AvanceDieta avance={datos.dieta} />
 
               <section aria-label="Comidas de hoy" className="space-y-3">
                 <div className="flex items-baseline justify-between">
@@ -123,10 +124,10 @@ export function InicioPage() {
                     Ver la semana
                   </Link>
                 </div>
-                {datos.comidas.length === 0 && (
+                {hoy.comidas.length === 0 && (
                   <EstadoVacio icono={<Clock className="size-6" />} titulo="Hoy no hay comidas en tu dieta" texto="Podés agregarlas desde Mis dietas." />
                 )}
-                {datos.comidas.map((c) => (
+                {hoy.comidas.map((c) => (
                   <FilaComida key={c.comidaDietaId} comida={c} marcando={marcando === c.comidaDietaId} onMarcar={cambiarConsumida} />
                 ))}
               </section>
@@ -184,33 +185,36 @@ function ResumenDelDia(p: PropsResumen) {
 }
 
 interface PropsProxima {
-  comida: ComidaDelDia | null;
-  hayComidasHoy: boolean;
+  comida: DatosProximaComida | null;
   ahora: Date;
   marcando: boolean;
   onMarcar: (c: ComidaDelDia) => void;
 }
 
-/** La próxima comida sin marcar de hoy. Si ya no queda ninguna, lo dice. */
-function ProximaComida({ comida, hayComidasHoy, ahora, marcando, onMarcar }: PropsProxima) {
+/**
+ * La próxima comida: la primera de hoy sin marcar o, si hoy no queda ninguna, la del día
+ * siguiente que tenga. Solo se puede marcar desde acá si es de hoy.
+ */
+function ProximaComida({ comida, ahora, marcando, onMarcar }: PropsProxima) {
   if (!comida) {
     return (
       <Tarjeta className="flex flex-col items-center justify-center gap-3 p-6 text-center">
         <div className="grid size-12 place-items-center rounded-2xl bg-marca-50 text-marca-600">
-          {hayComidasHoy ? <PartyPopper className="size-6" /> : <Clock className="size-6" />}
+          <Clock className="size-6" />
         </div>
-        <h2 className="font-medium text-slate-900">{hayComidasHoy ? 'No te quedan comidas por hoy' : 'Hoy no tenés comidas'}</h2>
-        <p className="max-w-xs text-sm text-slate-500">
-          {hayComidasHoy ? 'Mañana vas a ver acá la primera comida del día.' : 'Tu dieta no tiene comidas para este día de la semana.'}
-        </p>
+        <h2 className="font-medium text-slate-900">Tu dieta no tiene comidas</h2>
+        <p className="max-w-xs text-sm text-slate-500">Agregale comidas a los días de la semana para ver acá la próxima.</p>
+        <BotonEnlace to="/dietas" variante="secundario" tamanio="sm">
+          Ir a mis dietas
+        </BotonEnlace>
       </Tarjeta>
     );
   }
   return (
     <Tarjeta className="flex flex-col gap-4 bg-gradient-to-br from-marca-600 to-marca-800 p-6 text-white ring-0">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium text-marca-100">Próxima comida</h2>
-        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium">{textoFaltante(comida.horario, ahora)}</span>
+        <h2 className="text-sm font-medium text-marca-100">{comida.esHoy ? 'Próxima comida' : 'Hoy no quedan más. La próxima es'}</h2>
+        <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium">{cuandoEs(comida, ahora)}</span>
       </div>
       <div>
         <p className="text-4xl font-semibold tabular-nums tracking-tight">{comida.horario}</p>
@@ -222,9 +226,40 @@ function ProximaComida({ comida, hayComidasHoy, ahora, marcando, onMarcar }: Pro
           <TriangleAlert className="size-4" /> Tiene un alimento dado de baja: reemplazalo
         </Link>
       )}
-      <Boton variante="secundario" icono={<Check className="size-4" />} cargando={marcando} onClick={() => onMarcar(comida)} className="mt-auto">
-        Marcar como consumida
-      </Boton>
+      {comida.esHoy && (
+        <Boton variante="secundario" icono={<Check className="size-4" />} cargando={marcando} onClick={() => onMarcar(comida)} className="mt-auto">
+          Marcar como consumida
+        </Boton>
+      )}
+    </Tarjeta>
+  );
+}
+
+/** Cuánto lleva con la dieta y cuántas comidas de la semana marcó. */
+function AvanceDieta({ avance }: { avance: AvanceDeLaDieta }) {
+  const porcentaje = avance.comidasDeLaSemana === 0 ? 0 : Math.round((avance.comidasMarcadasEnLaSemana / avance.comidasDeLaSemana) * 100);
+  return (
+    <Tarjeta className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6">
+      <div className="flex items-center gap-3 sm:w-64 sm:shrink-0">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-marca-50 text-marca-600">
+          <Flag className="size-5" />
+        </span>
+        <div>
+          <p className="font-medium text-slate-900">{textoTiempoConDieta(avance.diasConLaDieta)} con esta dieta</p>
+          <p className="text-xs text-slate-500">Desde el {formatearFecha(avance.fechaCreacion)}, cuando la creaste.</p>
+        </div>
+      </div>
+      <div className="flex-1">
+        <div className="mb-1.5 flex items-baseline justify-between text-sm">
+          <span className="text-slate-600">Comidas marcadas de la semana</span>
+          <span className="font-semibold tabular-nums text-slate-900">
+            {avance.comidasMarcadasEnLaSemana} de {avance.comidasDeLaSemana}
+          </span>
+        </div>
+        <div className="h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={porcentaje} aria-label="Comidas marcadas de la semana">
+          <div className="h-full rounded-full bg-marca-500 transition-[width]" style={{ width: `${porcentaje}%` }} />
+        </div>
+      </div>
     </Tarjeta>
   );
 }

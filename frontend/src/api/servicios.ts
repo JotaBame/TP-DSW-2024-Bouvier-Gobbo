@@ -14,6 +14,7 @@ import type {
   DietaResumen,
   Nutriente,
   ResumenDelDia,
+  ResumenInicio,
   Rol,
   Sesion,
   TipoNutriente,
@@ -97,4 +98,8 @@ export const seguimientoServicio = {
   delDia: (fecha: string) => api.get<ResumenDelDia>('/api/seguimiento', { fecha }),
   marcar: (comidaDietaId: number, consumida: boolean) =>
     api.put<{ comidaDietaId: number; consumida: boolean }>(`/api/seguimiento/${comidaDietaId}`, { consumida }),
+};
+
+export const inicioServicio = {
+  resumen: () => api.get<ResumenInicio>('/api/inicio'),
 };

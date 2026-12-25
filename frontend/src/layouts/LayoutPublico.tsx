@@ -1,4 +1,4 @@
-// Estructura de las pantallas que se ven sin sesión (el inicio y, más adelante, Alimentos):
+// Estructura de las pantallas que se ven sin sesión (el inicio y Alimentos):
 // barra de arriba con el logo y los botones para entrar o crear una cuenta.
 import { Link, Outlet } from 'react-router';
 import { BotonEnlace } from '../components/ui/Boton';
