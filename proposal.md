@@ -37,6 +37,31 @@ Atributos derivados:
 
 Fuera de alcance: funcionalidades de red social (publicar dietas y comidas para otros usuarios, buscar las de otros, likes, comentarios y guardar recetas de otros).
 
+Reglas de Negocio:
+* El tamaño default de la porcion de un alimento es 100g.
+* Cada comida mostrara su total de nutrientes y calorias; y tambien mostrara cuanto aporta cada alimento que la compone.
+* Cada alimento posee variedades como pueden ser Bananas bolivianas y ecuatorianas o marcas de Aceite de Oliva.
+* El usuario recibe notificaciones de la pagina cuando es hora de un alimento.
+* El usuario puede buscar comidas filtrando por vegetariano y vegano, por micronutrientes, y por macronutrientes.
+* Cada alimento puede mostrar su valor nutricional por separado
+* El usuario puede copiar una comida o dieta mediante su codigo. 
+* Dieta calcula las kcalDiarias en base a los datos del usuario;
+* En caso que las ComidaDieta no alcanzen o superen el total por un margen mayor al 5%, se advertira al usuario.
+* Un alimento dado de baja puede seguir estando incluido en Comidas; pero se le sugerirá al Usuario cambiarlo.
+* Un usuario puede usar cualquier Codigo de comida o dieta. 
+* La Comida calcula su valor nutricional total cuando necesite mostrarlo
+* Los RegistroDietas se eliminan después de 3 meses.
+* El usuario solo puede hacer seguimiento de una dieta.
+* Los administradores tienen acceso a la misma funcionalidad que los usuarios comunes.
+* kiloCalorías no se consideran nutrientes.
+* La home page calcula la cantidad de calorias consumidas en el dia en base a comidaDieta
+* Los registros de consumo de comidas se eliminan después de tres meses.
+* Un Alimento se considera diferente de una variedad Vegana o Vegetariana del mismo.
+* Fuera de alcance: funcionalidad como red social
+* El usuario puede publicar sus dietas y comidas y buscar las de otros usuarios.
+* Usuarios puedan dar Like y Comentar sobre recetas. 
+* Usuarios pueden guardar recetas de otros usuarios.
+
 ## Alcance Funcional
 
 ### Casos de uso
