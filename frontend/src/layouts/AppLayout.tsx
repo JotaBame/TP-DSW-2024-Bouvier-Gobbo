@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useSesion } from '../auth/SesionContext';
+import { FuenteDatos } from '../components/FuenteDatos';
 
 interface Enlace {
   a: string;
@@ -133,9 +134,10 @@ export function AppLayout() {
           </button>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-6 sm:px-6 lg:px-10 lg:pt-10 lg:pb-6">
           <Outlet />
         </main>
+        <FuenteDatos />
 
         {/* Menú "Más" (celular y tablet) */}
         {masAbierto && (

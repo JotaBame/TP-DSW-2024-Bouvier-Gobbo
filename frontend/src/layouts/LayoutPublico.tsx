@@ -2,6 +2,7 @@
 // barra de arriba con el logo y los botones para entrar o crear una cuenta.
 import { Link, Outlet } from 'react-router';
 import { BotonEnlace } from '../components/ui/Boton';
+import { FuenteDatos } from '../components/FuenteDatos';
 import { Logo } from './AppLayout';
 
 export function LayoutPublico() {
@@ -22,9 +23,10 @@ export function LayoutPublico() {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-12 sm:px-6 lg:px-10 lg:pt-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-6 sm:px-6 lg:px-10 lg:pt-10">
         <Outlet />
       </main>
+      <FuenteDatos conBarraInferior={false} />
     </div>
   );
 }

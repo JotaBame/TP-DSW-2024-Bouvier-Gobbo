@@ -36,12 +36,39 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 4. Copiar `frontend/.env.example` como `frontend/.env`.
 5. Crear las tablas con las migraciones: `pnpm --filter backend migration:up`
 6. Crear el primer administrador (usa `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`): `pnpm --filter backend admin:create`
-7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades y dos usuarios, cada uno con sus comidas y la dieta que sigue:
+7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades, los alimentos de ARGENFOODS (ver [Datos de alimentos](#datos-de-alimentos)) y dos usuarios, cada uno con sus comidas y la dieta que sigue:
    * `volumen@bizzfitness.local`, contraseña `Volumen123`: dieta de Volumen, con las mismas comidas todos los días y snacks que cambian según el día.
    * `definicion@bizzfitness.local`, contraseña `Definicion123`: dieta de Definición, con un menú distinto cada día.
 8. Levantar todo, cada uno en su terminal:
    * `pnpm dev:back` (API en http://localhost:3000)
    * `pnpm dev:front` (app en http://localhost:5173)
+
+## Volver a levantarla después de un cambio en el modelo
+
+Cuando main trae una migración que no convierte los datos viejos (como la del modelo nuevo de diciembre 2026), hay que empezar con la base vacía. En PowerShell, en la carpeta del repo:
+
+```
+git checkout main
+git pull
+pnpm install
+```
+
+En MySQL (Workbench, o `mysql -u root -p`):
+
+```sql
+DROP DATABASE bizz;
+CREATE DATABASE bizz;
+```
+
+De vuelta en PowerShell:
+
+```
+pnpm --filter backend migration:up
+pnpm --filter backend admin:create
+pnpm --filter backend seeder:run
+```
+
+Y después `pnpm dev:back` y `pnpm dev:front`, cada uno en su terminal. La base de los tests (`bizz_test`) no hace falta borrarla: los tests la vacían solos.
 
 ## Migraciones
 
@@ -59,6 +86,22 @@ La migración del modelo nuevo (`Migration20261226013351_modelo_nuevo`) no convi
 DROP DATABASE bizz;
 CREATE DATABASE bizz;
 ```
+
+## Datos de alimentos
+
+Los alimentos genéricos salen de **ARGENFOODS, Tabla de Composición de Alimentos, © 2024, Universidad Nacional de Luján**: https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm (actualizada el 12/9/2024). Compilación: Sara J. Closa, M.C. de Landeta. Programador y diseño web: Mariano Santinelli.
+
+Fuentes de datos de la tabla, según su página de fuentes: Centro de Investigación en Tecnología Pesquera (CITEP) - Mar del Plata; Industria; Instituto de Investigación y Desarrollo en Tecnología Pesquera (INIDEP) - Mar del Plata; Instituto de Tecnología de Carnes - INTA Castelar; Instituto Nacional de tecnología industrial - Centro de investigación y tecnología de carnes - INTI Carnes; Literatura científica; Tabla de Composición Química de Alimentos - Instituto Nacional de Nutrición, ed. 1945; Universidad de Buenos Aires - Facultad de Farmacia y Bioquímica; Universidad Nacional de Jujuy - Centro de Investigación en Tecnología de Alimentos; Universidad Nacional de La Plata - Facultad de Medicina (Programa PROPIA); Universidad Nacional de Luján - Programa de Composición de Alimentos y Base de Datos de Composición; Universidad Nacional de Mar del Plata - Facultad de Ciencias Exactas y Naturales; Universidad Nacional del Litoral - Fac. de Bioquímica y Cs. Biológicas - Cátedra de Bromatología. "Todos los datos que contiene son analíticos o calculados a partir de esos valores."
+
+Su licencia autoriza el uso sin fines comerciales, sin mutilaciones de la obra, citando a los autores, a los titulares del derecho de autor y la referencia electrónica completa. Por eso los valores se cargan tal cual vienen en la tabla, y la cita aparece al pie de la app.
+
+**Kcal estimadas:** 46 alimentos de la tabla no traen kcal y el modelo las pide. Para esos, las kcal no son de ARGENFOODS: se calculan con los factores de Atwater (4 kcal por gramo de proteínas y de carbohidratos, 9 por gramo de grasas), que son los mismos que ARGENFOODS dice usar para la energía de su tabla, con los gramos de la propia fila y, donde faltan, los de un alimento parecido de la misma tabla. Su variedad termina en "(kcal estimadas)" y el informe dice qué valores y qué referencia se usaron en cada uno. Sus nutrientes sí son los de la tabla.
+
+**Frutas:** en el PDF de Frutas el renglón de encabezados no corresponde a los datos (los números caen bajo "Carbohidratos disponibles" y "Fibra", pero son cenizas, sodio, potasio...). Se leen con el orden de columnas de los otros grupos. Con ese orden, agua + proteínas + grasas + carbohidratos + cenizas da 100 g y las kcal coinciden en todas las frutas. Los valores no se tocan.
+
+* `backend/src/seeders/data/argenfoods.json`: los datos que carga el seeder (`FoodDataSeeder`).
+* `backend/src/seeders/data/argenfoods-informe.md`: qué quedó afuera, qué se estimó y qué valores de la tabla se ven raros.
+* `backend/scripts/import-food-data.py`: arma esos dos archivos a partir de los PDF de grupos de la tabla. Solo hace falta si cambian los PDF o las reglas de tipos; necesita Python 3.10+ y `pdftotext` (Poppler): `python backend/scripts/import-food-data.py <carpeta con los PDF>`
 
 ## Calorías diarias
 
