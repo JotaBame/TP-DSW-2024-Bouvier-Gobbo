@@ -37,6 +37,7 @@ OUT_REPORT = ROOT / 'src' / 'seeders' / 'data' / 'argenfoods-informe.md'
 SOURCE = {
     'nombre': 'ARGENFOODS, Tabla de Composición de Alimentos',
     'titular': '© 2024, Universidad Nacional de Luján',
+    'autores': 'Compilación: Sara J. Closa, M.C. de Landeta. Programador y diseño web: Mariano Santinelli',
     'url': 'https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm',
     'licencia': 'Uso sin fines comerciales, sin mutilaciones de la obra, citando autores, titulares y la referencia electrónica completa.',
     # Copiado de la página de fuentes de la tabla.
@@ -160,7 +161,7 @@ TYPE_BY_SUBGROUP = {
 
 # ---------------------------------------------------------------- Kcal estimadas
 # Filas sin kcal en la tabla: se estiman con los factores de Atwater (4 kcal por g de proteínas y de carbohidratos,
-# 9 por g de grasas). Se usan los valores de la propia fila; los que faltan se toman del alimento de referencia de la tabla.
+# 9 por g de grasas), los mismos que ARGENFOODS dice usar para calcular la energía de su tabla. Se usan los valores de la propia fila; los que faltan se toman del alimento de referencia de la tabla.
 # Solo se estiman las kcal: los nutrientes que se cargan son los de la tabla. La variedad lleva KCAL_ESTIMATED_LABEL.
 ATWATER = {'PROTCNT': 4, 'FAT': 9, 'CHOCDF': 4}
 KCAL_ESTIMATED_LABEL = ' (kcal estimadas)'

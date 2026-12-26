@@ -13,7 +13,7 @@ import { NutrienteAlimento } from '../modules/alimento/nutriente-alimento.entity
 const ARCHIVO_DATOS = new URL('./data/argenfoods.json', import.meta.url);
 
 interface DatosArgenfoods {
-  fuente: { nombre: string; titular: string; url: string; licencia: string; fuentes: string[]; nota: string };
+  fuente: { nombre: string; titular: string; autores: string; url: string; licencia: string; fuentes: string[]; nota: string };
   nutrientes: { nombre: string; unidadMedida: string; tipo: TipoNutriente }[];
   tiposAlimento: {
     nombre: string;

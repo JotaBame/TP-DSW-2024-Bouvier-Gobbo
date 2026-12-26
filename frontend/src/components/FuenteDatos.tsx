@@ -3,9 +3,11 @@
 const FUENTE = {
   nombre: 'ARGENFOODS, Tabla de Composición de Alimentos',
   titular: '© 2024, Universidad Nacional de Luján',
+  autores: 'Compilación: Sara J. Closa, M.C. de Landeta. Programador y diseño web: Mariano Santinelli.',
   url: 'https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm',
   nota: 'Todos los datos que contiene son analíticos o calculados a partir de esos valores.',
-  estimadas: 'Las kcal de las variedades marcadas "(kcal estimadas)" no son de la tabla: las calculamos con los factores de Atwater.',
+  estimadas:
+    'Las kcal de las variedades marcadas "(kcal estimadas)" no son de la tabla: las calculamos con los mismos factores que usa ARGENFOODS (proteínas y carbohidratos 4 kcal/g, lípidos 9 kcal/g).',
   // Página de fuentes de la tabla, tal cual.
   fuentes: [
     'Centro de Investigación en Tecnología Pesquera (CITEP) - Mar del Plata',
@@ -28,7 +30,7 @@ export function FuenteDatos() {
   return (
     <footer className="mx-auto w-full max-w-5xl px-4 pb-28 text-center text-xs text-slate-400 sm:px-6 lg:px-10 lg:pb-6">
       <p>
-        Datos de alimentos: {FUENTE.nombre}, {FUENTE.titular}.{' '}
+        Datos de alimentos: {FUENTE.nombre}, {FUENTE.titular}. {FUENTE.autores}{' '}
         <a href={FUENTE.url} target="_blank" rel="noreferrer" className="underline hover:text-slate-600">
           {FUENTE.url}
         </a>
