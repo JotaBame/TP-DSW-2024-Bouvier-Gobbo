@@ -3,6 +3,7 @@
 import { NavLink, Outlet } from 'react-router';
 import { Apple, CalendarDays, CircleUserRound, FlaskConical, LogOut, Sun, Users, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { useSesion } from '../auth/SesionContext';
+import { FuenteDatos } from '../components/FuenteDatos';
 import type { Rol } from '../models';
 
 interface Enlace {
@@ -94,9 +95,10 @@ export function AppLayout() {
           </button>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-6 sm:px-6 lg:px-10 lg:pt-10 lg:pb-6">
           <Outlet />
         </main>
+        <FuenteDatos />
 
         {/* Barra inferior (celular y tablet) */}
         <nav className="fixed inset-x-0 bottom-0 z-20 grid border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style={{ gridTemplateColumns: `repeat(${enlaces.length}, 1fr)` }}>
