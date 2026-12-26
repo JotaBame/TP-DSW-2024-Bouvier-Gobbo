@@ -125,12 +125,13 @@ Fuente: Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. "A new 
 
 * Todo: `pnpm test`
 * Backend: tests unitarios de los cálculos de calorías y tests de integración de las rutas, la dieta y el seguimiento (usan la base `bizz_test`).
-* Frontend: test de componente de la pantalla Hoy (todavía con el modelo anterior).
+* Frontend: test de componente del inicio (dieta que seguís, próxima comida, marcar, duración) y tests de las cuentas de calorías del front, que tienen que dar igual que las del backend.
 * End-to-end (navegador real), con el backend levantado y los datos demo cargados:
   ```
   pnpm --filter frontend exec playwright install chromium
   pnpm --filter frontend test:e2e
   ```
+  Si ya tenés Chrome instalado, en vez de `playwright install` podés pasarle su ruta: `CHROME_PATH=/ruta/a/chrome pnpm --filter frontend test:e2e`.
 
 ## Login y roles
 

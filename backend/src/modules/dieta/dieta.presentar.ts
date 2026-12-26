@@ -21,6 +21,7 @@ export function presentarDietaResumen(d: Dieta, idSeguida: number | null) {
     fechaCreacion: d.fechaCreacion,
     pesoObjetivo: d.pesoObjetivo,
     objetivoDieta: d.objetivoDieta,
+    duracionEnDias: d.duracionEnDias,
     codigoCompartir: d.codigoCompartir,
     seguida: d.id === idSeguida,
     cantidadComidas: d.comidas.length,

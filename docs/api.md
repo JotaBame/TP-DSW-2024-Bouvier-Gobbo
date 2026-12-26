@@ -2,7 +2,7 @@
 
 Todas las respuestas son JSON. Si sale bien vienen como `{ "datos": ... }`; si sale mal, como `{ "mensaje": "...", "detalles": ... }`.
 
-Rutas con 🔒 piden el encabezado `Authorization: Bearer <token>`. Con 🛡️ además piden que el usuario sea admin (`esAdmin`).
+Rutas con 🔒 piden el encabezado `Authorization: Bearer <token>`. Con 🛡️ además piden que el usuario sea admin (`esAdmin`). Los GET de nutrientes, tipos de alimento y alimentos se pueden usar sin cuenta; si llega un token, se tiene en cuenta (por ejemplo, para que un admin vea los dados de baja).
 
 El front manda en todos los pedidos el encabezado `X-Zona-Horaria` con la zona del navegador (por ejemplo `America/Argentina/Buenos_Aires`). El backend lo usa para saber qué día es "hoy" para el usuario: seguimiento del día, edad para las kcalDiarias, fecha del historial de peso y fecha de creación de una dieta. Si no llega o no existe, usa la hora de Argentina.
 
@@ -52,8 +52,8 @@ Las contraseñas necesitan al menos 8 caracteres, una mayúscula, una minúscula
 
 | Método | Ruta | Qué hace |
 |:-|:-|:-|
-| GET | `/api/nutrientes?tipo=macro\|micro` 🔒 | Listado. |
-| GET | `/api/nutrientes/:id` 🔒 | Uno. |
+| GET | `/api/nutrientes?tipo=macro\|micro` | Listado. Sin cuenta. |
+| GET | `/api/nutrientes/:id` | Uno. Sin cuenta. |
 | POST, PUT, PATCH, DELETE | `/api/nutrientes[/:id]` 🛡️ | CRUD. Cuerpo: `nombre`, `unidadMedida`, `tipo`. Si algún alimento lo usa, el DELETE responde 409, salvo con `?sacarDeAlimentos=true`: lo saca de todos y lo borra. |
 | GET | `/api/nutrientes/:id/alimentos` 🛡️ | Alimentos que lo tienen cargado (`nombre` del tipo y `variedad`). |
 
@@ -63,8 +63,8 @@ Un tipo de alimento es el alimento en general (por ejemplo, "Banana"). Sus varie
 
 | Método | Ruta | Qué hace |
 |:-|:-|:-|
-| GET | `/api/tipos-alimento` 🔒 | Listado. Filtros: `nombre`, `vegano`, `vegetariano`, `incluirInactivos` (solo admin). |
-| GET | `/api/tipos-alimento/:id` 🔒 | Uno, con sus variedades. |
+| GET | `/api/tipos-alimento` | Listado, sin cuenta. Filtros: `nombre`, `vegano`, `vegetariano`, `incluirInactivos` (solo admin). |
+| GET | `/api/tipos-alimento/:id` | Uno, con sus variedades. Sin cuenta. |
 | POST | `/api/tipos-alimento` 🛡️ | Cuerpo: `nombre`, `unidadMedida` (`g`, `ml` o `unidad`), `porcionReferencia` (opcional, 100 si no viene), `esVegetariano`, `esVegano`. |
 | PUT, PATCH | `/api/tipos-alimento/:id` 🛡️ | Modificar. Cambiar `unidadMedida` o `porcionReferencia` puede pedir confirmación. |
 | DELETE | `/api/tipos-alimento/:id` 🛡️ | Si ninguna comida usa sus variedades, se borra con ellas (204). Si alguna las usa, se da de baja con todas sus variedades (200). |
@@ -78,8 +78,8 @@ Cada alimento es una variedad de un tipo de alimento. Está activo solo si él y
 
 | Método | Ruta | Qué hace |
 |:-|:-|:-|
-| GET | `/api/alimentos` 🔒 | Listado. Filtros: `nombre` (busca en el tipo y en la variedad), `tipoAlimento` (id), `vegano`, `vegetariano`, `nutriente` (id) e `incluirInactivos` (solo admin). |
-| GET | `/api/alimentos/:id` 🔒 | Detalle con su valor nutricional: cada nutriente con `cantidadPor100g` y `cantidadPorPorcion`. |
+| GET | `/api/alimentos` | Listado, sin cuenta. Filtros: `nombre` (busca en el tipo y en la variedad), `tipoAlimento` (id), `vegano`, `vegetariano`, `nutriente` (id) e `incluirInactivos` (solo admin). |
+| GET | `/api/alimentos/:id` | Sin cuenta. Detalle con su valor nutricional: cada nutriente con `cantidadPor100g` y `cantidadPorPorcion`. |
 | POST | `/api/alimentos` 🛡️ | Caso de uso "Administrador añade alimentos". Cuerpo: `tipoAlimentoId`, `variedad`, `kcalPor100g` (entero, de 0 a 10000), `nutrientes: [{ nutrienteId, cantidadPor100g }]` (puede ir vacío). |
 | PUT, PATCH | `/api/alimentos/:id` 🛡️ | Modificar. Cambiar calorías o nutrientes puede pedir confirmación. |
 | DELETE | `/api/alimentos/:id` 🛡️ | Caso de uso "Administrador elimina alimento": si ninguna comida lo usa se borra (204); si alguna lo usa queda con `activo: false` (200) y se le sugiere a quien lo usa que lo cambie. |
@@ -107,12 +107,12 @@ Cada alimento es una variedad de un tipo de alimento. Está activo solo si él y
 | GET | `/api/dietas` 🔒 | Listado. `seguida` dice cuál seguís. |
 | GET | `/api/dietas/seguida?dia=` 🔒 | Caso de uso "Usuario consulta dieta semanal": la dieta que seguís, por día, o `null`. |
 | GET | `/api/dietas/:id?dia=` 🔒 | Una dieta con su semana. |
-| POST | `/api/dietas` 🔒 | Caso de uso "Usuario arma dieta". Cuerpo: `pesoObjetivo`, `objetivoDieta`, `comidas: [{ comidaId, diaSemana, horario }]`. `diaSemana: "todos"` la pone los 7 días. Le genera su `codigoCompartir`. |
+| POST | `/api/dietas` 🔒 | Caso de uso "Usuario arma dieta". Cuerpo: `pesoObjetivo`, `objetivoDieta`, `duracionEnDias` (opcional: cuántos días piensa seguirla, de 1 a 3650; `null` o sin mandar, no tiene fin), `comidas: [{ comidaId, diaSemana, horario }]`. `diaSemana: "todos"` la pone los 7 días. Le genera su `codigoCompartir`. |
 | POST | `/api/dietas/:id/seguir` 🔒 | Seguir esa dieta. Se borran los pendientes de hoy de la que seguías (los cumplidos se quedan) y se crean los de la nueva. |
 | POST | `/api/dietas/dejar-de-seguir` 🔒 | No seguir ninguna. |
 | PUT, PATCH | `/api/dietas/:id` 🔒 | Modificar. En `comidas`, las que vienen con `id` (ya existían) se actualizan, las nuevas se crean y las que faltan se borran. Sacar o cambiar una comida ya consumida pide confirmación. |
 | DELETE | `/api/dietas/:id` 🔒 | Borrar, con sus seguimientos. Si tiene comidas consumidas, pide confirmación. |
-| POST | `/api/dietas/copiar` 🔒 | Cuerpo: `codigo`. Copia cualquier dieta como tuya, con sus comidas (como comidas tuyas). |
+| POST | `/api/dietas/copiar` 🔒 | Cuerpo: `codigo`. Copia cualquier dieta como tuya, con sus comidas (como comidas tuyas) y su duración. La copia empieza hoy. |
 
 Cada dieta trae `kcalDiarias` (ver "Calorías diarias" en el README) y, en su semana, las calorías de cada día con `diferencia`, `porcentajeDiferencia` y `fueraDeMargen`. `avisos` lista en palabras los días que se alejan más de un 5%. Avisar no impide guardarla.
 

@@ -25,9 +25,18 @@ export const NOMBRE_TIPO: Record<TipoNutriente, string> = { macro: 'Macronutrien
 
 export const NOMBRE_UNIDAD: Record<UnidadAlimento, string> = { g: 'gramos', ml: 'mililitros', unidad: 'unidades' };
 
-/** "cada 100 g", "cada 100 ml" o "por unidad". */
+/**
+ * A qué se refieren kcalPor100g y cantidadPor100g: "cada 100 ml" para líquidos y "cada 100 g" para el resto
+ * (los que se miden por unidad también, porque su porción de referencia está en gramos).
+ */
 export function textoBase(unidad: UnidadAlimento): string {
-  return unidad === 'unidad' ? 'por unidad' : `cada 100 ${unidad}`;
+  return unidad === 'ml' ? 'cada 100 ml' : 'cada 100 g';
+}
+
+/** La porción de referencia: "1 unidad (50 g)", "30 g", "200 ml". */
+export function textoPorcion(unidad: UnidadAlimento, porcionReferencia: number): string {
+  if (unidad === 'unidad') return `1 unidad (${numero.format(porcionReferencia)} g)`;
+  return `${numero.format(porcionReferencia)} ${unidad}`;
 }
 
 /** Abreviatura para mostrar junto a una cantidad: "50 g", "2 u." */
@@ -76,3 +85,37 @@ export function diaDeHoy(fecha = new Date()): DiaSemana {
   const indice = (fecha.getDay() + 6) % 7; // getDay: domingo = 0; acá lunes = 0
   return DIAS[indice];
 }
+
+/** Texto de cuánto lleva con la dieta: "Empezaste hoy", "Llevás 5 días", "Llevás 2 semanas y 3 días". */
+export function textoTiempoConDieta(dias: number): string {
+  if (dias <= 0) return 'Empezaste hoy';
+  const semanas = Math.floor(dias / 7);
+  const resto = dias % 7;
+  const textoDias = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`;
+  if (semanas === 0) return `Llevás ${textoDias(dias)}`;
+  const textoSemanas = `${semanas} ${semanas === 1 ? 'semana' : 'semanas'}`;
+  return resto === 0 ? `Llevás ${textoSemanas}` : `Llevás ${textoSemanas} y ${textoDias(resto)}`;
+}
+
+/** Días enteros de una fecha AAAA-MM-DD a otra (negativo si "hasta" es anterior). */
+export function diasEntre(desde: string, hasta: string): number {
+  const aUtc = (fecha: string) => {
+    const [a, m, d] = fecha.split('-').map(Number);
+    return Date.UTC(a, m - 1, d);
+  };
+  const MS_POR_DIA = 24 * 60 * 60 * 1000;
+  return Math.round((aUtc(hasta) - aUtc(desde)) / MS_POR_DIA);
+}
+
+/** La fecha AAAA-MM-DD que queda "dias" días después (o antes, si es negativo). */
+export function sumarDias(fecha: string, dias: number): string {
+  const [a, m, d] = fecha.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
+}
+
+/** La fecha AAAA-MM-DD de "meses" meses antes. */
+export function restarMeses(fecha: string, meses: number): string {
+  const [a, m, d] = fecha.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1 - meses, d)).toISOString().slice(0, 10);
+}
+

@@ -26,9 +26,13 @@ const FUENTE = {
   ],
 };
 
-export function FuenteDatos() {
+/**
+ * "conBarraInferior": en la app logueada deja lugar abajo para la barra del celular.
+ * En las pantallas sin sesión no hay barra, así que no hace falta.
+ */
+export function FuenteDatos({ conBarraInferior = true }: { conBarraInferior?: boolean }) {
   return (
-    <footer className="mx-auto w-full max-w-5xl px-4 pb-28 text-center text-xs text-slate-400 sm:px-6 lg:px-10 lg:pb-6">
+    <footer className={`mx-auto w-full max-w-6xl px-4 text-center text-xs text-slate-400 sm:px-6 lg:px-10 lg:pb-6 ${conBarraInferior ? 'pb-28' : 'pb-6'}`}>
       <p>
         Datos de alimentos: {FUENTE.nombre}, {FUENTE.titular}. {FUENTE.autores}{' '}
         <a href={FUENTE.url} target="_blank" rel="noreferrer" className="underline hover:text-slate-600">

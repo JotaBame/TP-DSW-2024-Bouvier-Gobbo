@@ -11,9 +11,20 @@ export class ErrorApi extends Error {
   constructor(
     public readonly status: number,
     message: string,
-    public readonly detalles?: { campo: string; problema: string }[],
+    /** Validación: lista de { campo, problema }. Confirmación: { requiereConfirmacion: true }. */
+    public readonly detalles?: unknown,
   ) {
     super(message);
+  }
+
+  /** La API pide que el usuario confirme un cambio que altera días ya consumidos (409). */
+  get requiereConfirmacion(): boolean {
+    return this.status === 409 && typeof this.detalles === 'object' && this.detalles !== null && (this.detalles as { requiereConfirmacion?: unknown }).requiereConfirmacion === true;
+  }
+
+  /** Los errores de validación, campo por campo. */
+  get errores(): { campo: string; problema: string }[] {
+    return Array.isArray(this.detalles) ? this.detalles : [];
   }
 }
 
@@ -67,7 +78,7 @@ async function pedir<T>(metodo: string, ruta: string, opciones: { body?: unknown
 export const api = {
   get: <T>(ruta: string, consulta?: Consulta) => pedir<T>('GET', ruta, { consulta }),
   post: <T>(ruta: string, body?: unknown) => pedir<T>('POST', ruta, { body }),
-  put: <T>(ruta: string, body: unknown) => pedir<T>('PUT', ruta, { body }),
+  put: <T>(ruta: string, body: unknown, consulta?: Consulta) => pedir<T>('PUT', ruta, { body, consulta }),
   patch: <T>(ruta: string, body: unknown) => pedir<T>('PATCH', ruta, { body }),
   delete: <T = void>(ruta: string, consulta?: Consulta) => pedir<T>('DELETE', ruta, { consulta }),
 };

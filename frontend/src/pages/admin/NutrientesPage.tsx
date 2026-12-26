@@ -26,7 +26,7 @@ export function NutrientesPage() {
   const [guardando, setGuardando] = useState(false);
   const [aBorrar, setABorrar] = useState<Nutriente | null>(null);
   /** Alimentos que usan el nutriente a borrar. null mientras se cargan. */
-  const [usos, setUsos] = useState<{ id: number; nombre: string; marca: string }[] | null>(null);
+  const [usos, setUsos] = useState<{ id: number; nombre: string; variedad: string }[] | null>(null);
   const [borrando, setBorrando] = useState(false);
 
   function abrir(n?: Nutriente) {
@@ -156,7 +156,7 @@ export function NutrientesPage() {
             <ul className="mt-2 max-h-48 list-disc overflow-y-auto pl-5">
               {usos.map((a) => (
                 <li key={a.id}>
-                  {a.nombre} <span className="text-slate-400">({a.marca})</span>
+                  {a.nombre} <span className="text-slate-400">({a.variedad})</span>
                 </li>
               ))}
             </ul>

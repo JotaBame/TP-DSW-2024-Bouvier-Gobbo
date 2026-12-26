@@ -1,6 +1,7 @@
-// Perfil del usuario logueado: datos personales, calorías diarias y cambio de contraseña.
+// Perfil del usuario logueado: datos personales, historial de peso (gráfico y carga de un peso
+// nuevo) y cambio de contraseña. El peso se carga aparte porque cada peso queda en el historial.
 import { useEffect, useState, type FormEvent } from 'react';
-import { KeyRound, LogOut, Save } from 'lucide-react';
+import { KeyRound, LogOut, Plus, Save, Scale } from 'lucide-react';
 import { authServicio, perfilServicio } from '../../api/servicios';
 import { useSesion } from '../../auth/SesionContext';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
@@ -9,17 +10,23 @@ import { Boton } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { Campo } from '../../components/ui/Campo';
 import { EncabezadoPagina, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
-import { CamposPersonales, datosDesdeForm, FORM_PERSONAL_VACIO, formDesdeDatos } from '../../components/CamposPersonales';
+import { CamposPersonales, datosDesdeForm, FORM_PERSONAL_VACIO, formDesdeDatos, PESO_MAXIMO, PESO_MINIMO } from '../../components/CamposPersonales';
+import { GraficoPeso } from '../../components/graficos/GraficoPeso';
 import { erroresPorCampo } from '../../lib/errores';
-import { formatearFecha, formatearKcal } from '../../lib/formato';
+import { formatearFecha, formatearNumero } from '../../lib/formato';
 
 export function PerfilPage() {
   const { cerrarSesion, actualizarUsuario } = useSesion();
   const avisar = useAvisos();
   const perfil = useCarga(() => perfilServicio.ver(), []);
+  const historial = useCarga(() => perfilServicio.historialPeso(), []);
   const [personales, setPersonales] = useState(FORM_PERSONAL_VACIO);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
+
+  const [pesoNuevo, setPesoNuevo] = useState('');
+  const [errorPeso, setErrorPeso] = useState<string>();
+  const [cargandoPeso, setCargandoPeso] = useState(false);
 
   const [actual, setActual] = useState('');
   const [nueva, setNueva] = useState('');
@@ -35,7 +42,9 @@ export function PerfilPage() {
     setGuardando(true);
     setErrores({});
     try {
-      actualizarUsuario(await perfilServicio.modificar(datosDesdeForm(personales)));
+      // Sin el peso: si se mandara, quedaría una entrada repetida en el historial.
+      const { peso: _peso, ...datos } = datosDesdeForm(personales);
+      actualizarUsuario(await perfilServicio.modificar(datos));
       avisar('exito', 'Datos guardados.');
       await perfil.recargar();
     } catch (err) {
@@ -43,6 +52,22 @@ export function PerfilPage() {
       avisar('error', mensajeDeError(err));
     } finally {
       setGuardando(false);
+    }
+  }
+
+  async function cargarPeso(e: FormEvent) {
+    e.preventDefault();
+    setCargandoPeso(true);
+    setErrorPeso(undefined);
+    try {
+      actualizarUsuario(await perfilServicio.modificar({ peso: Number(pesoNuevo) }));
+      avisar('exito', 'Peso cargado.');
+      setPesoNuevo('');
+      await Promise.all([perfil.recargar(), historial.recargar()]);
+    } catch (err) {
+      setErrorPeso(erroresPorCampo(err).peso ?? mensajeDeError(err));
+    } finally {
+      setCargandoPeso(false);
     }
   }
 
@@ -66,6 +91,9 @@ export function PerfilPage() {
   if (perfil.cargando && !perfil.datos) return <Cargando />;
   if (perfil.error) return <MensajeError mensaje={perfil.error} onReintentar={perfil.recargar} />;
   const u = perfil.datos!;
+  const pesos = historial.datos ?? [];
+  const primero = pesos.at(-1);
+  const cambio = primero && u.peso !== null ? u.peso - primero.peso : 0;
 
   return (
     <>
@@ -73,7 +101,7 @@ export function PerfilPage() {
         titulo={`${u.nombres} ${u.apellido}`}
         descripcion={
           <span className="flex flex-wrap items-center gap-2">
-            {u.email} <Insignia tono={u.rol === 'admin' ? 'azul' : 'gris'}>{u.rol === 'admin' ? 'Administrador' : 'Usuario'}</Insignia>
+            {u.email} {u.esAdmin && <Insignia tono="azul">Administrador</Insignia>}
           </span>
         }
         acciones={
@@ -83,27 +111,67 @@ export function PerfilPage() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <Tarjeta className="p-5">
-          <form onSubmit={guardar} className="space-y-4">
-            <h2 className="font-medium text-slate-900">Datos personales</h2>
-            <CamposPersonales valores={personales} onCambio={setPersonales} errores={errores} />
-            <div className="flex justify-end">
-              <Boton type="submit" cargando={guardando} icono={<Save className="size-4" />}>
-                Guardar
-              </Boton>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
+        <div className="min-w-0 space-y-6">
+          <Tarjeta className="p-5">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 font-medium text-slate-900">
+                  <Scale className="size-4" /> Tu peso
+                </h2>
+                {u.peso !== null && (
+                  <p className="mt-1 text-sm text-slate-500">
+                    Hoy: <span className="text-lg font-semibold text-slate-900">{formatearNumero(u.peso)} kg</span>
+                    {pesos.length > 1 && (
+                      <span className={`ml-2 ${cambio < 0 ? 'text-marca-700' : cambio > 0 ? 'text-amber-700' : 'text-slate-500'}`}>
+                        {cambio > 0 ? '+' : ''}
+                        {formatearNumero(cambio)} kg desde el {formatearFecha(primero!.fecha)}
+                      </span>
+                    )}
+                  </p>
+                )}
+              </div>
+              <form onSubmit={cargarPeso} className="flex items-start gap-2">
+                <Campo
+                  etiqueta="Peso nuevo (kg)"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  min={PESO_MINIMO}
+                  max={PESO_MAXIMO}
+                  required
+                  value={pesoNuevo}
+                  onChange={(e) => setPesoNuevo(e.target.value)}
+                  error={errorPeso}
+                  className="w-36"
+                />
+                <Boton type="submit" cargando={cargandoPeso} icono={<Plus className="size-4" />} className="mt-7">
+                  Cargar
+                </Boton>
+              </form>
             </div>
-          </form>
-        </Tarjeta>
+            {historial.error && <MensajeError mensaje={historial.error} onReintentar={historial.recargar} />}
+            {pesos.length > 0 ? (
+              <GraficoPeso historial={pesos} />
+            ) : (
+              !historial.cargando && <p className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">Todavía no cargaste ningún peso.</p>
+            )}
+          </Tarjeta>
+
+          <Tarjeta className="p-5">
+            <form onSubmit={guardar} className="space-y-4">
+              <h2 className="font-medium text-slate-900">Datos personales</h2>
+              <CamposPersonales valores={personales} onCambio={setPersonales} errores={errores} sinPeso />
+              <div className="flex justify-end">
+                <Boton type="submit" cargando={guardando} icono={<Save className="size-4" />}>
+                  Guardar
+                </Boton>
+              </div>
+            </form>
+          </Tarjeta>
+        </div>
 
         <div className="space-y-6">
-          {u.rol === 'usuario' && (
-            <Tarjeta className="p-5">
-              <p className="text-sm text-slate-500">Calorías diarias de hoy</p>
-              <p className="mt-1 text-3xl font-semibold text-marca-700">{formatearKcal(u.caloriasDiarias ?? 0)}</p>
-              <p className="mt-2 text-xs text-slate-500">La suma de las comidas de hoy en la dieta que seguís.</p>
-            </Tarjeta>
-          )}
           <Tarjeta className="p-5">
             <form onSubmit={cambiarContraseña} className="space-y-4">
               <h2 className="flex items-center gap-2 font-medium text-slate-900">
