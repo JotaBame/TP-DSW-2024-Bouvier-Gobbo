@@ -36,7 +36,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 4. Copiar `frontend/.env.example` como `frontend/.env`.
 5. Crear las tablas con las migraciones: `pnpm --filter backend migration:up`
 6. Crear el primer administrador (usa `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`): `pnpm --filter backend admin:create`
-7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades y dos usuarios, cada uno con sus comidas y la dieta que sigue:
+7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades, los alimentos de ARGENFOODS (ver [Datos de alimentos](#datos-de-alimentos)) y dos usuarios, cada uno con sus comidas y la dieta que sigue:
    * `volumen@bizzfitness.local`, contraseña `Volumen123`: dieta de Volumen, con las mismas comidas todos los días y snacks que cambian según el día.
    * `definicion@bizzfitness.local`, contraseña `Definicion123`: dieta de Definición, con un menú distinto cada día.
 8. Levantar todo, cada uno en su terminal:
@@ -59,6 +59,16 @@ La migración del modelo nuevo (`Migration20261226013351_modelo_nuevo`) no convi
 DROP DATABASE bizz;
 CREATE DATABASE bizz;
 ```
+
+## Datos de alimentos
+
+Los alimentos genéricos salen de **ARGENFOODS, Tabla de Composición de Alimentos, Universidad Nacional de Luján**: https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm (actualizada el 12/9/2024).
+
+Su licencia autoriza el uso sin fines comerciales, sin mutilaciones de la obra, citando a los autores, a los titulares del derecho de autor y la referencia electrónica completa. Por eso los valores se cargan tal cual vienen en la tabla, y la cita aparece al pie de la app.
+
+* `backend/src/seeders/data/argenfoods.json`: los datos que carga el seeder (`FoodDataSeeder`).
+* `backend/src/seeders/data/argenfoods-informe.md`: qué quedó afuera y qué valores de la tabla se ven raros.
+* `backend/scripts/import-food-data.py`: arma esos dos archivos a partir de los PDF de grupos de la tabla. Solo hace falta si cambian los PDF o las reglas de tipos; necesita Python 3.10+ y `pdftotext` (Poppler): `python backend/scripts/import-food-data.py <carpeta con los PDF>`
 
 ## Calorías diarias
 
