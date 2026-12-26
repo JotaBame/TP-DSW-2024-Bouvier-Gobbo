@@ -1,10 +1,9 @@
 // Middlewares que protegen las rutas.
 //   autenticar: exige un token válido (si no, 401).
-//   autorizar:  exige además uno de los roles indicados (si no, 403).
+//   soloAdmin:  exige además que sea admin (si no, 403).
 import type { RequestHandler } from 'express';
 import { ErrorHttp } from '../http/errores.js';
 import { verificarToken, type DatosToken } from './token.js';
-import type { Rol } from '../../modules/usuario/usuario.entity.js';
 
 // Le dice a TypeScript que res.locals puede tener el usuario logueado.
 declare global {
@@ -29,16 +28,13 @@ export const autenticar: RequestHandler = (req, res, next) => {
   next();
 };
 
-export function autorizar(...rolesPermitidos: Rol[]): RequestHandler {
-  return (_req, res, next) => {
-    const usuario = res.locals.usuario;
-    if (!usuario) throw new ErrorHttp(401, 'Tenés que iniciar sesión.');
-    if (!rolesPermitidos.includes(usuario.rol)) {
-      throw new ErrorHttp(403, 'No tenés permiso para hacer esto.');
-    }
-    next();
-  };
-}
+/** Exige que el usuario logueado sea admin. Va después de autenticar. */
+export const soloAdmin: RequestHandler = (_req, res, next) => {
+  const usuario = res.locals.usuario;
+  if (!usuario) throw new ErrorHttp(401, 'Tenés que iniciar sesión.');
+  if (!usuario.esAdmin) throw new ErrorHttp(403, 'No tenés permiso para hacer esto.');
+  next();
+};
 
 /** Id del usuario logueado. Usar solo en rutas que pasaron por autenticar. */
 export function idUsuarioActual(locals: { usuario?: DatosToken }): number {

@@ -31,3 +31,25 @@ export function diaSemanaDe(fecha: string): DiaSemana {
   // Se usa UTC para que la zona horaria del servidor no corra el día.
   return DIAS_POR_INDICE[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
 }
+
+/** La fecha AAAA-MM-DD que queda "dias" días después (o antes, si es negativo). */
+export function sumarDias(fecha: string, dias: number): string {
+  const [a, m, d] = fecha.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
+}
+
+/**
+ * fechaHora de un SeguimientoDiario: el día y el horario "de reloj" del usuario,
+ * guardados como si fueran UTC. Así el día no se corre con la zona horaria del servidor ni de la base.
+ */
+export function fechaHoraLocal(fecha: string, horario = '00:00'): Date {
+  const [a, m, d] = fecha.split('-').map(Number);
+  const [h, min] = horario.split(':').map(Number);
+  return new Date(Date.UTC(a, m - 1, d, h, min));
+}
+
+/** El día AAAA-MM-DD de una fechaHora guardada con fechaHoraLocal. */
+export const fechaDe = (fechaHora: Date) => fechaHora.toISOString().slice(0, 10);
+
+/** El horario HH:MM de una fechaHora guardada con fechaHoraLocal. */
+export const horarioDe = (fechaHora: Date) => fechaHora.toISOString().slice(11, 16);

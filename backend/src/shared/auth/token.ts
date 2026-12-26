@@ -1,12 +1,11 @@
 // Firma y verifica los tokens JWT que identifican a quien hace cada petición.
 import jwt from 'jsonwebtoken';
 import { env } from '../../config/env.js';
-import { Rol } from '../../modules/usuario/usuario.entity.js';
 
-/** Lo que guardamos adentro del token: quién es y qué rol tiene. */
+/** Lo que guardamos adentro del token: quién es y si es admin. */
 export interface DatosToken {
   idUsuario: number;
-  rol: Rol;
+  esAdmin: boolean;
 }
 
 export function firmarToken(datos: DatosToken): string {
@@ -20,7 +19,7 @@ export function verificarToken(token: string): DatosToken | null {
   try {
     const datos = jwt.verify(token, env.JWT_SECRET);
     if (typeof datos === 'string' || typeof datos.idUsuario !== 'number') return null;
-    return { idUsuario: datos.idUsuario, rol: datos.rol as Rol };
+    return { idUsuario: datos.idUsuario, esAdmin: datos.esAdmin === true };
   } catch {
     return null;
   }

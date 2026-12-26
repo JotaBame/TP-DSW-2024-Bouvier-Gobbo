@@ -1,22 +1,25 @@
 import type { EntityManager } from '@mikro-orm/core';
-import { diaSemanaDe, hoyIso } from '../../shared/fechas.js';
-import { redondear } from '../calorias/calorias.js';
-import { kcalTotal } from '../comida/comida.presentar.js';
-import { Dieta } from './dieta.entity.js';
+import { kcalDiarias } from '../calorias/calorias.js';
+import { POPULATE_COMIDA } from '../comida/comida.presentar.js';
+import { Usuario } from '../usuario/usuario.entity.js';
+import { pesoActual } from '../usuario/usuario.service.js';
+import type { Dieta } from './dieta.entity.js';
 
-/** La dieta que el usuario eligió seguir (o null si no eligió ninguna). */
-export function buscarDietaSeleccionada(em: EntityManager, idUsuario: number) {
-  return em.findOne(Dieta, { usuario: idUsuario, seleccionada: true }, { populate: ['comidas.comida.alimentos.alimento'] });
-}
+/** Lo que hay que cargar para presentar una dieta con su semana y sus calorías. */
+export const POPULATE_DIETA = POPULATE_COMIDA.map((p) => `comidas.comida.${p}` as const);
 
 /**
- * /caloriasDiarias del usuario: la suma de las calorías de las comidas del día
- * en la dieta que sigue. Sin dieta seleccionada da 0.
+ * /kcalDiarias de una dieta: con los datos de su usuario, su último peso del historial
+ * y el pesoObjetivo de la dieta (ver calorias.ts). "hoy" se usa para la edad.
  */
-export async function caloriasDiariasDe(em: EntityManager, idUsuario: number, fecha = hoyIso()): Promise<number> {
-  const dieta = await buscarDietaSeleccionada(em, idUsuario);
-  const diaSemana = diaSemanaDe(fecha);
-  const delDia = (dieta?.comidas.getItems() ?? []).filter((cd) => cd.diaSemana === diaSemana);
-  // Se redondea cada comida antes de sumar, igual que en el seguimiento, para que los dos totales coincidan.
-  return delDia.reduce((total, cd) => total + redondear(kcalTotal(cd.comida)), 0);
+export async function kcalDiariasDeDieta(em: EntityManager, dieta: Dieta, hoy: string): Promise<number> {
+  const usuario = await em.findOneOrFail(Usuario, dieta.usuario.id);
+  const peso = (await pesoActual(em, usuario.id)) ?? dieta.pesoObjetivo;
+  return kcalDiarias(usuario, peso, dieta.pesoObjetivo, hoy);
+}
+
+/** Id de la dieta que sigue el usuario, o null. */
+export async function idDietaSeguida(em: EntityManager, idUsuario: number): Promise<number | null> {
+  const usuario = await em.findOneOrFail(Usuario, idUsuario);
+  return usuario.dietaActual?.id ?? null;
 }

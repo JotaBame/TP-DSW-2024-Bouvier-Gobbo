@@ -1,13 +1,11 @@
 import { Router } from 'express';
 import { validar } from '../../shared/http/validar.js';
-import { autenticar, autorizar } from '../../shared/auth/middlewares.js';
+import { autenticar, soloAdmin } from '../../shared/auth/middlewares.js';
 import { paramId } from '../../shared/http/schemas-comunes.js';
-import { Rol } from '../usuario/usuario.entity.js';
 import { schemaEliminarNutriente, schemaFiltroNutrientes, schemaModificarNutriente, schemaNutriente } from './nutriente.schemas.js';
 import { alimentosQueLoUsan, crear, eliminar, listar, modificar, obtener } from './nutriente.controller.js';
 
 export const rutasNutrientes = Router();
-const soloAdmin = autorizar(Rol.ADMIN);
 
 rutasNutrientes.use(autenticar);
 rutasNutrientes.get('/', validar({ query: schemaFiltroNutrientes }), listar);

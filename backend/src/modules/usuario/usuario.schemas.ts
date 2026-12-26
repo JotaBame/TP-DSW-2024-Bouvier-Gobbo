@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { NivelActividad, Rol, Sexo } from './usuario.entity.js';
+import { NivelActividad, Sexo } from './usuario.entity.js';
 import { fechaIso } from '../../shared/http/schemas-comunes.js';
 
 /** Límites de las contraseñas. 72 es el máximo que bcrypt tiene en cuenta. */
@@ -25,6 +25,7 @@ const datosPersonales = {
   apellido: z.string().trim().min(1, 'Falta el apellido').max(80),
   sexo: z.enum(Sexo),
   nivelActividad: z.enum(NivelActividad),
+  /** Se guarda en historialPesoUsuario con la fecha de hoy. */
   peso: z
     .number('El peso tiene que ser un número')
     .min(PESO_MIN, `El peso mínimo es ${PESO_MIN} kg`)
@@ -41,8 +42,8 @@ export const schemaRegistro = z.object({
 });
 export type DatosRegistro = z.infer<typeof schemaRegistro>;
 
-/** Alta hecha por un admin: puede elegir el rol (así se crean los otros admins). */
-export const schemaCrearUsuario = schemaRegistro.extend({ rol: z.enum(Rol) });
+/** Alta hecha por un admin: puede decidir si es admin (así se crean los otros admins). */
+export const schemaCrearUsuario = schemaRegistro.extend({ esAdmin: z.boolean() });
 export type DatosCrearUsuario = z.infer<typeof schemaCrearUsuario>;
 
 /** PUT: todos los datos (menos la contraseña, que tiene su propio cambio). */
@@ -50,5 +51,8 @@ export const schemaReemplazarUsuario = schemaCrearUsuario.omit({ contraseña: tr
 /** PATCH: cualquier subconjunto. */
 export const schemaModificarUsuario = schemaReemplazarUsuario.partial();
 
-/** El propio usuario modifica su perfil: no puede cambiarse el rol. */
+/** El propio usuario modifica su perfil: no puede hacerse admin. */
 export const schemaModificarPerfil = z.object(datosPersonales).partial();
+
+/** Listado de usuarios: opcionalmente solo admins o solo no admins. */
+export const schemaFiltroUsuarios = z.object({ esAdmin: z.stringbool().optional() });

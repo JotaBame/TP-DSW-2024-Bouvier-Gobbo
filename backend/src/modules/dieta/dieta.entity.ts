@@ -23,10 +23,13 @@ export class Dieta extends EntidadBase {
   @Property({ type: 'string', length: 200 })
   objetivoDieta!: string;
 
-  /** La dieta que el usuario eligió seguir. Una sola por usuario. */
-  @Property({ type: 'boolean', default: false })
-  seleccionada: Opt<boolean> = false;
+  /** Código para que cualquier usuario la copie. Lo genera el sistema (ver codigo-compartir.ts). */
+  @Property({ type: 'string', length: 8, unique: true })
+  codigoCompartir!: string;
 
+  // /kcalDiarias: atributo derivado, se calcula con los datos del usuario (ver calorias.ts, kcalDiarias).
+
+  /** usuario_dietas: el usuario que la creó. */
   @ManyToOne(() => Usuario, { deleteRule: 'cascade' })
   usuario!: Rel<Usuario>;
 

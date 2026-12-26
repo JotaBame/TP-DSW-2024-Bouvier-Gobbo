@@ -11,7 +11,11 @@ export class Comida extends EntidadBase {
   @Property({ type: 'text' })
   descripcion!: string;
 
-  /** Usuario que la publica. Cada usuario ve y usa solo sus comidas. */
+  /** Código para que cualquier usuario la copie. Lo genera el sistema (ver codigo-compartir.ts). */
+  @Property({ type: 'string', length: 8, unique: true })
+  codigoCompartir!: string;
+
+  /** comida_usuario: el usuario que la arma. Cada usuario ve y usa solo sus comidas (puede copiar otras por código). */
   @ManyToOne(() => Usuario, { deleteRule: 'cascade' })
   usuario!: Rel<Usuario>;
 

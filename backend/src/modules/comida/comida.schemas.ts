@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 const alimentoDeLaComida = z.object({
   alimentoId: z.number().int().positive(),
-  /** En la unidad del alimento: gramos, mililitros o unidades. */
-  cantidadUnidad: z.number('La cantidad tiene que ser un número').positive('La cantidad tiene que ser mayor a 0').max(100000, 'La cantidad es demasiado grande'),
+  /** En la unidad de medida de su TipoAlimento: gramos, mililitros o unidades. */
+  cantidadAlimento: z.number('La cantidad tiene que ser un número').positive('La cantidad tiene que ser mayor a 0').max(100000, 'La cantidad es demasiado grande'),
 });
 
 const camposComida = z.object({

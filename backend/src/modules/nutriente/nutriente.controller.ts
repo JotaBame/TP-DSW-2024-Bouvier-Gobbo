@@ -4,7 +4,7 @@ import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp } from '../../shared/http/errores.js';
 import type { ParamId } from '../../shared/http/schemas-comunes.js';
 import { Nutriente, type TipoNutriente } from './nutriente.entity.js';
-import { AlimentoNutriente } from '../alimento/alimento-nutriente.entity.js';
+import { NutrienteAlimento } from '../alimento/nutriente-alimento.entity.js';
 
 const presentar = ({ id, nombre, unidadMedida, tipo }: Nutriente) => ({ id, nombre, unidadMedida, tipo });
 
@@ -40,8 +40,12 @@ export async function alimentosQueLoUsan(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
   const em = orm().em;
   await em.findOneOrFail(Nutriente, id);
-  const usos = await em.find(AlimentoNutriente, { nutriente: id }, { populate: ['alimento'], orderBy: { alimento: { nombre: 'asc' } } });
-  res.json({ datos: usos.map(({ alimento: a }) => ({ id: a.id, nombre: a.nombre, marca: a.marca })) });
+  const usos = await em.find(
+    NutrienteAlimento,
+    { nutriente: id },
+    { populate: ['alimento.tipoAlimento'], orderBy: { alimento: { tipoAlimento: { nombre: 'asc' }, variedad: 'asc' } } },
+  );
+  res.json({ datos: usos.map(({ alimento: a }) => ({ id: a.id, nombre: a.tipoAlimento.nombre, variedad: a.variedad })) });
 }
 
 /**
@@ -53,12 +57,12 @@ export async function eliminar(_req: Request, res: Response) {
   const { sacarDeAlimentos } = res.locals.query as { sacarDeAlimentos?: boolean };
   const em = orm().em;
   const nutriente = await em.findOneOrFail(Nutriente, id);
-  const usos = await em.count(AlimentoNutriente, { nutriente });
+  const usos = await em.count(NutrienteAlimento, { nutriente });
   if (usos > 0 && !sacarDeAlimentos) {
-    throw new ErrorHttp(409, `Lo usan ${usos} alimento(s). Para borrarlo, confirmá que se saque de todos.`);
+    throw new ErrorHttp(409, `Lo usan ${usos} alimento(s). Para borrarlo, confirmá que se saque de todos (también cambian los nutrientes de las comidas ya consumidas).`);
   }
   await em.transactional(async (tx) => {
-    await tx.nativeDelete(AlimentoNutriente, { nutriente: id });
+    await tx.nativeDelete(NutrienteAlimento, { nutriente: id });
     await tx.nativeDelete(Nutriente, { id });
   });
   res.status(204).end();

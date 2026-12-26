@@ -1,15 +1,17 @@
-// CRUD de alimentos. Alta, cambio y baja: solo admins (casos de uso "Admin añade alimento"
-// y "Admin elimina alimento"). Listado con filtros y detalle: cualquier usuario logueado.
+// CRUD de alimentos (las variedades de un TipoAlimento): CRUD dependiente de TipoAlimento y de Nutriente.
+// Alta, cambio y baja: solo admins (casos de uso "Admin añade alimento" y "Admin elimina alimento").
+// Listado con filtros y detalle: cualquier usuario logueado.
 import type { Request, Response } from 'express';
 import type { EntityManager, FilterQuery } from '@mikro-orm/core';
 import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp } from '../../shared/http/errores.js';
-import type { ParamId } from '../../shared/http/schemas-comunes.js';
-import { Rol } from '../usuario/usuario.entity.js';
+import type { Confirmar, ParamId } from '../../shared/http/schemas-comunes.js';
 import { Nutriente } from '../nutriente/nutriente.entity.js';
+import { TipoAlimento } from '../tipo-alimento/tipo-alimento.entity.js';
 import { AlimentoComida } from '../comida/alimento-comida.entity.js';
+import { diasConsumidos, pedirConfirmacion } from '../seguimiento/seguimiento.service.js';
 import { Alimento } from './alimento.entity.js';
-import { AlimentoNutriente } from './alimento-nutriente.entity.js';
+import { NutrienteAlimento } from './nutriente-alimento.entity.js';
 import { presentarAlimento, presentarAlimentoResumen } from './alimento.presentar.js';
 import type { DatosAlimento, FiltroAlimentos } from './alimento.schemas.js';
 
@@ -18,20 +20,25 @@ const comoTexto = (s: string) => `%${s.replace(/[\\%_]/g, '\\$&')}%`;
 
 export async function listar(_req: Request, res: Response) {
   const filtro = res.locals.query as FiltroAlimentos;
-  const esAdmin = res.locals.usuario?.rol === Rol.ADMIN;
+  const esAdmin = res.locals.usuario?.esAdmin === true;
   const where: FilterQuery<Alimento> = {};
-  if (!(esAdmin && filtro.incluirInactivos)) where.activo = true;
-  if (filtro.nombre) where.nombre = { $like: comoTexto(filtro.nombre) };
-  if (filtro.marca) where.marca = { $like: comoTexto(filtro.marca) };
-  if (filtro.vegano) where.esVegano = true;
-  if (filtro.vegetariano) where.esVegetariano = true;
-  if (filtro.nutriente) where.nutrientes = { nutriente: filtro.nutriente, cantidadCada100g: { $gt: 0 } };
-  const alimentos = await orm().em.find(Alimento, where, { orderBy: { nombre: 'asc', marca: 'asc' } });
+  const tipo: FilterQuery<TipoAlimento> = {};
+  if (!(esAdmin && filtro.incluirInactivos)) {
+    where.activo = true;
+    tipo.activo = true;
+  }
+  if (filtro.tipoAlimento) tipo.id = filtro.tipoAlimento;
+  if (filtro.vegano) tipo.esVegano = true;
+  if (filtro.vegetariano) tipo.esVegetariano = true;
+  if (filtro.nutriente) where.nutrientes = { nutriente: filtro.nutriente, cantidadPor100g: { $gt: 0 } };
+  if (filtro.nombre) where.$or = [{ variedad: { $like: comoTexto(filtro.nombre) } }, { tipoAlimento: { nombre: { $like: comoTexto(filtro.nombre) } } }];
+  if (Object.keys(tipo).length) where.tipoAlimento = tipo;
+  const alimentos = await orm().em.find(Alimento, where, { populate: ['tipoAlimento'], orderBy: { tipoAlimento: { nombre: 'asc' }, variedad: 'asc' } });
   res.json({ datos: alimentos.map(presentarAlimentoResumen) });
 }
 
 async function buscarConNutrientes(em: EntityManager, id: number) {
-  return em.findOneOrFail(Alimento, id, { populate: ['nutrientes.nutriente'] });
+  return em.findOneOrFail(Alimento, id, { populate: ['tipoAlimento', 'nutrientes.nutriente'] });
 }
 
 export async function obtener(_req: Request, res: Response) {
@@ -44,7 +51,7 @@ export async function obtener(_req: Request, res: Response) {
  * actualiza los que siguen, agrega los nuevos y saca los que ya no están.
  */
 async function sincronizarNutrientes(em: EntityManager, alimento: Alimento, lista: NonNullable<DatosAlimento['nutrientes']>) {
-  const pedidos = new Map(lista.map((n) => [n.nutrienteId, n.cantidadCada100g]));
+  const pedidos = new Map(lista.map((n) => [n.nutrienteId, n.cantidadPor100g]));
   const existentes = await em.find(Nutriente, { id: { $in: [...pedidos.keys()] } });
   if (existentes.length !== pedidos.size) throw new ErrorHttp(400, 'Algún nutriente de la lista no existe.');
 
@@ -52,36 +59,55 @@ async function sincronizarNutrientes(em: EntityManager, alimento: Alimento, list
     const cantidad = pedidos.get(actual.nutriente.id);
     if (cantidad === undefined) alimento.nutrientes.remove(actual);
     else {
-      actual.cantidadCada100g = cantidad;
+      actual.cantidadPor100g = cantidad;
       pedidos.delete(actual.nutriente.id);
     }
   }
-  for (const [nutrienteId, cantidadCada100g] of pedidos) {
-    alimento.nutrientes.add(em.create(AlimentoNutriente, { alimento, nutriente: nutrienteId, cantidadCada100g }));
+  for (const [nutrienteId, cantidadPor100g] of pedidos) {
+    alimento.nutrientes.add(em.create(NutrienteAlimento, { alimento, nutriente: nutrienteId, cantidadPor100g }));
   }
 }
 
+/** El tipo tiene que existir y estar activo para cargarle una variedad. */
+async function buscarTipoActivo(em: EntityManager, id: number) {
+  const tipo = await em.findOneOrFail(TipoAlimento, id);
+  if (!tipo.activo) throw new ErrorHttp(400, 'Ese tipo de alimento está dado de baja. Reactivalo primero.');
+  return tipo;
+}
+
 export async function crear(_req: Request, res: Response) {
-  const { nutrientes = [], ...datos } = res.locals.body as DatosAlimento;
+  const { nutrientes = [], tipoAlimentoId, ...datos } = res.locals.body as DatosAlimento;
   const em = orm().em;
-  const alimento = em.create(Alimento, datos as Required<typeof datos>);
+  const tipoAlimento = await buscarTipoActivo(em, tipoAlimentoId!);
+  const alimento = em.create(Alimento, { variedad: datos.variedad!, kcalPor100g: datos.kcalPor100g!, tipoAlimento });
   await sincronizarNutrientes(em, alimento, nutrientes);
   await em.flush();
   res.status(201).json({ datos: presentarAlimento(await buscarConNutrientes(em, alimento.id)) });
 }
 
+/**
+ * Si cambian las calorías o los nutrientes de un alimento que ya se consumió en algún seguimiento,
+ * esos días pasados cambian: se pide confirmación antes.
+ */
 export async function modificar(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
-  const { nutrientes, ...datos } = res.locals.body as DatosAlimento;
+  const { confirmar } = res.locals.query as Confirmar;
+  const { nutrientes, tipoAlimentoId, ...datos } = res.locals.body as DatosAlimento;
   const em = orm().em;
   const alimento = await buscarConNutrientes(em, id);
-  em.assign(alimento, datos);
-  if (alimento.esVegano && !alimento.esVegetariano) {
-    throw new ErrorHttp(400, 'Un alimento vegano también es vegetariano.');
+
+  const cambiaElValor = (datos.kcalPor100g !== undefined && datos.kcalPor100g !== alimento.kcalPor100g) || nutrientes !== undefined || tipoAlimentoId !== undefined;
+  if (cambiaElValor) {
+    const dias = await diasConsumidos(em, { comida: { alimentos: { alimento: id } } });
+    pedirConfirmacion(dias, confirmar, `Este alimento ya figura en comidas consumidas (${dias} en total). Si lo cambiás, también cambian las calorías y los nutrientes de esos días.`);
   }
+
+  if (tipoAlimentoId !== undefined) alimento.tipoAlimento = await buscarTipoActivo(em, tipoAlimentoId);
+  em.assign(alimento, datos);
   if (nutrientes) await sincronizarNutrientes(em, alimento, nutrientes);
   await em.flush();
-  res.json({ datos: presentarAlimento(alimento) });
+  em.clear();
+  res.json({ datos: presentarAlimento(await buscarConNutrientes(em, id)) });
 }
 
 /**
@@ -92,7 +118,7 @@ export async function modificar(_req: Request, res: Response) {
 export async function eliminar(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
   const em = orm().em;
-  const alimento = await em.findOneOrFail(Alimento, id);
+  const alimento = await em.findOneOrFail(Alimento, id, { populate: ['tipoAlimento'] });
   const usos = await em.count(AlimentoComida, { alimento });
   if (usos > 0) {
     alimento.activo = false;
@@ -107,11 +133,12 @@ export async function eliminar(_req: Request, res: Response) {
   res.status(204).end();
 }
 
-/** Vuelve a activar un alimento dado de baja. */
+/** Vuelve a activar un alimento dado de baja. Su tipo tiene que estar activo. */
 export async function reactivar(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
   const em = orm().em;
-  const alimento = await em.findOneOrFail(Alimento, id);
+  const alimento = await em.findOneOrFail(Alimento, id, { populate: ['tipoAlimento'] });
+  if (!alimento.tipoAlimento.activo) throw new ErrorHttp(400, 'Su tipo de alimento está dado de baja. Reactivá el tipo primero.');
   alimento.activo = true;
   await em.flush();
   res.json({ datos: presentarAlimentoResumen(alimento) });

@@ -1,10 +1,10 @@
-// Datos de ejemplo que cargan los seeders: nutrientes, alimentos y dos usuarios demo,
+// Datos de ejemplo que cargan los seeders: nutrientes, tipos de alimento con sus variedades y dos usuarios demo,
 // cada uno con sus comidas y una dieta:
 //   - Volumen: las mismas cuatro comidas todos los días, más snacks que cambian según el día.
 //   - Definición: un menú distinto cada día de la semana.
 // Los valores nutricionales son aproximados (solo para demo).
 import { TipoNutriente } from '../modules/nutriente/nutriente.entity.js';
-import { UnidadAlimento } from '../modules/alimento/alimento.entity.js';
+import { UnidadAlimento } from '../modules/tipo-alimento/tipo-alimento.entity.js';
 import { NivelActividad, Sexo } from '../modules/usuario/usuario.entity.js';
 import { DiaSemana } from '../modules/dieta/comida-dieta.entity.js';
 
@@ -27,53 +27,74 @@ export const NUTRIENTES: NutrienteDemo[] = [
   { nombre: 'Potasio', unidadMedida: 'mg', tipo: TipoNutriente.MICRO },
 ];
 
-// ---------- Alimentos ----------
+// ---------- Tipos de alimento y sus variedades (Alimento) ----------
 
-export interface AlimentoDemo {
+export interface VariedadDemo {
+  variedad: string;
+  /** Cada 100 g (o 100 ml). */
+  kcalPor100g: number;
+  /** Nombre del nutriente y su cantidad cada 100 g (o 100 ml). */
+  nutrientes: Record<string, number>;
+}
+
+export interface TipoAlimentoDemo {
   nombre: string;
-  marca: string;
   unidadMedida: UnidadAlimento;
-  /** Cada 100 g, cada 100 ml o por unidad, según unidadMedida. */
-  kcalCada100g: number;
+  /** Si no viene, 100. En los que van por unidad: lo que pesa una unidad en gramos. */
+  porcionReferencia?: number;
   esVegetariano: boolean;
   esVegano: boolean;
-  /** Nombre del nutriente y su cantidad, con la misma base que kcalCada100g. */
-  nutrientes: Record<string, number>;
+  /** La primera es la que usan las comidas demo. */
+  variedades: VariedadDemo[];
 }
 
 const { GRAMO, MILILITRO, UNIDAD } = UnidadAlimento;
 
-export const ALIMENTOS: AlimentoDemo[] = [
-  { nombre: 'Avena arrollada', marca: 'Quaker', unidadMedida: GRAMO, kcalCada100g: 389, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 16.9, Carbohidratos: 66.3, Grasas: 6.9, Fibra: 10.6, Hierro: 4.7 } },
-  { nombre: 'Leche descremada', marca: 'La Serenísima', unidadMedida: MILILITRO, kcalCada100g: 35, esVegetariano: true, esVegano: false, nutrientes: { Proteínas: 3.4, Carbohidratos: 5, Grasas: 0.1, Calcio: 125 } },
-  { nombre: 'Huevo', marca: 'Genérico', unidadMedida: UNIDAD, kcalCada100g: 72, esVegetariano: true, esVegano: false, nutrientes: { Proteínas: 6.3, Grasas: 4.8, Hierro: 0.9 } },
-  { nombre: 'Banana', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 89, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 1.1, Carbohidratos: 22.8, Fibra: 2.6, Potasio: 358, 'Vitamina C': 8.7 } },
-  { nombre: 'Pechuga de pollo', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 165, esVegetariano: false, esVegano: false, nutrientes: { Proteínas: 31, Grasas: 3.6 } },
-  { nombre: 'Arroz blanco cocido', marca: 'Gallo', unidadMedida: GRAMO, kcalCada100g: 130, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 2.7, Carbohidratos: 28.2, Grasas: 0.3 } },
-  { nombre: 'Lentejas cocidas', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 116, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 9, Carbohidratos: 20.1, Fibra: 7.9, Hierro: 3.3 } },
-  { nombre: 'Yogur natural', marca: 'Ser', unidadMedida: GRAMO, kcalCada100g: 61, esVegetariano: true, esVegano: false, nutrientes: { Proteínas: 3.5, Carbohidratos: 4.7, Grasas: 3.3, Calcio: 121 } },
-  { nombre: 'Manzana', marca: 'Genérico', unidadMedida: UNIDAD, kcalCada100g: 95, esVegetariano: true, esVegano: true, nutrientes: { Carbohidratos: 25, Fibra: 4.4, 'Vitamina C': 8.4 } },
-  { nombre: 'Aceite de oliva', marca: 'Cocinero', unidadMedida: MILILITRO, kcalCada100g: 820, esVegetariano: true, esVegano: true, nutrientes: { Grasas: 91 } },
-  { nombre: 'Pan integral', marca: 'Fargo', unidadMedida: GRAMO, kcalCada100g: 247, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 13, Carbohidratos: 41, Grasas: 3.4, Fibra: 7 } },
-  { nombre: 'Queso blanco descremado', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 70, esVegetariano: true, esVegano: false, nutrientes: { Proteínas: 11, Carbohidratos: 4, Grasas: 1, Calcio: 120 } },
-  { nombre: 'Atún al natural', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 116, esVegetariano: false, esVegano: false, nutrientes: { Proteínas: 26, Grasas: 1 } },
-  { nombre: 'Carne vacuna magra', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 150, esVegetariano: false, esVegano: false, nutrientes: { Proteínas: 22, Grasas: 7, Hierro: 2.5 } },
-  { nombre: 'Merluza', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 90, esVegetariano: false, esVegano: false, nutrientes: { Proteínas: 18, Grasas: 1.5 } },
-  { nombre: 'Batata', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 86, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 1.6, Carbohidratos: 20, Fibra: 3, Potasio: 337, 'Vitamina C': 2.4 } },
-  { nombre: 'Papa hervida', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 87, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 1.9, Carbohidratos: 20, Potasio: 379 } },
-  { nombre: 'Fideos cocidos', marca: 'Matarazzo', unidadMedida: GRAMO, kcalCada100g: 158, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 5.8, Carbohidratos: 31, Grasas: 0.9 } },
-  { nombre: 'Brócoli', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 34, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 2.8, Carbohidratos: 7, Fibra: 2.6, Calcio: 47, 'Vitamina C': 89 } },
-  { nombre: 'Lechuga', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 15, esVegetariano: true, esVegano: true, nutrientes: { Carbohidratos: 2.9, Fibra: 1.3 } },
-  { nombre: 'Tomate', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 18, esVegetariano: true, esVegano: true, nutrientes: { Carbohidratos: 3.9, Potasio: 237, 'Vitamina C': 14 } },
-  { nombre: 'Mantequilla de maní', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 588, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 25, Carbohidratos: 20, Grasas: 50, Fibra: 6 } },
-  { nombre: 'Almendras', marca: 'Genérico', unidadMedida: GRAMO, kcalCada100g: 579, esVegetariano: true, esVegano: true, nutrientes: { Proteínas: 21, Carbohidratos: 22, Grasas: 50, Fibra: 12.5, Calcio: 269 } },
+export const TIPOS_ALIMENTO: TipoAlimentoDemo[] = [
+  { nombre: 'Avena arrollada', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Quaker', kcalPor100g: 389, nutrientes: { Proteínas: 16.9, Carbohidratos: 66.3, Grasas: 6.9, Fibra: 10.6, Hierro: 4.7 } }] },
+  { nombre: 'Leche descremada', unidadMedida: MILILITRO, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'La Serenísima', kcalPor100g: 35, nutrientes: { Proteínas: 3.4, Carbohidratos: 5, Grasas: 0.1, Calcio: 125 } }] },
+  // Por unidad: un huevo pesa en promedio unos 50 g.
+  { nombre: 'Huevo', unidadMedida: UNIDAD, porcionReferencia: 50, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'De gallina', kcalPor100g: 144, nutrientes: { Proteínas: 12.6, Grasas: 9.6, Hierro: 1.8 } }] },
+  {
+    nombre: 'Banana', unidadMedida: GRAMO, esVegetariano: true, esVegano: true,
+    variedades: [
+      { variedad: 'Ecuatoriana', kcalPor100g: 89, nutrientes: { Proteínas: 1.1, Carbohidratos: 22.8, Fibra: 2.6, Potasio: 358, 'Vitamina C': 8.7 } },
+      { variedad: 'Boliviana', kcalPor100g: 92, nutrientes: { Proteínas: 1.1, Carbohidratos: 23.5, Fibra: 2.4, Potasio: 350, 'Vitamina C': 8.5 } },
+    ],
+  },
+  { nombre: 'Pechuga de pollo', unidadMedida: GRAMO, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'Sin piel', kcalPor100g: 165, nutrientes: { Proteínas: 31, Grasas: 3.6 } }] },
+  { nombre: 'Arroz blanco cocido', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Gallo', kcalPor100g: 130, nutrientes: { Proteínas: 2.7, Carbohidratos: 28.2, Grasas: 0.3 } }] },
+  { nombre: 'Lentejas cocidas', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 116, nutrientes: { Proteínas: 9, Carbohidratos: 20.1, Fibra: 7.9, Hierro: 3.3 } }] },
+  { nombre: 'Yogur natural', unidadMedida: GRAMO, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'Ser', kcalPor100g: 61, nutrientes: { Proteínas: 3.5, Carbohidratos: 4.7, Grasas: 3.3, Calcio: 121 } }] },
+  // Por unidad: una manzana mediana pesa en promedio unos 180 g.
+  { nombre: 'Manzana', unidadMedida: UNIDAD, porcionReferencia: 180, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Roja', kcalPor100g: 53, nutrientes: { Carbohidratos: 13.9, Fibra: 2.4, 'Vitamina C': 4.7 } }] },
+  {
+    nombre: 'Aceite de oliva', unidadMedida: MILILITRO, esVegetariano: true, esVegano: true,
+    variedades: [
+      { variedad: 'Cocinero', kcalPor100g: 820, nutrientes: { Grasas: 91 } },
+      { variedad: 'Nucete', kcalPor100g: 820, nutrientes: { Grasas: 91 } },
+    ],
+  },
+  { nombre: 'Pan integral', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Fargo', kcalPor100g: 247, nutrientes: { Proteínas: 13, Carbohidratos: 41, Grasas: 3.4, Fibra: 7 } }] },
+  { nombre: 'Queso blanco descremado', unidadMedida: GRAMO, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'Común', kcalPor100g: 70, nutrientes: { Proteínas: 11, Carbohidratos: 4, Grasas: 1, Calcio: 120 } }] },
+  { nombre: 'Atún al natural', unidadMedida: GRAMO, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'En lata', kcalPor100g: 116, nutrientes: { Proteínas: 26, Grasas: 1 } }] },
+  { nombre: 'Carne vacuna magra', unidadMedida: GRAMO, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'Nalga', kcalPor100g: 150, nutrientes: { Proteínas: 22, Grasas: 7, Hierro: 2.5 } }] },
+  { nombre: 'Merluza', unidadMedida: GRAMO, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'Filet', kcalPor100g: 90, nutrientes: { Proteínas: 18, Grasas: 1.5 } }] },
+  { nombre: 'Batata', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 86, nutrientes: { Proteínas: 1.6, Carbohidratos: 20, Fibra: 3, Potasio: 337, 'Vitamina C': 2.4 } }] },
+  { nombre: 'Papa hervida', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 87, nutrientes: { Proteínas: 1.9, Carbohidratos: 20, Potasio: 379 } }] },
+  { nombre: 'Fideos cocidos', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Matarazzo', kcalPor100g: 158, nutrientes: { Proteínas: 5.8, Carbohidratos: 31, Grasas: 0.9 } }] },
+  { nombre: 'Brócoli', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 34, nutrientes: { Proteínas: 2.8, Carbohidratos: 7, Fibra: 2.6, Calcio: 47, 'Vitamina C': 89 } }] },
+  { nombre: 'Lechuga', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Criolla', kcalPor100g: 15, nutrientes: { Carbohidratos: 2.9, Fibra: 1.3 } }] },
+  { nombre: 'Tomate', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Redondo', kcalPor100g: 18, nutrientes: { Carbohidratos: 3.9, Potasio: 237, 'Vitamina C': 14 } }] },
+  { nombre: 'Mantequilla de maní', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 588, nutrientes: { Proteínas: 25, Carbohidratos: 20, Grasas: 50, Fibra: 6 } }] },
+  { nombre: 'Almendras', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Peladas', kcalPor100g: 579, nutrientes: { Proteínas: 21, Carbohidratos: 22, Grasas: 50, Fibra: 12.5, Calcio: 269 } }] },
 ];
 
 // ---------- Usuarios demo ----------
 
 export interface ComidaDemo {
   descripcion: string;
-  /** Nombre del alimento y cantidad, en su unidad (g, ml o unidades). */
+  /** Nombre del tipo de alimento (se usa su primera variedad) y cantidad, en su unidad (g, ml o unidades). */
   alimentos: [string, number][];
 }
 
@@ -87,6 +108,7 @@ export interface UsuarioDemo {
   apellido: string;
   sexo: Sexo;
   nivelActividad: NivelActividad;
+  /** Primer peso del historial. */
   peso: number;
   altura: number;
   fechaNacimiento: string;

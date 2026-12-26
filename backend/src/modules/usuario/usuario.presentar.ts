@@ -1,7 +1,8 @@
 // Arma lo que la API devuelve de un usuario. Nunca incluye la contraseña.
 import type { Usuario } from './usuario.entity.js';
 
-export function presentarUsuario(u: Usuario) {
+/** "peso" es el actual (el último del historial). */
+export function presentarUsuario(u: Usuario, peso: number | null) {
   return {
     id: u.id,
     nombres: u.nombres,
@@ -9,8 +10,8 @@ export function presentarUsuario(u: Usuario) {
     email: u.email,
     sexo: u.sexo,
     nivelActividad: u.nivelActividad,
-    rol: u.rol,
-    peso: u.peso,
+    esAdmin: u.esAdmin,
+    peso,
     altura: u.altura,
     fechaNacimiento: u.fechaNacimiento,
     fechaRegistro: u.fechaRegistro,
