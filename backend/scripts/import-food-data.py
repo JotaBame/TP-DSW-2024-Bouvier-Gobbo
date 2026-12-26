@@ -35,15 +35,39 @@ OUT_JSON = ROOT / 'src' / 'seeders' / 'data' / 'argenfoods.json'
 OUT_REPORT = ROOT / 'src' / 'seeders' / 'data' / 'argenfoods-informe.md'
 
 SOURCE = {
-    'nombre': 'ARGENFOODS - Tabla de Composición de Alimentos',
-    'titular': 'Universidad Nacional de Luján',
+    'nombre': 'ARGENFOODS, Tabla de Composición de Alimentos',
+    'titular': '© 2024, Universidad Nacional de Luján',
     'url': 'https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm',
     'licencia': 'Uso sin fines comerciales, sin mutilaciones de la obra, citando autores, titulares y la referencia electrónica completa.',
+    # Copiado de la página de fuentes de la tabla.
+    'fuentes': [
+        'Centro de Investigación en Tecnología Pesquera (CITEP) - Mar del Plata',
+        'Industria',
+        'Instituto de Investigación y Desarrollo en Tecnología Pesquera (INIDEP) - Mar del Plata',
+        'Instituto de Tecnología de Carnes - INTA Castelar',
+        'Instituto Nacional de tecnología industrial - Centro de investigación y tecnología de carnes - INTI Carnes',
+        'Literatura científica',
+        'Tabla de Composición Química de Alimentos - Instituto Nacional de Nutrición, ed. 1945',
+        'Universidad de Buenos Aires - Facultad de Farmacia y Bioquímica',
+        'Universidad Nacional de Jujuy - Centro de Investigación en Tecnología de Alimentos',
+        'Universidad Nacional de La Plata - Facultad de Medicina (Programa PROPIA)',
+        'Universidad Nacional de Luján - Programa de Composición de Alimentos y Base de Datos de Composición',
+        'Universidad Nacional de Mar del Plata - Facultad de Ciencias Exactas y Naturales',
+        'Universidad Nacional del Litoral - Fac. de Bioquímica y Cs. Biológicas - Cátedra de Bromatología',
+    ],
+    'nota': 'Todos los datos que contiene son analíticos o calculados a partir de esos valores.',
 }
 
 # Grupos que no se cargan todavía, con el motivo.
-EXCLUDED_GROUPS = {
-    'Frutas': 'En el PDF los valores no quedan debajo de sus encabezados (por ejemplo, el potasio cae bajo Cenizas), así que no se puede saber qué columna es cada número.',
+EXCLUDED_GROUPS: dict[str, str] = {}
+
+# PDF cuyo renglón de encabezados no corresponde a sus datos: las columnas de datos, en orden, son estas.
+# Frutas: los números caen bajo "Carbohidratos disponibles", "Fibra", etc., pero son cenizas, sodio, potasio...
+# Se comprobó con sus propios datos: con este orden, agua + proteínas + grasas + carbohidratos + cenizas da 100 g
+# en todas las frutas, y las kcal coinciden con proteínas, grasas y carbohidratos. Los valores no se tocan.
+HEADER_FIXES = {
+    'Frutas': ['ENERC', 'ENERC_2', 'WATER', 'PROTCNT', 'FAT', 'CHOCDF', 'ASH', 'NA', 'K', 'CA', 'P', 'FE', 'ZN',
+               'THIA', 'RIBF', 'NIA', 'VITC'],
 }
 
 # Tablas de ácidos grasos: completan las filas del mismo número en la tabla principal.
@@ -118,13 +142,48 @@ TYPE_BY_PREFIX = [
     ('ProdAz', 'Ciruela, mermelada', 'Mermelada'), ('ProdAz', 'Durazno, mermelada', 'Mermelada'),
     ('ProdAz', 'Frutilla, mermelada', 'Mermelada'),
     ('Vegetales', 'Achicoria de Monte', 'Achicoria'), ('Vegetales', 'Achira', 'Achira'),
+    ('Frutas', 'Frutilla pulpa', 'Frutilla'), ('Frutas', 'Durazno orejón', 'Durazno'), ('Frutas', 'Pera, orejón', 'Pera'),
+    ('Frutas', 'Aceituna de monte', 'Aceituna de monte'), ('Frutas', 'Doca', 'Doca'), ('Frutas', 'Mburucuyá', 'Mburucuyá'),
+    ('Frutas', 'Ñandapirí', 'Ñandapirí'), ('Frutas', 'Ubajay', 'Ubajay'),
 ]
-# Subgrupos de la tabla cuyas filas son cortes sin el nombre del animal ("Bife, cocido" bajo "Vacuno, raza criolla").
-TYPE_BY_SUBGROUP = {'Vacuno, raza caribú': 'Vacuno', 'Vacuno, raza criolla': 'Vacuno'}
+# Subgrupos de la tabla cuyas filas son cortes sin el nombre del animal ("Bife, cocido" bajo "Vacuno, raza criolla"):
+# subgrupo -> (tipo, lo que se agrega entre paréntesis a la variedad, tomado del subgrupo o de su nota al pie).
+TYPE_BY_SUBGROUP = {
+    'Vacuno, raza caribú': ('Vacuno', 'raza caribú'),
+    'Vacuno, raza criolla': ('Vacuno', 'raza criolla'),
+    'Cerdo (1)': ('Cerdo', 'carne libre de grasa externa'),
+    'Cordero Patagónico (2)': ('Cordero', 'patagónico, libre de grasa externa'),
+    'Pollos (3)': ('Pollo', 'carne libre de grasa externa'),
+    'Vacuno - cortes de animales con nivel de gordura 1 (4)': ('Vacuno', 'novillo de pastoreo, nivel de gordura 1'),
+    'Vacuno - cortes de animales con nivel de gordura 2 (5)': ('Vacuno', 'novillo de pastoreo, nivel de gordura 2'),
+}
+
+# ---------------------------------------------------------------- Kcal estimadas
+# Filas sin kcal en la tabla: se estiman con los factores de Atwater (4 kcal por g de proteínas y de carbohidratos,
+# 9 por g de grasas). Se usan los valores de la propia fila; los que faltan se toman del alimento de referencia de la tabla.
+# Solo se estiman las kcal: los nutrientes que se cargan son los de la tabla. La variedad lleva KCAL_ESTIMATED_LABEL.
+ATWATER = {'PROTCNT': 4, 'FAT': 9, 'CHOCDF': 4}
+KCAL_ESTIMATED_LABEL = ' (kcal estimadas)'
+# (grupo, subgrupo o nombre de la fila) -> (grupo, nombre del alimento de referencia), o None si alcanza con la fila.
+KCAL_REFERENCES = {
+    ('Carnes', 'Cerdo (1)'): ('Carnes', 'Cerdo, costilla flaca, cruda'),
+    ('Carnes', 'Cordero Patagónico (2)'): ('Carnes', 'Cordero, carne de la paleta, crudo'),
+    ('Carnes', 'Pollos (3)'): ('Carnes', 'Pollo, carne-pellejo-menudos, fresco, crudo'),
+    ('Carnes', 'Vacuno - cortes de animales con nivel de gordura 1 (4)'): ('Carnes', 'Vacuno, lomo, fresco, crudo'),
+    ('Carnes', 'Vacuno - cortes de animales con nivel de gordura 2 (5)'): ('Carnes', 'Vacuno, lomo, fresco, crudo'),
+    ('Pescados', 'Boga, fresca, cruda (carne entre aleta dorsal y ventral)'): ('Pescados', 'Boga, fresca, cruda, músculo ventral'),
+    ('Pescados', 'Dorado, fresco, crudo (carne entre aleta ventral y dorsal)Salminus'): ('Pescados', 'Dorado, fresco, crudo, carne'),
+    ('Pescados', 'Patí, fresco, crudo (carne entre dorsal y ventral)'): ('Pescados', 'Patí, fresco, crudo, carne'),
+    ('Pescados', 'Surubí, fresco, crudo, carne zona dorsal'): ('Pescados', 'Surubí, fresco, crudo, carne'),
+    ('Pescados', 'Surubí, fresco, crudo, carne zona ventral'): ('Pescados', 'Surubí, fresco, crudo, carne'),
+    ('Vegetales', 'Radicheta, hoja, fresco, cruda'): ('Vegetales', 'Achicoria, hoja, fresca, cruda'),
+    ('Vegetales', 'Zanahoria, raiz, pelada, fresca'): None,
+    ('Vegetales', 'Zanahoria, raiz, pelada, hervida'): ('Vegetales', 'Zanahoria, raiz, pelada, fresca'),
+}
 
 # ---------------------------------------------------------------- Vegano y vegetariano, por tipo
 # Solo se marca vegano o vegetariano cuando lo es seguro para todas las variedades del tipo. Ante la duda, no.
-VEGAN_GROUPS = {'Vegetales'}
+VEGAN_GROUPS = {'Vegetales', 'Frutas'}
 VEGAN_TYPES = {'Amaranto', 'Arroz', 'Avena', 'Cebada', 'Centeno', 'Maiz', 'Maiz amarillo', 'Trigo',
                'Aceite mezcla', 'Aceite de canola', 'Aceite de girasol', 'Aceite de maíz', 'Aceite de oliva', 'Aceite de uva',
                'Mermelada', 'Dulce de batata'}
@@ -216,6 +275,11 @@ def parse_pdf_text(path: Path, group: str):
     for words in read_pages(path):
         lines = group_lines(words)
         tag_y, cols = tag_columns(lines)
+        if group in HEADER_FIXES:
+            fixed = HEADER_FIXES[group]
+            if len(fixed) != len(cols):
+                raise ValueError(f'{group}: HEADER_FIXES tiene {len(fixed)} columnas y el PDF {len(cols)}')
+            cols = [[tag, x] for tag, (_, x) in zip(fixed, cols)]
         name_x = header_x(lines, 'Alimento')
         first_col = min(x for _, x in cols)
         min_gap = min(b[1] - a[1] for a, b in zip(cols, cols[1:]))
@@ -287,8 +351,8 @@ def type_and_variety(row):
         if (group is None or group == row['grupo']) and name.startswith(prefix):
             return tipo, name
     if row['subgrupo'] in TYPE_BY_SUBGROUP:
-        detail = row['subgrupo'].split(',', 1)[1].strip()
-        return TYPE_BY_SUBGROUP[row['subgrupo']], f'{name} ({detail})'
+        tipo, detail = TYPE_BY_SUBGROUP[row['subgrupo']]
+        return tipo, f'{name} ({detail})'
     tipo, variedad = split_outside_parens(name)
     tipo = re.sub(r'\s+,', ',', tipo).strip()
     if not variedad:
@@ -298,6 +362,32 @@ def type_and_variety(row):
 
 def to_number(text: str) -> float:
     return float(text)
+
+
+def known(values, tag):
+    value = values.get(tag)
+    return None if value is None or value in NOT_A_VALUE else to_number(value)
+
+
+def estimate_kcal(row, by_name):
+    """Kcal con Atwater, con los gramos de la fila y, donde faltan, los del alimento de referencia."""
+    name = re.sub(r'\s+', ' ', row['alimento']).strip()
+    key = next((k for k in ((row['grupo'], row['subgrupo']), (row['grupo'], name)) if k in KCAL_REFERENCES), None)
+    if key is None:
+        return None
+    ref_key = KCAL_REFERENCES[key]
+    ref = by_name[ref_key]['valores'] if ref_key else {}
+    total, parts = 0.0, []
+    for tag, factor in ATWATER.items():
+        grams, origin = known(row['valores'], tag), 'de la tabla'
+        if grams is None and known(ref, tag) is not None:
+            grams, origin = known(ref, tag), 'de la referencia'
+        if grams is None:
+            grams, origin = 0.0, 'sin dato, 0'
+        total += grams * factor
+        parts.append(f'{NUTRIENTS[tag][0].lower()} {grams:g} g ({origin})')
+    detail = ', '.join(parts) + (f'; referencia: {ref_key[1]}' if ref_key else '')
+    return {'kcal': round(total), 'detalle': detail}
 
 
 def build(rows_by_group):
@@ -316,6 +406,7 @@ def build(rows_by_group):
                         f'{base} Nº {r["n"]} {target["alimento"]}: {k} {target["valores"][k]} y {v}')
                 target['valores'].setdefault(k, v)
 
+    by_name = {(g, re.sub(r'\s+', ' ', r['alimento']).strip()): r for g, rows in rows_by_group.items() for r in rows}
     tipos = {}
     used_nutrients = set()
     for group, rows in rows_by_group.items():
@@ -330,9 +421,15 @@ def build(rows_by_group):
                 report['Filas que no se leyeron limpias'].append(f'{label}: {note}')
             v = r['valores']
             kcal = v.get('ENERC_2')
+            estimate = None
             if kcal is None or kcal in NOT_A_VALUE:
-                report['Sin kcal en la tabla (el modelo las pide, no se cargan)'].append(label)
-                continue
+                estimate = estimate_kcal(r, by_name)
+                if estimate is None:
+                    report['Sin kcal en la tabla y sin regla para estimarlas (no se cargan)'].append(label)
+                    continue
+                report['Kcal estimadas (Atwater 4/9/4; los nutrientes son los de la tabla)'].append(
+                    f'{label}: {estimate["kcal"]} kcal, {estimate["detalle"]}')
+                kcal = str(estimate['kcal'])
             kcal_num = to_number(kcal)
             if kcal_num != int(kcal_num):
                 report['Kcal con decimales (no entran en kcalPor100g, no se cargan)'].append(f'{label}: {kcal}')
@@ -361,8 +458,12 @@ def build(rows_by_group):
                 used_nutrients.add(tag)
             entry = tipos.setdefault(tipo, {'nombre': tipo, 'grupos': set(), 'variedades': []})
             entry['grupos'].add(group)
-            entry['variedades'].append({'variedad': variedad, 'kcalPor100g': int(kcal_num), 'nutrientes': nutrientes,
-                                        'argenfoods': {'grupo': group, 'numero': int(r['n'])}})
+            item = {'variedad': variedad + (KCAL_ESTIMATED_LABEL if estimate else ''), 'kcalPor100g': int(kcal_num),
+                    'nutrientes': nutrientes, 'argenfoods': {'grupo': group, 'numero': int(r['n'])}}
+            if estimate:
+                item['kcalEstimadas'] = {'metodo': 'Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas',
+                                         'detalle': estimate['detalle']}
+            entry['variedades'].append(item)
 
     # Variedades repetidas dentro de un tipo: se numeran como muestras.
     for t in tipos.values():

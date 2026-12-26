@@ -1,9 +1,25 @@
 {
  "fuente": {
-  "nombre": "ARGENFOODS - Tabla de Composición de Alimentos",
-  "titular": "Universidad Nacional de Luján",
+  "nombre": "ARGENFOODS, Tabla de Composición de Alimentos",
+  "titular": "© 2024, Universidad Nacional de Luján",
   "url": "https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm",
-  "licencia": "Uso sin fines comerciales, sin mutilaciones de la obra, citando autores, titulares y la referencia electrónica completa."
+  "licencia": "Uso sin fines comerciales, sin mutilaciones de la obra, citando autores, titulares y la referencia electrónica completa.",
+  "fuentes": [
+   "Centro de Investigación en Tecnología Pesquera (CITEP) - Mar del Plata",
+   "Industria",
+   "Instituto de Investigación y Desarrollo en Tecnología Pesquera (INIDEP) - Mar del Plata",
+   "Instituto de Tecnología de Carnes - INTA Castelar",
+   "Instituto Nacional de tecnología industrial - Centro de investigación y tecnología de carnes - INTI Carnes",
+   "Literatura científica",
+   "Tabla de Composición Química de Alimentos - Instituto Nacional de Nutrición, ed. 1945",
+   "Universidad de Buenos Aires - Facultad de Farmacia y Bioquímica",
+   "Universidad Nacional de Jujuy - Centro de Investigación en Tecnología de Alimentos",
+   "Universidad Nacional de La Plata - Facultad de Medicina (Programa PROPIA)",
+   "Universidad Nacional de Luján - Programa de Composición de Alimentos y Base de Datos de Composición",
+   "Universidad Nacional de Mar del Plata - Facultad de Ciencias Exactas y Naturales",
+   "Universidad Nacional del Litoral - Fac. de Bioquímica y Cs. Biológicas - Cátedra de Bromatología"
+  ],
+  "nota": "Todos los datos que contiene son analíticos o calculados a partir de esos valores."
  },
  "nutrientes": [
   {
@@ -53,6 +69,16 @@
   },
   {
    "nombre": "Grasas poliinsaturadas",
+   "unidadMedida": "g",
+   "tipo": "macro"
+  },
+  {
+   "nombre": "Grasas poliinsaturadas omega 6",
+   "unidadMedida": "g",
+   "tipo": "macro"
+  },
+  {
+   "nombre": "Grasas poliinsaturadas omega 3",
    "unidadMedida": "g",
    "tipo": "macro"
   },
@@ -406,6 +432,68 @@
      "argenfoods": {
       "grupo": "Grasas",
       "numero": 149
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Aceituna de monte",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Aceituna de monte",
+     "kcalPor100g": 93,
+     "nutrientes": {
+      "Agua": 77.7,
+      "Proteínas": 1.6,
+      "Grasas": 0.4,
+      "Carbohidratos totales": 19.4,
+      "Cenizas": 0.9,
+      "Potasio": 192.0,
+      "Calcio": 33.0,
+      "Fósforo": 29.0,
+      "Hierro": 0.6,
+      "Vitamina C": 10.0
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 496
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Aceituna verde",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, encurtida",
+     "kcalPor100g": 144,
+     "nutrientes": {
+      "Agua": 75.2,
+      "Proteínas": 1.5,
+      "Grasas": 13.5,
+      "Carbohidratos totales": 4.0,
+      "Cenizas": 5.8,
+      "Sodio": 2250.0,
+      "Potasio": 91.0,
+      "Calcio": 61.0,
+      "Fósforo": 17.0,
+      "Hierro": 1.0,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.1,
+      "Niacina": 2.6,
+      "Vitamina C": 1.6
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 119
      }
     }
    ]
@@ -861,6 +949,72 @@
      "argenfoods": {
       "grupo": "Pescados",
       "numero": 396
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Ananá",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresco",
+     "kcalPor100g": 58,
+     "nutrientes": {
+      "Agua": 85.3,
+      "Proteínas": 0.4,
+      "Grasas": 0.2,
+      "Carbohidratos totales": 13.7,
+      "Cenizas": 0.4,
+      "Sodio": 2.0,
+      "Potasio": 247.0,
+      "Calcio": 12.0,
+      "Fósforo": 8.0,
+      "Hierro": 0.4,
+      "Tiamina": 0.1,
+      "Riboflavina": 0.1,
+      "Niacina": 1.0,
+      "Vitamina C": 40.3
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 120
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Ananá enlatado",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "contenido envase",
+     "kcalPor100g": 87,
+     "nutrientes": {
+      "Agua": 78.0,
+      "Proteínas": 0.4,
+      "Grasas": 0.1,
+      "Carbohidratos totales": 21.1,
+      "Cenizas": 0.4,
+      "Sodio": 1.0,
+      "Potasio": 57.0,
+      "Calcio": 13.0,
+      "Fósforo": 5.0,
+      "Hierro": 1.7,
+      "Tiamina": 0.1,
+      "Riboflavina": 0.1,
+      "Niacina": 0.6,
+      "Vitamina C": 12.8
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 121
      }
     }
    ]
@@ -1407,6 +1561,39 @@
    ]
   },
   {
+   "nombre": "Banana",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresca",
+     "kcalPor100g": 99,
+     "nutrientes": {
+      "Agua": 74.8,
+      "Proteínas": 1.2,
+      "Grasas": 0.2,
+      "Carbohidratos totales": 23.0,
+      "Cenizas": 0.8,
+      "Sodio": 1.0,
+      "Potasio": 348.0,
+      "Calcio": 7.0,
+      "Fósforo": 28.0,
+      "Hierro": 0.4,
+      "Tiamina": 0.1,
+      "Riboflavina": 0.1,
+      "Niacina": 1.2,
+      "Vitamina C": 6.1
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 122
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Batata",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -1689,6 +1876,24 @@
      "argenfoods": {
       "grupo": "Pescados",
       "numero": 407
+     }
+    },
+    {
+     "variedad": "fresca, cruda (carne entre aleta dorsal y ventral) (kcal estimadas)",
+     "kcalPor100g": 109,
+     "nutrientes": {
+      "Grasas": 3.9,
+      "Grasas saturadas": 1.0,
+      "Grasas monoinsaturadas": 1.4,
+      "Grasas poliinsaturadas": 0.3
+     },
+     "argenfoods": {
+      "grupo": "Pescados",
+      "numero": 168
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.5 g (de la referencia), grasas 3.9 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Boga, fresca, cruda, músculo ventral"
      }
     },
     {
@@ -2248,6 +2453,120 @@
    "esVegano": false,
    "variedades": [
     {
+     "variedad": "Bola de lomo (carne libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 102,
+     "nutrientes": {
+      "Grasas": 2.5,
+      "Grasas saturadas": 0.8,
+      "Grasas monoinsaturadas": 1.3,
+      "Grasas poliinsaturadas": 0.2,
+      "Colesterol": 46.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 258
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 19.9 g (de la referencia), grasas 2.5 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cerdo, costilla flaca, cruda"
+     }
+    },
+    {
+     "variedad": "Carré (carne libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 98,
+     "nutrientes": {
+      "Grasas": 2.0,
+      "Grasas saturadas": 0.7,
+      "Grasas monoinsaturadas": 1.0,
+      "Grasas poliinsaturadas": 0.2,
+      "Colesterol": 42.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 259
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 19.9 g (de la referencia), grasas 2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cerdo, costilla flaca, cruda"
+     }
+    },
+    {
+     "variedad": "Cuadrada (carne libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 108,
+     "nutrientes": {
+      "Grasas": 3.2,
+      "Grasas saturadas": 1.1,
+      "Grasas monoinsaturadas": 1.6,
+      "Grasas poliinsaturadas": 0.3,
+      "Colesterol": 43.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 260
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 19.9 g (de la referencia), grasas 3.2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cerdo, costilla flaca, cruda"
+     }
+    },
+    {
+     "variedad": "Lomo (carne libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 98,
+     "nutrientes": {
+      "Grasas": 2.1,
+      "Grasas saturadas": 0.8,
+      "Grasas monoinsaturadas": 1.0,
+      "Grasas poliinsaturadas": 0.2,
+      "Colesterol": 44.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 261
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 19.9 g (de la referencia), grasas 2.1 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cerdo, costilla flaca, cruda"
+     }
+    },
+    {
+     "variedad": "Nalga (carne libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 98,
+     "nutrientes": {
+      "Grasas": 2.0,
+      "Grasas saturadas": 0.7,
+      "Grasas monoinsaturadas": 1.0,
+      "Grasas poliinsaturadas": 0.2,
+      "Colesterol": 42.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 262
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 19.9 g (de la referencia), grasas 2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cerdo, costilla flaca, cruda"
+     }
+    },
+    {
+     "variedad": "Peceto (carne libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 120,
+     "nutrientes": {
+      "Grasas": 4.5,
+      "Grasas saturadas": 1.6,
+      "Grasas monoinsaturadas": 2.2,
+      "Grasas poliinsaturadas": 0.4,
+      "Colesterol": 50.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 263
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 19.9 g (de la referencia), grasas 4.5 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cerdo, costilla flaca, cruda"
+     }
+    },
+    {
      "variedad": "chorizo, fresco, crudo",
      "kcalPor100g": 454,
      "nutrientes": {
@@ -2367,6 +2686,39 @@
    ]
   },
   {
+   "nombre": "Cereza",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresca",
+     "kcalPor100g": 68,
+     "nutrientes": {
+      "Agua": 83.0,
+      "Proteínas": 1.1,
+      "Grasas": 0.5,
+      "Carbohidratos totales": 14.8,
+      "Cenizas": 0.6,
+      "Sodio": 3.0,
+      "Potasio": 275.0,
+      "Calcio": 16.0,
+      "Fósforo": 17.0,
+      "Hierro": 0.4,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.0,
+      "Niacina": 0.8,
+      "Vitamina C": 5.6
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 123
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Chaucha",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -2426,6 +2778,114 @@
      "argenfoods": {
       "grupo": "ProdAz",
       "numero": 353
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Ciruela",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pasa, cruda",
+     "kcalPor100g": 255,
+     "nutrientes": {
+      "Agua": 32.9,
+      "Proteínas": 1.9,
+      "Grasas": 0.1,
+      "Carbohidratos totales": 61.6,
+      "Cenizas": 3.5,
+      "Sodio": 21.0,
+      "Potasio": 846.0,
+      "Calcio": 46.0,
+      "Fósforo": 92.0,
+      "Hierro": 1.8,
+      "Tiamina": 0.2,
+      "Riboflavina": 0.6,
+      "Niacina": 2.7,
+      "Vitamina C": 7.4
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 125
+     }
+    },
+    {
+     "variedad": "pasa, hervida",
+     "kcalPor100g": 165,
+     "nutrientes": {
+      "Agua": 56.4,
+      "Proteínas": 1.0,
+      "Grasas": 0.1,
+      "Carbohidratos totales": 40.1,
+      "Cenizas": 2.4,
+      "Sodio": 16.0,
+      "Potasio": 534.0,
+      "Calcio": 31.0,
+      "Fósforo": 64.0,
+      "Hierro": 3.3
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 126
+     }
+    },
+    {
+     "variedad": "pulpa, fresca",
+     "kcalPor100g": 56,
+     "nutrientes": {
+      "Agua": 85.7,
+      "Proteínas": 0.7,
+      "Grasas": 0.2,
+      "Carbohidratos totales": 12.9,
+      "Cenizas": 0.5,
+      "Sodio": 2.0,
+      "Potasio": 261.0,
+      "Calcio": 24.0,
+      "Fósforo": 16.0,
+      "Hierro": 0.4,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.1,
+      "Niacina": 0.8,
+      "Vitamina C": 4.2
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 124
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Coco",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresco, crudo",
+     "kcalPor100g": 382,
+     "nutrientes": {
+      "Agua": 46.9,
+      "Proteínas": 3.4,
+      "Grasas": 34.7,
+      "Carbohidratos totales": 14.0,
+      "Cenizas": 1.0,
+      "Sodio": 17.0,
+      "Potasio": 436.0,
+      "Calcio": 13.0,
+      "Fósforo": 94.0,
+      "Hierro": 2.1,
+      "Tiamina": 0.2,
+      "Niacina": 0.1
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 127
      }
     }
    ]
@@ -2494,6 +2954,124 @@
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
+    {
+     "variedad": "Bife (patagónico, libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 91,
+     "nutrientes": {
+      "Grasas": 1.8,
+      "Colesterol": 56.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 270
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.7 g (de la referencia), grasas 1.8 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cordero, carne de la paleta, crudo"
+     }
+    },
+    {
+     "variedad": "Bola de lomo (patagónico, libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 95,
+     "nutrientes": {
+      "Grasas": 2.2,
+      "Grasas saturadas": 0.9,
+      "Grasas monoinsaturadas": 0.8,
+      "Grasas poliinsaturadas": 0.3,
+      "Colesterol": 50.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 264
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.7 g (de la referencia), grasas 2.2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cordero, carne de la paleta, crudo"
+     }
+    },
+    {
+     "variedad": "Cuadrada (patagónico, libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 96,
+     "nutrientes": {
+      "Grasas": 2.3,
+      "Colesterol": 49.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 265
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.7 g (de la referencia), grasas 2.3 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cordero, carne de la paleta, crudo"
+     }
+    },
+    {
+     "variedad": "Cuadril (patagónico, libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 96,
+     "nutrientes": {
+      "Grasas": 2.3,
+      "Colesterol": 49.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 266
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.7 g (de la referencia), grasas 2.3 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cordero, carne de la paleta, crudo"
+     }
+    },
+    {
+     "variedad": "Nalga (patagónico, libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 94,
+     "nutrientes": {
+      "Grasas": 2.1,
+      "Grasas saturadas": 0.9,
+      "Grasas monoinsaturadas": 0.8,
+      "Grasas poliinsaturadas": 0.3,
+      "Colesterol": 50.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 267
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.7 g (de la referencia), grasas 2.1 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cordero, carne de la paleta, crudo"
+     }
+    },
+    {
+     "variedad": "Peceto (patagónico, libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 95,
+     "nutrientes": {
+      "Grasas": 2.2,
+      "Colesterol": 49.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 268
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.7 g (de la referencia), grasas 2.2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cordero, carne de la paleta, crudo"
+     }
+    },
+    {
+     "variedad": "Total pata (patagónico, libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 96,
+     "nutrientes": {
+      "Grasas": 2.3,
+      "Colesterol": 50.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 269
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.7 g (de la referencia), grasas 2.3 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Cordero, carne de la paleta, crudo"
+     }
+    },
     {
      "variedad": "carne de la paleta, crudo",
      "kcalPor100g": 99,
@@ -2619,6 +3197,39 @@
    ]
   },
   {
+   "nombre": "Damasco",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresco, crudo",
+     "kcalPor100g": 57,
+     "nutrientes": {
+      "Agua": 85.4,
+      "Proteínas": 1.0,
+      "Grasas": 0.1,
+      "Carbohidratos totales": 12.9,
+      "Cenizas": 0.6,
+      "Sodio": 1.0,
+      "Potasio": 320.0,
+      "Calcio": 17.0,
+      "Fósforo": 21.0,
+      "Hierro": 0.4,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.1,
+      "Niacina": 1.2,
+      "Vitamina C": 3.1
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 128
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Diente de león",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -2648,12 +3259,59 @@
    ]
   },
   {
+   "nombre": "Doca",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Doca",
+     "kcalPor100g": 49,
+     "nutrientes": {
+      "Agua": 85.1,
+      "Proteínas": 1.6,
+      "Grasas": 1.0,
+      "Carbohidratos totales": 11.5,
+      "Cenizas": 0.8,
+      "Potasio": 312.0,
+      "Calcio": 41.0,
+      "Fósforo": 35.0,
+      "Hierro": 0.6,
+      "Vitamina C": 41.6
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 542
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Dorado",
    "unidadMedida": "g",
    "porcionReferencia": 100,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
+    {
+     "variedad": "fresco, crudo (carne entre aleta ventral y dorsal)Salminus (kcal estimadas)",
+     "kcalPor100g": 99,
+     "nutrientes": {
+      "Grasas": 2.6,
+      "Grasas saturadas": 0.6,
+      "Grasas monoinsaturadas": 0.9,
+      "Grasas poliinsaturadas": 0.3
+     },
+     "argenfoods": {
+      "grupo": "Pescados",
+      "numero": 178
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.8 g (de la referencia), grasas 2.6 g (de la tabla), carbohidratos totales 0.1 g (de la referencia); referencia: Dorado, fresco, crudo, carne"
+     }
+    },
     {
      "variedad": "fresco, crudo, carne",
      "kcalPor100g": 80,
@@ -2816,6 +3474,82 @@
    ]
   },
   {
+   "nombre": "Durazno",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Durazno orejón, pulpa y piel, hervido",
+     "kcalPor100g": 40,
+     "nutrientes": {
+      "Agua": 89.3,
+      "Proteínas": 2.5,
+      "Carbohidratos totales": 7.5,
+      "Cenizas": 0.7,
+      "Sodio": 14.0,
+      "Potasio": 276.0,
+      "Calcio": 20.0,
+      "Fósforo": 43.0,
+      "Hierro": 2.8
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 131
+     }
+    },
+    {
+     "variedad": "pulpa, envasado al natural",
+     "kcalPor100g": 75,
+     "nutrientes": {
+      "Agua": 80.9,
+      "Proteínas": 0.4,
+      "Grasas": 0.1,
+      "Carbohidratos totales": 18.2,
+      "Cenizas": 0.4,
+      "Sodio": 1.0,
+      "Potasio": 151.0,
+      "Calcio": 4.0,
+      "Fósforo": 10.0,
+      "Hierro": 1.9,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.0,
+      "Niacina": 1.0,
+      "Vitamina C": 3.6
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 130
+     }
+    },
+    {
+     "variedad": "pulpa, fresco, crudo",
+     "kcalPor100g": 51,
+     "nutrientes": {
+      "Agua": 86.9,
+      "Proteínas": 0.5,
+      "Grasas": 0.1,
+      "Carbohidratos totales": 12.0,
+      "Cenizas": 0.5,
+      "Sodio": 3.0,
+      "Potasio": 259.0,
+      "Calcio": 5.0,
+      "Fósforo": 19.0,
+      "Hierro": 0.4,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.0,
+      "Niacina": 0.8,
+      "Vitamina C": 6.3
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 129
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Escarola crespa",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -2957,6 +3691,39 @@
    ]
   },
   {
+   "nombre": "Frutilla",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Frutilla pulpa, fresca, cruda",
+     "kcalPor100g": 41,
+     "nutrientes": {
+      "Agua": 90.0,
+      "Proteínas": 0.8,
+      "Grasas": 0.6,
+      "Carbohidratos totales": 8.1,
+      "Cenizas": 0.5,
+      "Sodio": 2.0,
+      "Potasio": 161.0,
+      "Calcio": 22.0,
+      "Fósforo": 23.0,
+      "Hierro": 0.7,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.1,
+      "Niacina": 0.4,
+      "Vitamina C": 88.7
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 132
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Galletitas",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -3079,6 +3846,37 @@
    ]
   },
   {
+   "nombre": "Granada",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresca",
+     "kcalPor100g": 75,
+     "nutrientes": {
+      "Agua": 81.0,
+      "Proteínas": 0.6,
+      "Grasas": 0.2,
+      "Carbohidratos totales": 17.7,
+      "Cenizas": 0.5,
+      "Sodio": 85.0,
+      "Potasio": 63.0,
+      "Calcio": 11.0,
+      "Fósforo": 105.0,
+      "Hierro": 0.8,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.0
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 133
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Grasa de cerdo",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -3121,6 +3919,35 @@
    ]
   },
   {
+   "nombre": "Guaraniná",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Brumelia obtusifolia",
+     "kcalPor100g": 147,
+     "nutrientes": {
+      "Agua": 65.6,
+      "Proteínas": 1.6,
+      "Grasas": 3.2,
+      "Carbohidratos totales": 23.7,
+      "Cenizas": 0.9,
+      "Potasio": 200.0,
+      "Calcio": 56.0,
+      "Fósforo": 23.0,
+      "Hierro": 1.3,
+      "Vitamina C": 16.4
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 497
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Habas",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -3149,6 +3976,39 @@
      "argenfoods": {
       "grupo": "Vegetales",
       "numero": 78
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Higo",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresca",
+     "kcalPor100g": 88,
+     "nutrientes": {
+      "Agua": 78.0,
+      "Proteínas": 1.4,
+      "Grasas": 0.4,
+      "Carbohidratos totales": 19.6,
+      "Cenizas": 0.6,
+      "Sodio": 2.0,
+      "Potasio": 268.0,
+      "Calcio": 34.0,
+      "Fósforo": 32.0,
+      "Hierro": 0.4,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.0,
+      "Niacina": 0.7,
+      "Vitamina C": 0.6
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 134
      }
     }
    ]
@@ -3384,6 +4244,61 @@
      "argenfoods": {
       "grupo": "Pescados",
       "numero": 181
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Kaki",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresco",
+     "kcalPor100g": 87,
+     "nutrientes": {
+      "Agua": 78.2,
+      "Proteínas": 0.8,
+      "Grasas": 0.4,
+      "Carbohidratos totales": 20.0,
+      "Cenizas": 0.6,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.0,
+      "Niacina": 0.1,
+      "Vitamina C": 13.1
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 135
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Kinoto",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa y cáscara, fresco, crudo",
+     "kcalPor100g": 73,
+     "nutrientes": {
+      "Agua": 81.3,
+      "Proteínas": 0.9,
+      "Grasas": 0.1,
+      "Carbohidratos totales": 17.1,
+      "Cenizas": 0.6,
+      "Tiamina": 0.1,
+      "Riboflavina": 0.1,
+      "Vitamina C": 57.6
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 136
      }
     }
    ]
@@ -3785,6 +4700,38 @@
    ]
   },
   {
+   "nombre": "Limón",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresco",
+     "kcalPor100g": 44,
+     "nutrientes": {
+      "Agua": 89.3,
+      "Proteínas": 0.9,
+      "Grasas": 0.6,
+      "Carbohidratos totales": 8.7,
+      "Cenizas": 0.5,
+      "Sodio": 6.0,
+      "Potasio": 163.0,
+      "Calcio": 107.0,
+      "Fósforo": 21.0,
+      "Hierro": 0.4,
+      "Tiamina": 0.1,
+      "Riboflavina": 0.0,
+      "Vitamina C": 62.6
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 137
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Lisa",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -4142,6 +5089,58 @@
    ]
   },
   {
+   "nombre": "Manzana",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "hervida",
+     "kcalPor100g": 26,
+     "nutrientes": {
+      "Agua": 92.0,
+      "Proteínas": 0.5,
+      "Carbohidratos totales": 6.0,
+      "Cenizas": 1.5,
+      "Sodio": 4.0,
+      "Potasio": 58.0,
+      "Calcio": 3.0,
+      "Fósforo": 5.0,
+      "Hierro": 0.6
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 139
+     }
+    },
+    {
+     "variedad": "pulpa, fresca, cruda",
+     "kcalPor100g": 64,
+     "nutrientes": {
+      "Agua": 84.1,
+      "Proteínas": 0.3,
+      "Grasas": 0.4,
+      "Carbohidratos totales": 14.9,
+      "Cenizas": 0.3,
+      "Sodio": 5.0,
+      "Potasio": 122.0,
+      "Calcio": 4.0,
+      "Fósforo": 9.0,
+      "Hierro": 0.5,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.0,
+      "Niacina": 0.2,
+      "Vitamina C": 2.8
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 138
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Maní",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -4347,6 +5346,55 @@
    ]
   },
   {
+   "nombre": "Mburucuyá",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Mburucuyá maduro",
+     "kcalPor100g": 84,
+     "nutrientes": {
+      "Agua": 68.9,
+      "Proteínas": 4.7,
+      "Grasas": 1.7,
+      "Carbohidratos totales": 23.4,
+      "Cenizas": 1.4,
+      "Potasio": 253.0,
+      "Calcio": 14.0,
+      "Fósforo": 110.0,
+      "Hierro": 1.3,
+      "Vitamina C": 14.6
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 544
+     }
+    },
+    {
+     "variedad": "Mburucuyá verde",
+     "kcalPor100g": 59,
+     "nutrientes": {
+      "Agua": 78.6,
+      "Proteínas": 3.2,
+      "Grasas": 1.6,
+      "Carbohidratos totales": 15.7,
+      "Cenizas": 0.9,
+      "Potasio": 241.0,
+      "Calcio": 15.0,
+      "Fósforo": 52.0,
+      "Hierro": 5.0,
+      "Vitamina C": 26.4
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 543
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Mejillón",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -4401,6 +5449,72 @@
      "argenfoods": {
       "grupo": "Pescados",
       "numero": 210
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Melón",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresco",
+     "kcalPor100g": 28,
+     "nutrientes": {
+      "Agua": 92.7,
+      "Proteínas": 0.6,
+      "Grasas": 0.2,
+      "Carbohidratos totales": 5.9,
+      "Cenizas": 0.6,
+      "Sodio": 17.0,
+      "Potasio": 275.0,
+      "Calcio": 17.0,
+      "Fósforo": 18.0,
+      "Hierro": 0.5,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.0,
+      "Niacina": 0.3,
+      "Vitamina C": 14.8
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 140
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Membrillo",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresco, crudo",
+     "kcalPor100g": 58,
+     "nutrientes": {
+      "Agua": 85.3,
+      "Proteínas": 0.3,
+      "Grasas": 0.1,
+      "Carbohidratos totales": 13.9,
+      "Cenizas": 0.4,
+      "Sodio": 3.0,
+      "Potasio": 203.0,
+      "Calcio": 14.0,
+      "Fósforo": 19.0,
+      "Hierro": 0.3,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.1,
+      "Niacina": 0.9,
+      "Vitamina C": 3.4
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 141
      }
     }
    ]
@@ -4647,6 +5761,39 @@
    ]
   },
   {
+   "nombre": "Mora",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "fresca",
+     "kcalPor100g": 69,
+     "nutrientes": {
+      "Agua": 82.8,
+      "Proteínas": 1.2,
+      "Grasas": 0.6,
+      "Carbohidratos totales": 14.6,
+      "Cenizas": 0.8,
+      "Sodio": 2.0,
+      "Potasio": 257.0,
+      "Calcio": 36.0,
+      "Fósforo": 48.0,
+      "Hierro": 1.6,
+      "Tiamina": 0.1,
+      "Riboflavina": 0.1,
+      "Niacina": 1.1,
+      "Vitamina C": 2.4
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 142
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Mortadela",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -4790,6 +5937,39 @@
      "argenfoods": {
       "grupo": "Pescados",
       "numero": 186
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Palta",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresca",
+     "kcalPor100g": 258,
+     "nutrientes": {
+      "Agua": 65.4,
+      "Proteínas": 1.7,
+      "Grasas": 26.4,
+      "Carbohidratos totales": 3.3,
+      "Cenizas": 3.2,
+      "Sodio": 16.0,
+      "Potasio": 396.0,
+      "Calcio": 15.0,
+      "Fósforo": 31.0,
+      "Hierro": 0.5,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.1,
+      "Niacina": 0.4,
+      "Vitamina C": 5.8
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 143
      }
     }
    ]
@@ -5240,6 +6420,24 @@
      }
     },
     {
+     "variedad": "fresco, crudo (carne entre dorsal y ventral) (kcal estimadas)",
+     "kcalPor100g": 105,
+     "nutrientes": {
+      "Grasas": 3.4,
+      "Grasas saturadas": 0.3,
+      "Grasas monoinsaturadas": 1.2,
+      "Grasas poliinsaturadas": 0.4
+     },
+     "argenfoods": {
+      "grupo": "Pescados",
+      "numero": 188
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.2 g (de la referencia), grasas 3.4 g (de la tabla), carbohidratos totales 0.3 g (de la referencia); referencia: Patí, fresco, crudo, carne"
+     }
+    },
+    {
      "variedad": "fresco, crudo, carne",
      "kcalPor100g": 90,
      "nutrientes": {
@@ -5466,6 +6664,58 @@
    ]
   },
   {
+   "nombre": "Pera",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Pera, orejón, crudo",
+     "kcalPor100g": 299,
+     "nutrientes": {
+      "Agua": 24.0,
+      "Proteínas": 2.3,
+      "Grasas": 0.4,
+      "Carbohidratos totales": 71.6,
+      "Cenizas": 1.7,
+      "Tiamina": 0.1,
+      "Riboflavina": 0.1,
+      "Niacina": 1.3,
+      "Vitamina C": 9.2
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 145
+     }
+    },
+    {
+     "variedad": "pulpa, fresca, cruda",
+     "kcalPor100g": 70,
+     "nutrientes": {
+      "Agua": 82.7,
+      "Proteínas": 0.7,
+      "Grasas": 0.4,
+      "Carbohidratos totales": 15.8,
+      "Cenizas": 0.4,
+      "Sodio": 2.0,
+      "Potasio": 129.0,
+      "Calcio": 8.0,
+      "Fósforo": 10.0,
+      "Hierro": 0.2,
+      "Tiamina": 0.1,
+      "Riboflavina": 0.1,
+      "Niacina": 0.2,
+      "Vitamina C": 3.0
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 144
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Perejil",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -5660,6 +6910,69 @@
    "esVegano": false,
    "variedades": [
     {
+     "variedad": "Pata sin piel (carne libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 100,
+     "nutrientes": {
+      "Grasas": 3.9,
+      "Grasas saturadas": 1.2,
+      "Grasas monoinsaturadas": 1.4,
+      "Grasas poliinsaturadas": 1.2,
+      "Grasas poliinsaturadas omega 6": 1.1,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 68.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 271
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 16.3 g (de la referencia), grasas 3.9 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Pollo, carne-pellejo-menudos, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Pechuga sin piel (carne libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 76,
+     "nutrientes": {
+      "Grasas": 1.2,
+      "Grasas saturadas": 0.4,
+      "Grasas monoinsaturadas": 0.4,
+      "Grasas poliinsaturadas": 0.4,
+      "Grasas poliinsaturadas omega 6": 0.4,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 45.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 272
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 16.3 g (de la referencia), grasas 1.2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Pollo, carne-pellejo-menudos, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Piel sola (carne libre de grasa externa) (kcal estimadas)",
+     "kcalPor100g": 476,
+     "nutrientes": {
+      "Grasas": 45.7,
+      "Grasas saturadas": 12.7,
+      "Grasas monoinsaturadas": 17.2,
+      "Grasas poliinsaturadas": 13.1,
+      "Grasas poliinsaturadas omega 6": 11.9,
+      "Grasas poliinsaturadas omega 3": 1.1,
+      "Colesterol": 102.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 273
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 16.3 g (de la referencia), grasas 45.7 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Pollo, carne-pellejo-menudos, fresco, crudo"
+     }
+    },
+    {
      "variedad": "asado a la parrilla",
      "kcalPor100g": 168,
      "nutrientes": {
@@ -5732,6 +7045,37 @@
      "argenfoods": {
       "grupo": "Carnes",
       "numero": 222
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Pomelo",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresco",
+     "kcalPor100g": 26,
+     "nutrientes": {
+      "Agua": 92.9,
+      "Proteínas": 0.5,
+      "Carbohidratos totales": 5.9,
+      "Cenizas": 0.7,
+      "Sodio": 37.0,
+      "Potasio": 147.0,
+      "Calcio": 13.0,
+      "Fósforo": 10.0,
+      "Hierro": 0.2,
+      "Tiamina": 0.1,
+      "Riboflavina": 0.1,
+      "Vitamina C": 47.8
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 146
      }
     }
    ]
@@ -6774,6 +8118,37 @@
    ]
   },
   {
+   "nombre": "Radicheta",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "hoja, fresco, cruda (kcal estimadas)",
+     "kcalPor100g": 23,
+     "nutrientes": {
+      "Agua": 90.0,
+      "Proteínas": 2.2,
+      "Sodio": 97.0,
+      "Potasio": 339.0,
+      "Calcio": 138.0,
+      "Fósforo": 64.0,
+      "Hierro": 1.71,
+      "Vitamina C": 14.8
+     },
+     "argenfoods": {
+      "grupo": "Vegetales",
+      "numero": 100
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 2.2 g (de la tabla), grasas 0.3 g (de la referencia), carbohidratos totales 2.9 g (de la referencia); referencia: Achicoria, hoja, fresca, cruda"
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Rana",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -7136,6 +8511,38 @@
    ]
   },
   {
+   "nombre": "Sandía",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "pulpa, fresca, cruda",
+     "kcalPor100g": 31,
+     "nutrientes": {
+      "Agua": 92.1,
+      "Proteínas": 0.5,
+      "Grasas": 0.2,
+      "Carbohidratos totales": 6.9,
+      "Cenizas": 0.3,
+      "Sodio": 8.0,
+      "Potasio": 73.0,
+      "Calcio": 11.0,
+      "Fósforo": 3.0,
+      "Hierro": 0.2,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.0,
+      "Vitamina C": 9.1
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 147
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Sardina fueguina",
    "unidadMedida": "g",
    "porcionReferencia": 100,
@@ -7269,6 +8676,42 @@
      "argenfoods": {
       "grupo": "Pescados",
       "numero": 199
+     }
+    },
+    {
+     "variedad": "fresco, crudo, carne zona dorsal (kcal estimadas)",
+     "kcalPor100g": 82,
+     "nutrientes": {
+      "Grasas": 0.9,
+      "Grasas saturadas": 1.2,
+      "Grasas monoinsaturadas": 1.2,
+      "Grasas poliinsaturadas": 1.2
+     },
+     "argenfoods": {
+      "grupo": "Pescados",
+      "numero": 198
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.2 g (de la referencia), grasas 0.9 g (de la tabla), carbohidratos totales 0.2 g (de la referencia); referencia: Surubí, fresco, crudo, carne"
+     }
+    },
+    {
+     "variedad": "fresco, crudo, carne zona ventral (kcal estimadas)",
+     "kcalPor100g": 89,
+     "nutrientes": {
+      "Grasas": 1.7,
+      "Grasas saturadas": 0.2,
+      "Grasas monoinsaturadas": 0.7,
+      "Grasas poliinsaturadas": 0.4
+     },
+     "argenfoods": {
+      "grupo": "Pescados",
+      "numero": 197
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 18.2 g (de la referencia), grasas 1.7 g (de la tabla), carbohidratos totales 0.2 g (de la referencia); referencia: Surubí, fresco, crudo, carne"
      }
     },
     {
@@ -7998,12 +9441,83 @@
    ]
   },
   {
+   "nombre": "Ubajay",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Ubajay",
+     "kcalPor100g": 49,
+     "nutrientes": {
+      "Agua": 89.0,
+      "Proteínas": 1.1,
+      "Grasas": 1.6,
+      "Carbohidratos totales": 8.1,
+      "Cenizas": 0.3,
+      "Potasio": 97.0,
+      "Calcio": 32.0,
+      "Fósforo": 19.0,
+      "Hierro": 0.4,
+      "Vitamina C": 75.1
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 545
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Vacuno",
    "unidadMedida": "g",
    "porcionReferencia": 100,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
+    {
+     "variedad": "Bife angosto (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 102,
+     "nutrientes": {
+      "Grasas": 2.4,
+      "Grasas saturadas": 1.0,
+      "Grasas monoinsaturadas": 1.0,
+      "Grasas poliinsaturadas": 0.2,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 52.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 274
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 2.4 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Bife angosto (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 109,
+     "nutrientes": {
+      "Grasas": 3.2,
+      "Grasas saturadas": 1.4,
+      "Grasas monoinsaturadas": 1.3,
+      "Grasas poliinsaturadas": 0.3,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 52.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 285
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 3.2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
     {
      "variedad": "Bife, cocido (raza caribú)",
      "kcalPor100g": 233,
@@ -8065,6 +9579,216 @@
      }
     },
     {
+     "variedad": "Bola de lomo (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 103,
+     "nutrientes": {
+      "Grasas": 2.6,
+      "Grasas saturadas": 1.1,
+      "Grasas monoinsaturadas": 1.1,
+      "Grasas poliinsaturadas": 0.2,
+      "Grasas poliinsaturadas omega 6": 0.2,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 48.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 275
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 2.6 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Bola de lomo (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 108,
+     "nutrientes": {
+      "Grasas": 3.1,
+      "Grasas saturadas": 1.3,
+      "Grasas monoinsaturadas": 1.3,
+      "Grasas poliinsaturadas": 0.3,
+      "Grasas poliinsaturadas omega 6": 0.2,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 47.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 286
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 3.1 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Cuadrada (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 90,
+     "nutrientes": {
+      "Grasas": 1.1,
+      "Grasas saturadas": 0.5,
+      "Grasas monoinsaturadas": 0.5,
+      "Grasas poliinsaturadas": 0.1,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 49.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 279
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 1.1 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Cuadrada (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 91,
+     "nutrientes": {
+      "Grasas": 1.2,
+      "Grasas saturadas": 0.5,
+      "Grasas monoinsaturadas": 0.5,
+      "Grasas poliinsaturadas": 0.1,
+      "Grasas poliinsaturadas omega 6": 0.7,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 48.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 290
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 1.2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Cuadril, colita (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 97,
+     "nutrientes": {
+      "Grasas": 1.9,
+      "Grasas saturadas": 0.8,
+      "Grasas monoinsaturadas": 0.8,
+      "Grasas poliinsaturadas": 0.2,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 51.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 276
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 1.9 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Cuadril, colita (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 104,
+     "nutrientes": {
+      "Grasas": 2.7,
+      "Grasas saturadas": 1.1,
+      "Grasas monoinsaturadas": 1.1,
+      "Grasas poliinsaturadas": 0.2,
+      "Grasas poliinsaturadas omega 6": 0.2,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 51.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 287
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 2.7 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Cuadril, corazón (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 100,
+     "nutrientes": {
+      "Grasas": 2.2,
+      "Grasas saturadas": 1.0,
+      "Grasas monoinsaturadas": 0.9,
+      "Grasas poliinsaturadas": 0.2,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 50.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 277
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 2.2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Cuadril, corazón (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 106,
+     "nutrientes": {
+      "Grasas": 2.9,
+      "Grasas saturadas": 1.3,
+      "Grasas monoinsaturadas": 1.2,
+      "Grasas poliinsaturadas": 0.2,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 57.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 288
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 2.9 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Cuadril, tapa (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 107,
+     "nutrientes": {
+      "Grasas": 3.0,
+      "Grasas saturadas": 1.3,
+      "Grasas monoinsaturadas": 1.2,
+      "Grasas poliinsaturadas": 0.2,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 46.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 278
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 3 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Cuadril, tapa (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 118,
+     "nutrientes": {
+      "Grasas": 4.2,
+      "Grasas saturadas": 1.8,
+      "Grasas monoinsaturadas": 1.7,
+      "Grasas poliinsaturadas": 0.3,
+      "Grasas poliinsaturadas omega 6": 0.2,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 60.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 289
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 4.2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
      "variedad": "Hamburguesas light asada",
      "kcalPor100g": 199,
      "nutrientes": {
@@ -8102,6 +9826,132 @@
      "argenfoods": {
       "grupo": "Carnes",
       "numero": 559
+     }
+    },
+    {
+     "variedad": "Lomo (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 114,
+     "nutrientes": {
+      "Grasas": 3.8,
+      "Grasas saturadas": 1.6,
+      "Grasas monoinsaturadas": 1.5,
+      "Grasas poliinsaturadas": 0.3,
+      "Grasas poliinsaturadas omega 6": 0.2,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 54.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 280
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 3.8 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Lomo (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 127,
+     "nutrientes": {
+      "Grasas": 5.2,
+      "Grasas saturadas": 2.2,
+      "Grasas monoinsaturadas": 2.1,
+      "Grasas poliinsaturadas": 0.4,
+      "Grasas poliinsaturadas omega 6": 0.2,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 54.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 291
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 5.2 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Marucha (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 112,
+     "nutrientes": {
+      "Grasas": 3.6,
+      "Grasas saturadas": 1.6,
+      "Grasas monoinsaturadas": 1.4,
+      "Grasas poliinsaturadas": 0.3,
+      "Grasas poliinsaturadas omega 6": 0.2,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 56.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 281
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 3.6 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Marucha (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 115,
+     "nutrientes": {
+      "Grasas": 3.9,
+      "Grasas saturadas": 1.7,
+      "Grasas monoinsaturadas": 1.6,
+      "Grasas poliinsaturadas": 0.3,
+      "Grasas poliinsaturadas omega 6": 0.2,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 55.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 292
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 3.9 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Nalga (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 89,
+     "nutrientes": {
+      "Grasas": 1.0,
+      "Grasas saturadas": 0.4,
+      "Grasas monoinsaturadas": 0.4,
+      "Grasas poliinsaturadas": 0.1,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 51.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 282
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 1 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Nalga (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 90,
+     "nutrientes": {
+      "Grasas": 1.1,
+      "Grasas saturadas": 0.5,
+      "Grasas monoinsaturadas": 0.5,
+      "Grasas poliinsaturadas": 0.1,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 54.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 293
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 1.1 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
      }
     },
     {
@@ -8221,6 +10071,90 @@
      "argenfoods": {
       "grupo": "Carnes",
       "numero": 255
+     }
+    },
+    {
+     "variedad": "Palomita (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 121,
+     "nutrientes": {
+      "Grasas": 4.6,
+      "Grasas saturadas": 2.0,
+      "Grasas monoinsaturadas": 1.8,
+      "Grasas poliinsaturadas": 0.4,
+      "Grasas poliinsaturadas omega 6": 0.2,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 53.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 283
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 4.6 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Palomita (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 129,
+     "nutrientes": {
+      "Grasas": 5.4,
+      "Grasas saturadas": 2.3,
+      "Grasas monoinsaturadas": 2.2,
+      "Grasas poliinsaturadas": 0.4,
+      "Grasas poliinsaturadas omega 6": 0.2,
+      "Grasas poliinsaturadas omega 3": 0.1,
+      "Colesterol": 58.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 294
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 5.4 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Peceto (novillo de pastoreo, nivel de gordura 1) (kcal estimadas)",
+     "kcalPor100g": 94,
+     "nutrientes": {
+      "Grasas": 1.6,
+      "Grasas saturadas": 0.7,
+      "Grasas monoinsaturadas": 0.7,
+      "Grasas poliinsaturadas": 0.1,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 45.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 284
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 1.6 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
+     }
+    },
+    {
+     "variedad": "Peceto (novillo de pastoreo, nivel de gordura 2) (kcal estimadas)",
+     "kcalPor100g": 96,
+     "nutrientes": {
+      "Grasas": 1.8,
+      "Grasas saturadas": 0.7,
+      "Grasas monoinsaturadas": 0.8,
+      "Grasas poliinsaturadas": 0.2,
+      "Grasas poliinsaturadas omega 6": 0.1,
+      "Grasas poliinsaturadas omega 3": 0.0,
+      "Colesterol": 46.0
+     },
+     "argenfoods": {
+      "grupo": "Carnes",
+      "numero": 295
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 20 g (de la referencia), grasas 1.8 g (de la tabla), carbohidratos totales 0 g (sin dato, 0); referencia: Vacuno, lomo, fresco, crudo"
      }
     },
     {
@@ -9147,6 +11081,53 @@
       "grupo": "Vegetales",
       "numero": 116
      }
+    },
+    {
+     "variedad": "raiz, pelada, fresca (kcal estimadas)",
+     "kcalPor100g": 52,
+     "nutrientes": {
+      "Agua": 86.0,
+      "Proteínas": 1.1,
+      "Carbohidratos totales": 12.0,
+      "Cenizas": 0.9,
+      "Sodio": 22.0,
+      "Potasio": 366.0,
+      "Calcio": 37.0,
+      "Fósforo": 46.0,
+      "Hierro": 0.47,
+      "Tiamina": 0.08,
+      "Riboflavina": 0.069,
+      "Niacina": 0.3,
+      "Vitamina C": 3.9
+     },
+     "argenfoods": {
+      "grupo": "Vegetales",
+      "numero": 114
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 1.1 g (de la tabla), grasas 0 g (sin dato, 0), carbohidratos totales 12 g (de la tabla)"
+     }
+    },
+    {
+     "variedad": "raiz, pelada, hervida (kcal estimadas)",
+     "kcalPor100g": 52,
+     "nutrientes": {
+      "Sodio": 22.0,
+      "Potasio": 284.0,
+      "Calcio": 34.0,
+      "Fósforo": 37.0,
+      "Hierro": 1.36,
+      "Vitamina C": 1.0
+     },
+     "argenfoods": {
+      "grupo": "Vegetales",
+      "numero": 115
+     },
+     "kcalEstimadas": {
+      "metodo": "Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas",
+      "detalle": "proteínas 1.1 g (de la referencia), grasas 0 g (sin dato, 0), carbohidratos totales 12 g (de la referencia); referencia: Zanahoria, raiz, pelada, fresca"
+     }
     }
    ]
   },
@@ -9245,6 +11226,35 @@
      "argenfoods": {
       "grupo": "Vegetales",
       "numero": 431
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Ñandapirí",
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Ñandapirí",
+     "kcalPor100g": 70,
+     "nutrientes": {
+      "Agua": 82.8,
+      "Proteínas": 1.7,
+      "Grasas": 0.7,
+      "Carbohidratos totales": 14.3,
+      "Cenizas": 0.6,
+      "Potasio": 213.0,
+      "Calcio": 34.0,
+      "Fósforo": 32.0,
+      "Hierro": 0.8,
+      "Vitamina C": 21.5
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 502
      }
     }
    ]
