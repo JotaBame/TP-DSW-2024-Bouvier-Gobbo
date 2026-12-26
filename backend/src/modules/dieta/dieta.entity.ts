@@ -23,6 +23,13 @@ export class Dieta extends EntidadBase {
   @Property({ type: 'string', length: 200 })
   objetivoDieta!: string;
 
+  /**
+   * Cuántos días piensa seguirla el usuario, contando desde fechaCreacion. Es opcional:
+   * sin valor, la dieta no tiene fecha de fin.
+   */
+  @Property({ type: 'integer', nullable: true })
+  duracionEnDias: Opt<number> | null = null;
+
   /** Código para que cualquier usuario la copie. Lo genera el sistema (ver codigo-compartir.ts). */
   @Property({ type: 'string', length: 8, unique: true })
   codigoCompartir!: string;

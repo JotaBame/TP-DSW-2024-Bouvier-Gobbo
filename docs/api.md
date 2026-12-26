@@ -107,12 +107,12 @@ Cada alimento es una variedad de un tipo de alimento. Está activo solo si él y
 | GET | `/api/dietas` 🔒 | Listado. `seguida` dice cuál seguís. |
 | GET | `/api/dietas/seguida?dia=` 🔒 | Caso de uso "Usuario consulta dieta semanal": la dieta que seguís, por día, o `null`. |
 | GET | `/api/dietas/:id?dia=` 🔒 | Una dieta con su semana. |
-| POST | `/api/dietas` 🔒 | Caso de uso "Usuario arma dieta". Cuerpo: `pesoObjetivo`, `objetivoDieta`, `comidas: [{ comidaId, diaSemana, horario }]`. `diaSemana: "todos"` la pone los 7 días. Le genera su `codigoCompartir`. |
+| POST | `/api/dietas` 🔒 | Caso de uso "Usuario arma dieta". Cuerpo: `pesoObjetivo`, `objetivoDieta`, `duracionEnDias` (opcional: cuántos días piensa seguirla, de 1 a 3650; `null` o sin mandar, no tiene fin), `comidas: [{ comidaId, diaSemana, horario }]`. `diaSemana: "todos"` la pone los 7 días. Le genera su `codigoCompartir`. |
 | POST | `/api/dietas/:id/seguir` 🔒 | Seguir esa dieta. Se borran los pendientes de hoy de la que seguías (los cumplidos se quedan) y se crean los de la nueva. |
 | POST | `/api/dietas/dejar-de-seguir` 🔒 | No seguir ninguna. |
 | PUT, PATCH | `/api/dietas/:id` 🔒 | Modificar. En `comidas`, las que vienen con `id` (ya existían) se actualizan, las nuevas se crean y las que faltan se borran. Sacar o cambiar una comida ya consumida pide confirmación. |
 | DELETE | `/api/dietas/:id` 🔒 | Borrar, con sus seguimientos. Si tiene comidas consumidas, pide confirmación. |
-| POST | `/api/dietas/copiar` 🔒 | Cuerpo: `codigo`. Copia cualquier dieta como tuya, con sus comidas (como comidas tuyas). |
+| POST | `/api/dietas/copiar` 🔒 | Cuerpo: `codigo`. Copia cualquier dieta como tuya, con sus comidas (como comidas tuyas) y su duración. La copia empieza hoy. |
 
 Cada dieta trae `kcalDiarias` (ver "Calorías diarias" en el README) y, en su semana, las calorías de cada día con `diferencia`, `porcentajeDiferencia` y `fueraDeMargen`. `avisos` lista en palabras los días que se alejan más de un 5%. Avisar no impide guardarla.
 

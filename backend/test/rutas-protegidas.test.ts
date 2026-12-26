@@ -225,9 +225,10 @@ describe('casos de uso: dieta y seguimiento', () => {
     const nueva = await request(app)
       .post('/api/dietas')
       .set(usuario)
-      .send({ pesoObjetivo: 58, objetivoDieta: 'Otra', comidas: [{ comidaId: otraComida.body.datos.id, diaSemana: 'todos', horario: '23:59' }] })
+      .send({ pesoObjetivo: 58, objetivoDieta: 'Otra', duracionEnDias: 30, comidas: [{ comidaId: otraComida.body.datos.id, diaSemana: 'todos', horario: '23:59' }] })
       .expect(201);
     ids.dietaNueva = nueva.body.datos.id;
+    expect(nueva.body.datos.duracionEnDias).toBe(30);
     await request(app).post(`/api/dietas/${ids.dietaNueva}/seguir`).set(usuario).expect(200);
 
     const dia = await request(app).get('/api/seguimiento').set(usuario).expect(200);
@@ -238,6 +239,20 @@ describe('casos de uso: dieta y seguimiento', () => {
     ]);
     const seguida = await request(app).get('/api/dietas/seguida').set(usuario).expect(200);
     expect(seguida.body.datos.id).toBe(ids.dietaNueva);
+  });
+
+  it('la duración de la dieta es opcional, en días enteros, y se puede sacar', async () => {
+    const usuario = await login('usuario@test.com', 'Usuario12345');
+    const sinDuracion = await request(app).get(`/api/dietas/${ids.dieta}`).set(usuario).expect(200);
+    expect(sinDuracion.body.datos.duracionEnDias).toBeNull();
+    for (const mala of [0, 2.5, 3651]) {
+      const r = await request(app).patch(`/api/dietas/${ids.dieta}`).set(usuario).send({ duracionEnDias: mala }).expect(400);
+      expect(r.body.detalles[0].campo).toBe('duracionEnDias');
+    }
+    const con = await request(app).patch(`/api/dietas/${ids.dieta}`).set(usuario).send({ duracionEnDias: 90 }).expect(200);
+    expect(con.body.datos.duracionEnDias).toBe(90);
+    const sacada = await request(app).patch(`/api/dietas/${ids.dieta}`).set(usuario).send({ duracionEnDias: null }).expect(200);
+    expect(sacada.body.datos.duracionEnDias).toBeNull();
   });
 
   it('borrar una dieta con cumplidos pide confirmación y se los lleva', async () => {
@@ -253,7 +268,7 @@ describe('casos de uso: dieta y seguimiento', () => {
     const original = await request(app).get(`/api/dietas/${ids.dietaNueva}`).set(usuario).expect(200);
     const otro = await login('otro@test.com', 'Otro123456');
     const copia = await request(app).post('/api/dietas/copiar').set(otro).send({ codigo: original.body.datos.codigoCompartir }).expect(201);
-    expect(copia.body.datos).toMatchObject({ objetivoDieta: 'Otra', cantidadComidas: 7, seguida: false });
+    expect(copia.body.datos).toMatchObject({ objetivoDieta: 'Otra', duracionEnDias: 30, cantidadComidas: 7, seguida: false });
     const comidaCopiada = copia.body.datos.semana[0].comidas[0].comidaId;
     await request(app).get(`/api/comidas/${comidaCopiada}`).set(otro).expect(200);
   });

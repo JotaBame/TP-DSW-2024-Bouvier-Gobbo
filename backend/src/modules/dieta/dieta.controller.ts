@@ -142,6 +142,7 @@ export async function crear(_req: Request, res: Response) {
   const dieta = em.create(Dieta, {
     pesoObjetivo: datos.pesoObjetivo!,
     objetivoDieta: datos.objetivoDieta!,
+    duracionEnDias: datos.duracionEnDias ?? null,
     usuario: idUsuario,
     // El día de hoy en la zona horaria del usuario.
     fechaCreacion: hoy,
@@ -210,6 +211,7 @@ export async function copiarPorCodigo(_req: Request, res: Response) {
   const dieta = em.create(Dieta, {
     pesoObjetivo: original.pesoObjetivo,
     objetivoDieta: original.objetivoDieta,
+    duracionEnDias: original.duracionEnDias,
     usuario: idUsuario,
     fechaCreacion: hoy,
     codigoCompartir: await generarCodigoCompartir(em, Dieta),
