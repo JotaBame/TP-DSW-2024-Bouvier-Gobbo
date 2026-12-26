@@ -43,6 +43,33 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
    * `pnpm dev:back` (API en http://localhost:3000)
    * `pnpm dev:front` (app en http://localhost:5173)
 
+## Volver a levantarla después de un cambio en el modelo
+
+Cuando main trae una migración que no convierte los datos viejos (como la del modelo nuevo de diciembre 2026), hay que empezar con la base vacía. En PowerShell, en la carpeta del repo:
+
+```
+git checkout main
+git pull
+pnpm install
+```
+
+En MySQL (Workbench, o `mysql -u root -p`):
+
+```sql
+DROP DATABASE bizz;
+CREATE DATABASE bizz;
+```
+
+De vuelta en PowerShell:
+
+```
+pnpm --filter backend migration:up
+pnpm --filter backend admin:create
+pnpm --filter backend seeder:run
+```
+
+Y después `pnpm dev:back` y `pnpm dev:front`, cada uno en su terminal. La base de los tests (`bizz_test`) no hace falta borrarla: los tests la vacían solos.
+
 ## Migraciones
 
 El esquema de la base sale de las entidades de MikroORM y se cambia solo con migraciones.
