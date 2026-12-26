@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { Logo } from '../../layouts/AppLayout';
 
 /** Marco de las pantallas de login y registro: formulario a la izquierda, imagen de marca a la derecha. */
@@ -7,7 +8,9 @@ export function AuthLayout({ titulo, subtitulo, children, ancho = 'max-w-sm' }: 
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="flex flex-col justify-center px-6 py-12 sm:px-12">
         <div className={`aparecer mx-auto w-full ${ancho}`}>
-          <Logo />
+          <Link to="/" aria-label="Ir al inicio" className="inline-block">
+            <Logo />
+          </Link>
           <h1 className="mt-10 text-2xl font-semibold tracking-tight text-slate-900">{titulo}</h1>
           <p className="mt-2 text-sm text-slate-500">{subtitulo}</p>
           <div className="mt-8">{children}</div>

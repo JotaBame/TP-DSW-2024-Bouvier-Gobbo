@@ -1,27 +1,29 @@
 // Tipos de los datos que devuelve y recibe la API.
-// Tienen que coincidir con lo que arman los archivos *.presentar.ts del backend.
+// Tienen que coincidir con lo que arman los archivos *.presentar.ts del backend (ver docs/api.md).
 
-export type Rol = 'admin' | 'usuario';
 export type Sexo = 'masculino' | 'femenino';
 export type NivelActividad = 'bajo' | 'medio' | 'alto';
 export type TipoNutriente = 'macro' | 'micro';
 export type UnidadAlimento = 'g' | 'ml' | 'unidad';
 export type DiaSemana = 'lunes' | 'martes' | 'miercoles' | 'jueves' | 'viernes' | 'sabado' | 'domingo';
+/** Estado de una comida en el seguimiento diario. */
+export type EstadoSeguimiento = 'pendiente' | 'cumplido' | 'omitido';
+
+// ─── Usuarios ────────────────────────────────────────────────────────────────
 
 export interface Usuario {
   id: number;
   nombres: string;
   apellido: string;
   email: string;
-  rol: Rol;
   sexo: Sexo;
   nivelActividad: NivelActividad;
-  peso: number;
+  esAdmin: boolean;
+  /** El último peso del historial. */
+  peso: number | null;
   altura: number;
   fechaNacimiento: string;
   fechaRegistro: string;
-  /** Derivado: suma de las calorías de las comidas de hoy en la dieta seleccionada. Solo viene en el perfil. */
-  caloriasDiarias?: number;
 }
 
 export interface DatosPersonales {
@@ -29,15 +31,25 @@ export interface DatosPersonales {
   apellido: string;
   sexo: Sexo;
   nivelActividad: NivelActividad;
+  /** Mandarlo agrega una entrada al historial de peso con la fecha de hoy. */
   peso: number;
   altura: number;
   fechaNacimiento: string;
+}
+
+/** Una entrada de historialPesoUsuario. */
+export interface PesoRegistrado {
+  id: number;
+  fecha: string;
+  peso: number;
 }
 
 export interface Sesion {
   token: string;
   usuario: Usuario;
 }
+
+// ─── Nutrientes ──────────────────────────────────────────────────────────────
 
 export interface Nutriente {
   id: number;
@@ -46,22 +58,61 @@ export interface Nutriente {
   tipo: TipoNutriente;
 }
 
-export interface AlimentoResumen {
+// ─── Tipos de alimento y sus variedades (alimentos) ──────────────────────────
+
+/** El alimento en general (por ejemplo, "Banana"). Sus variedades o marcas son los alimentos. */
+export interface TipoAlimentoResumen {
   id: number;
   nombre: string;
-  marca: string;
   unidadMedida: UnidadAlimento;
-  /** 100 para g y ml, 1 para unidad: a cuánto se refieren kcalCada100g y cantidadCada100g. */
-  cantidadBase: number;
-  kcalCada100g: number;
+  /** En g o ml. En los que se miden por unidad, lo que pesa en promedio una unidad. */
+  porcionReferencia: number;
   esVegetariano: boolean;
   esVegano: boolean;
-  /** false si el admin lo dio de baja: las comidas que lo usan avisan que hay que reemplazarlo. */
+  activo: boolean;
+}
+
+export interface VariedadDeTipo {
+  id: number;
+  variedad: string;
+  kcalPor100g: number;
+  activo: boolean;
+}
+
+export interface TipoAlimento extends TipoAlimentoResumen {
+  alimentos: VariedadDeTipo[];
+}
+
+export interface DatosTipoAlimento {
+  nombre: string;
+  unidadMedida: UnidadAlimento;
+  porcionReferencia: number;
+  esVegetariano: boolean;
+  esVegano: boolean;
+}
+
+/** Una variedad de un tipo de alimento, como la devuelve el listado. */
+export interface AlimentoResumen {
+  id: number;
+  tipoAlimentoId: number;
+  /** Nombre del tipo de alimento. */
+  nombre: string;
+  variedad: string;
+  unidadMedida: UnidadAlimento;
+  porcionReferencia: number;
+  kcalPor100g: number;
+  /** /kcalPorPorcion: las calorías de una porción de referencia (o de una unidad). */
+  kcalPorPorcion: number;
+  esVegetariano: boolean;
+  esVegano: boolean;
+  /** false si el admin lo dio de baja (a él o a su tipo): se le sugiere al usuario cambiarlo. */
   activo: boolean;
 }
 
 export interface NutrienteDeAlimento extends Nutriente {
-  cantidadCada100g: number;
+  cantidadPor100g: number;
+  /** /cantidadPorPorcion */
+  cantidadPorPorcion: number;
 }
 
 export interface Alimento extends AlimentoResumen {
@@ -69,67 +120,79 @@ export interface Alimento extends AlimentoResumen {
 }
 
 export interface DatosAlimento {
-  nombre: string;
-  marca: string;
-  unidadMedida: UnidadAlimento;
-  kcalCada100g: number;
-  esVegetariano: boolean;
-  esVegano: boolean;
-  nutrientes: { nutrienteId: number; cantidadCada100g: number }[];
+  tipoAlimentoId: number;
+  variedad: string;
+  kcalPor100g: number;
+  nutrientes: { nutrienteId: number; cantidadPor100g: number }[];
 }
+
+// ─── Comidas ─────────────────────────────────────────────────────────────────
 
 export interface ComidaResumen {
   id: number;
   nombre: string;
   descripcion: string;
+  codigoCompartir: string;
   cantidadAlimentos: number;
   calorias: number;
   tieneAlimentosDadosDeBaja: boolean;
 }
 
+/** Cuánto aporta un alimento a la comida. */
 export interface AlimentoDeComida {
   alimentoId: number;
+  tipoAlimentoId: number;
   nombre: string;
-  marca: string;
+  variedad: string;
   unidadMedida: UnidadAlimento;
-  cantidadUnidad: number;
-  /** /calorias de AlimentoComida. */
+  /** En g, ml o unidades, según el tipo de alimento. */
+  cantidadAlimento: number;
   calorias: number;
+  nutrientes: { id: number; nombre: string; unidadMedida: string; cantidad: number }[];
   activo: boolean;
   esVegano: boolean;
   esVegetariano: boolean;
+}
+
+export interface NutrienteSumado extends Nutriente {
+  cantidad: number;
 }
 
 export interface Comida extends ComidaResumen {
   esVegana: boolean;
   esVegetariana: boolean;
   alimentos: AlimentoDeComida[];
-  nutrientes: (Nutriente & { cantidad: number })[];
+  nutrientes: NutrienteSumado[];
 }
 
 export interface DatosComida {
   nombre: string;
   descripcion: string;
-  alimentos: { alimentoId: number; cantidadUnidad: number }[];
+  alimentos: { alimentoId: number; cantidadAlimento: number }[];
 }
+
+// ─── Dietas ──────────────────────────────────────────────────────────────────
 
 export interface DietaResumen {
   id: number;
   fechaCreacion: string;
   pesoObjetivo: number;
   objetivoDieta: string;
-  /** La dieta que sigue el usuario. Una sola por usuario. */
-  seleccionada: boolean;
+  /** Cuántos días piensa seguirla, desde fechaCreacion. null: sin fin. */
+  duracionEnDias: number | null;
+  codigoCompartir: string;
+  /** La que sigue el usuario (como mucho una). */
+  seguida: boolean;
   cantidadComidas: number;
 }
 
 export interface ComidaEnDieta {
+  /** Id de la ComidaDieta. */
   id: number;
   comidaId: number;
   nombre: string;
   horario: string;
   calorias: number;
-  consumida: boolean;
   tieneAlimentosDadosDeBaja: boolean;
 }
 
@@ -137,10 +200,19 @@ export interface DiaDeDieta {
   diaSemana: DiaSemana;
   comidas: ComidaEnDieta[];
   calorias: number;
+  /** Calorías del día menos las kcalDiarias. */
+  diferencia: number;
+  porcentajeDiferencia: number;
+  /** Se aleja más de un 5% de las kcalDiarias. */
+  fueraDeMargen: boolean;
 }
 
 export interface Dieta extends DietaResumen {
+  /** /kcalDiarias: lo que necesita el usuario por día para esta dieta. */
+  kcalDiarias: number;
   semana: DiaDeDieta[];
+  /** En palabras, los días que se alejan más de un 5%. Avisar no impide guardarla. */
+  avisos: string[];
 }
 
 /** "todos" repite la misma comida los 7 días (solo al agregarla). */
@@ -149,29 +221,38 @@ export type DiaOTodos = DiaSemana | 'todos';
 export interface DatosDieta {
   pesoObjetivo: number;
   objetivoDieta: string;
+  duracionEnDias: number | null;
   comidas: { id?: number; comidaId: number; diaSemana: DiaOTodos; horario: string }[];
 }
 
+// ─── Seguimiento diario ──────────────────────────────────────────────────────
+
 export interface ComidaDelDia {
+  seguimientoId: number;
   comidaDietaId: number;
   comidaId: number;
   nombre: string;
   horario: string;
+  estado: EstadoSeguimiento;
   calorias: number;
-  consumida: boolean;
   tieneAlimentosDadosDeBaja: boolean;
 }
 
 export interface ResumenDelDia {
   fecha: string;
   diaSemana: DiaSemana;
-  dieta: { id: number; objetivoDieta: string } | null;
   comidas: ComidaDelDia[];
+  /** Calorías de las comidas cumplidas. */
   caloriasConsumidas: number;
-  /** /caloriasDiarias: suma de las calorías de las comidas del día. */
-  caloriasDiarias: number;
+  /** Calorías de todas las comidas del día. */
+  caloriasDelDia: number;
+  nutrientesConsumidos: NutrienteSumado[];
   comidasConsumidas: number;
   comidasDelDia: number;
   porcentajeDeComidas: number;
   porcentajeDeCalorias: number;
+  /** La dieta que sigue hoy (null si no sigue ninguna). */
+  dieta: { id: number; objetivoDieta: string } | null;
+  kcalDiarias: number | null;
+  porcentajeDeKcalDiarias: number;
 }

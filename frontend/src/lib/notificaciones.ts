@@ -24,19 +24,19 @@ export function msHasta(hora: string, ahora = new Date()): number {
 }
 
 /**
- * Programa un aviso para cada comida de hoy que todavía no llegó y no está consumida.
+ * Programa un aviso para cada comida de hoy que todavía no llegó y sigue pendiente.
  * Devuelve una función que cancela todos los avisos (para cuando cambian los datos).
  */
 export function programarAvisos(comidas: ComidaDelDia[], alAbrir: () => void): () => void {
   if (permisoNotificaciones() !== 'granted') return () => {};
   const temporizadores = comidas
-    .filter((c) => !c.consumida && msHasta(c.horario) > 0)
+    .filter((c) => c.estado === 'pendiente' && msHasta(c.horario) > 0)
     .map((c) =>
       window.setTimeout(() => {
         const aviso = new Notification(`Hora de: ${c.nombre}`, {
           body: `${c.horario} · ${formatearKcal(c.calorias)}. Marcala como consumida cuando la comas.`,
-          icon: '/favicon.svg',
-          tag: `comida-${c.comidaDietaId}`,
+          icon: '/moai.png',
+          tag: `comida-${c.seguimientoId}`,
         });
         aviso.onclick = () => {
           window.focus();

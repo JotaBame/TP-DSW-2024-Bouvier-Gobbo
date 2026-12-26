@@ -19,8 +19,15 @@ export function Dialogo({ abierto, titulo, children, textoConfirmar = 'Confirmar
   useEffect(() => {
     const dialogo = ref.current;
     if (!dialogo) return;
-    if (abierto && !dialogo.open) dialogo.showModal();
-    if (!abierto && dialogo.open) dialogo.close();
+    // jsdom (los tests) no tiene showModal: ahí se abre con el atributo.
+    if (abierto && !dialogo.open) {
+      if (typeof dialogo.showModal === 'function') dialogo.showModal();
+      else dialogo.setAttribute('open', '');
+    }
+    if (!abierto && dialogo.open) {
+      if (typeof dialogo.close === 'function') dialogo.close();
+      else dialogo.removeAttribute('open');
+    }
   }, [abierto]);
 
   return (

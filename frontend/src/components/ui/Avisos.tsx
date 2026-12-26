@@ -1,11 +1,19 @@
 // Avisos flotantes (toasts) para contar que algo salió bien o mal.
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import { CircleAlert, CircleCheck, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, TriangleAlert, X } from 'lucide-react';
 
-/** Cuánto tiempo queda visible cada aviso, en milisegundos. */
+/** Cuánto tiempo queda visible cada aviso, en milisegundos. Las advertencias, un poco más, porque se leen. */
 const DURACION_AVISO_MS = 4000;
+const DURACION_ADVERTENCIA_MS = 8000;
 
-type Tipo = 'exito' | 'error';
+/** "advertencia": algo para tener en cuenta que no impidió guardar (por ejemplo, el aviso del 5%). */
+type Tipo = 'exito' | 'error' | 'advertencia';
+
+const ICONO: Record<Tipo, ReactNode> = {
+  exito: <CircleCheck className="size-5 shrink-0 text-marca-400" />,
+  error: <CircleAlert className="size-5 shrink-0 text-rose-400" />,
+  advertencia: <TriangleAlert className="size-5 shrink-0 text-amber-400" />,
+};
 interface Aviso {
   id: number;
   tipo: Tipo;
@@ -22,7 +30,7 @@ export function AvisosProvider({ children }: { children: ReactNode }) {
     (tipo: Tipo, texto: string) => {
       const id = Date.now() + Math.random();
       setAvisos((lista) => [...lista, { id, tipo, texto }]);
-      setTimeout(() => quitar(id), DURACION_AVISO_MS);
+      setTimeout(() => quitar(id), tipo === 'advertencia' ? DURACION_ADVERTENCIA_MS : DURACION_AVISO_MS);
     },
     [quitar],
   );
@@ -36,7 +44,7 @@ export function AvisosProvider({ children }: { children: ReactNode }) {
             key={a.id}
             className="aparecer pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-lg"
           >
-            {a.tipo === 'exito' ? <CircleCheck className="size-5 shrink-0 text-marca-400" /> : <CircleAlert className="size-5 shrink-0 text-rose-400" />}
+            {ICONO[a.tipo]}
             <span className="flex-1">{a.texto}</span>
             <button type="button" onClick={() => quitar(a.id)} aria-label="Cerrar aviso" className="text-slate-400 hover:text-white">
               <X className="size-4" />
