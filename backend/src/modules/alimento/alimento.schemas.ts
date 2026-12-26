@@ -1,45 +1,35 @@
 import { z } from 'zod';
-import { KCAL_MAXIMAS, UnidadAlimento } from './alimento.entity.js';
+import { KCAL_MAXIMAS } from './alimento.entity.js';
 
 const nutrienteDelAlimento = z.object({
   nutrienteId: z.number().int().positive(),
-  cantidadCada100g: z.number('La cantidad del nutriente tiene que ser un número').min(0, 'La cantidad no puede ser negativa'),
+  cantidadPor100g: z.number('La cantidad del nutriente tiene que ser un número').min(0, 'La cantidad no puede ser negativa'),
 });
 
 const camposAlimento = z.object({
-  nombre: z.string().trim().min(1, 'Falta el nombre').max(100),
-  marca: z.string().trim().min(1, 'Falta la marca').max(80),
-  unidadMedida: z.enum(UnidadAlimento),
-  kcalCada100g: z
+  tipoAlimentoId: z.number().int().positive(),
+  variedad: z.string().trim().min(1, 'Falta la variedad').max(100),
+  kcalPor100g: z
     .number('Las calorías tienen que ser un número')
     .int('Las calorías van sin decimales')
     .min(0, 'Las calorías no pueden ser negativas')
     .max(KCAL_MAXIMAS, `Las calorías no pueden pasar de ${KCAL_MAXIMAS}`),
-  esVegetariano: z.boolean(),
-  esVegano: z.boolean(),
+  /** Puede ir vacío: un alimento puede no tener nutrientes cargados. */
   nutrientes: z.array(nutrienteDelAlimento),
 });
 
-/** Reglas que cruzan campos. Se aplican igual en POST, PUT y PATCH. */
-function reglasAlimento<T extends z.ZodType<Partial<z.infer<typeof camposAlimento>>>>(schema: T) {
-  return schema
-    .refine((a) => !(a.esVegano && a.esVegetariano === false), {
-      message: 'Un alimento vegano también es vegetariano',
-      path: ['esVegetariano'],
-    })
-    .refine((a) => !a.nutrientes || new Set(a.nutrientes.map((n) => n.nutrienteId)).size === a.nutrientes.length, {
-      message: 'Hay un nutriente repetido',
-      path: ['nutrientes'],
-    });
-}
+const sinRepetidos = (a: { nutrientes?: { nutrienteId: number }[] }) =>
+  !a.nutrientes || new Set(a.nutrientes.map((n) => n.nutrienteId)).size === a.nutrientes.length;
+const mensajeRepetidos = { message: 'Hay un nutriente repetido', path: ['nutrientes'] };
 
-export const schemaAlimento = reglasAlimento(camposAlimento);
-export const schemaModificarAlimento = reglasAlimento(camposAlimento.partial());
+export const schemaAlimento = camposAlimento.refine(sinRepetidos, mensajeRepetidos);
+export const schemaModificarAlimento = camposAlimento.partial().refine(sinRepetidos, mensajeRepetidos);
 export type DatosAlimento = Partial<z.infer<typeof camposAlimento>>;
 
 export const schemaFiltroAlimentos = z.object({
+  /** Busca en el nombre del tipo y en la variedad. */
   nombre: z.string().trim().optional(),
-  marca: z.string().trim().optional(),
+  tipoAlimento: z.coerce.number().int().positive().optional(),
   vegano: z.stringbool().optional(),
   vegetariano: z.stringbool().optional(),
   /** Solo alimentos que tienen este nutriente. */

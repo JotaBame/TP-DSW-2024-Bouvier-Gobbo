@@ -1,25 +1,39 @@
-import { redondear } from '../calorias/calorias.js';
+import { compararConKcalDiarias, redondear } from '../calorias/calorias.js';
 import { kcalTotal, tieneAlimentosDadosDeBaja } from '../comida/comida.presentar.js';
 import { DIAS_EN_ORDEN, type DiaSemana } from './comida-dieta.entity.js';
 import type { Dieta } from './dieta.entity.js';
 
-export function presentarDietaResumen(d: Dieta) {
+/** Nombre del día para los avisos. */
+const NOMBRE_DIA: Record<DiaSemana, string> = {
+  domingo: 'domingo',
+  lunes: 'lunes',
+  martes: 'martes',
+  miercoles: 'miércoles',
+  jueves: 'jueves',
+  viernes: 'viernes',
+  sabado: 'sábado',
+};
+
+/** "seguida": si es la dieta que sigue el usuario (dieta_actual). */
+export function presentarDietaResumen(d: Dieta, idSeguida: number | null) {
   return {
     id: d.id,
     fechaCreacion: d.fechaCreacion,
     pesoObjetivo: d.pesoObjetivo,
     objetivoDieta: d.objetivoDieta,
-    seleccionada: d.seleccionada,
+    codigoCompartir: d.codigoCompartir,
+    seguida: d.id === idSeguida,
     cantidadComidas: d.comidas.length,
   };
 }
 
 /**
- * Dieta con su calendario semanal: cada día con sus comidas ordenadas por horario
- * y las calorías del día. Con "dia" se muestra solo ese día.
- * Necesita comidas.comida.alimentos.alimento cargado.
+ * Dieta con su calendario semanal: cada día con sus comidas ordenadas por horario,
+ * las calorías del día y cómo se comparan con /kcalDiarias. Con "dia" se muestra solo ese día.
+ * "avisos": los días que no alcanzan o se pasan de las kcalDiarias por más del 5% (no impide guardarla).
+ * Necesita comidas.comida.alimentos.alimento.tipoAlimento cargado.
  */
-export function presentarDieta(d: Dieta, dia?: DiaSemana) {
+export function presentarDieta(d: Dieta, idSeguida: number | null, kcalDiarias: number, dia?: DiaSemana) {
   const semana = (dia ? [dia] : DIAS_EN_ORDEN).map((diaSemana) => {
     const comidas = d.comidas
       .getItems()
@@ -31,10 +45,19 @@ export function presentarDieta(d: Dieta, dia?: DiaSemana) {
         nombre: cd.comida.nombre,
         horario: cd.horario,
         calorias: redondear(kcalTotal(cd.comida)),
-        consumida: cd.consumida,
         tieneAlimentosDadosDeBaja: tieneAlimentosDadosDeBaja(cd.comida),
       }));
-    return { diaSemana, comidas, calorias: redondear(comidas.reduce((t, c) => t + c.calorias, 0)) };
+    const calorias = comidas.reduce((t, c) => t + c.calorias, 0);
+    return { diaSemana, comidas, calorias, ...compararConKcalDiarias(calorias, kcalDiarias) };
   });
-  return { ...presentarDietaResumen(d), semana };
+
+  const avisos = semana
+    .filter((s) => s.fueraDeMargen)
+    .map((s) => {
+      const cuanto = Math.abs(s.porcentajeDiferencia);
+      const comparacion = s.diferencia > 0 ? `${cuanto}% más` : `${cuanto}% menos`;
+      return `El ${NOMBRE_DIA[s.diaSemana]} suma ${s.calorias} kcal: ${comparacion} de las ${kcalDiarias} kcal diarias que necesitás.`;
+    });
+
+  return { ...presentarDietaResumen(d, idSeguida), kcalDiarias, semana, avisos };
 }

@@ -1,4 +1,4 @@
-import { Entity, Enum, ManyToOne, Property, type Opt, type Rel } from '@mikro-orm/core';
+import { Entity, Enum, ManyToOne, Property, type Rel } from '@mikro-orm/core';
 import { EntidadBase } from '../../shared/db/entidad-base.js';
 import { Dieta } from './dieta.entity.js';
 import { Comida } from '../comida/comida.entity.js';
@@ -24,7 +24,7 @@ export const DIAS_EN_ORDEN: DiaSemana[] = [
   DiaSemana.DOMINGO,
 ];
 
-/** Una comida puesta en un día y horario de la dieta. */
+/** comida_dieta: una comida puesta en un día y horario de la dieta. Sus seguimientos están en SeguimientoDiario. */
 @Entity()
 export class ComidaDieta extends EntidadBase {
   @ManyToOne(() => Dieta, { deleteRule: 'cascade' })
@@ -39,12 +39,4 @@ export class ComidaDieta extends EntidadBase {
   /** HH:MM */
   @Property({ type: 'string', length: 5 })
   horario!: string;
-
-  /**
-   * Si ya la comió. Arranca en false.
-   * Opt: le dice a TypeScript que no hace falta pasarla al crear, porque tiene valor por defecto.
-   * Volver a false al empezar cada semana: pendiente, hoy nada lo hace.
-   */
-  @Property({ type: 'boolean', default: false })
-  consumida: Opt<boolean> = false;
 }

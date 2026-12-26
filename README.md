@@ -3,8 +3,8 @@
 TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas en una dieta semanal y hacer el seguimiento de lo que se come cada día.
 
 * Propuesta: [proposal.md](proposal.md)
-* Modelo de dominio: [docs/modelo-de-dominio.drawio](docs/modelo-de-dominio.drawio)
-* DER: [docs/der.drawio](docs/der.drawio)
+* Modelo de dominio: [docs/MD.drawio.svg](docs/MD.drawio.svg)
+* DER: [docs/DER.drawio.svg](docs/DER.drawio.svg)
 * API: [docs/api.md](docs/api.md)
 
 ## Estructura
@@ -19,7 +19,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 
 * Node.js 22 o más nuevo.
 * pnpm 10 (`corepack enable` lo instala).
-* MySQL 8 o MariaDB.
+* MySQL 8.
 
 ## Cómo levantarlo
 
@@ -35,8 +35,8 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 3. Copiar `backend/.env.example` como `backend/.env` y completar los valores.
 4. Copiar `frontend/.env.example` como `frontend/.env`.
 5. Crear las tablas con las migraciones: `pnpm --filter backend migration:up`
-6. Crear el primer administrador (usa `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`): `pnpm --filter backend admin:crear`
-7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): alimentos, nutrientes y dos usuarios, cada uno con sus comidas y su dieta:
+6. Crear el primer administrador (usa `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`): `pnpm --filter backend admin:create`
+7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades y dos usuarios, cada uno con sus comidas y la dieta que sigue:
    * `volumen@bizzfitness.local`, contraseña `Volumen123`: dieta de Volumen, con las mismas comidas todos los días y snacks que cambian según el día.
    * `definicion@bizzfitness.local`, contraseña `Definicion123`: dieta de Definición, con un menú distinto cada día.
 8. Levantar todo, cada uno en su terminal:
@@ -53,11 +53,36 @@ El esquema de la base sale de las entidades de MikroORM y se cambia solo con mig
 
 El servidor también aplica las pendientes al arrancar.
 
+La migración del modelo nuevo (`Migration20261226013351_modelo_nuevo`) no convierte datos viejos. Si tu base tenía datos del modelo anterior, borrala y creala de nuevo antes de aplicar las migraciones, y después corré el seeder:
+
+```sql
+DROP DATABASE bizz;
+CREATE DATABASE bizz;
+```
+
+## Calorías diarias
+
+`/kcalDiarias` de una dieta se calcula con la ecuación de Mifflin-St Jeor, con los datos del usuario y su último peso del historial:
+
+* Gasto en reposo: 10 × peso (kg) + 6,25 × altura (cm) − 5 × edad (años), más 5 en hombres o menos 161 en mujeres.
+* Se multiplica por el nivel de actividad: bajo 1,2, medio 1,55, alto 1,725.
+* Se le restan 500 kcal si el peso objetivo de la dieta es menor que el peso actual, se le suman 500 si es mayor, y queda igual si son iguales.
+* Si las comidas de un día de la dieta se alejan más de un 5% de ese valor, la API devuelve un aviso (no impide guardarla).
+
+Fuente: Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. "A new predictive equation for resting energy expenditure in healthy individuals". The American Journal of Clinical Nutrition, 1990; 51(2): 241-247. El código está en `backend/src/modules/calorias/calorias.ts`.
+
+## Seguimiento diario
+
+* Cuando el usuario usa la app, con la zona horaria de su navegador, se crean en pendiente las comidas de hoy de la dieta que sigue, y lo que quedó pendiente de días anteriores pasa a omitido.
+* El usuario marca una comida de hoy como consumida (cumplido) y la puede desmarcar.
+* El servidor borra una vez por día los seguimientos de más de 3 meses.
+* Las calorías y los nutrientes de cada día se calculan con las comidas como están ahora. Antes de un cambio que altera días ya consumidos (editar una comida o un alimento, sacar una comida de la dieta, borrar la dieta), la API pide confirmación.
+
 ## Tests
 
 * Todo: `pnpm test`
 * Backend: tests unitarios de los cálculos de calorías y tests de integración de las rutas, la dieta y el seguimiento (usan la base `bizz_test`).
-* Frontend: test de componente de la pantalla Hoy.
+* Frontend: test de componente de la pantalla Hoy (todavía con el modelo anterior).
 * End-to-end (navegador real), con el backend levantado y los datos demo cargados:
   ```
   pnpm --filter frontend exec playwright install chromium
@@ -69,4 +94,4 @@ El servidor también aplica las pendientes al arrancar.
 * Al iniciar sesión la API devuelve un token JWT. El front lo guarda y lo manda en cada pedido en el encabezado `Authorization: Bearer <token>`.
 * La contraseña tiene que tener al menos 8 caracteres, una mayúscula, una minúscula y un número. Al cambiarla, la nueva tiene que ser distinta de la actual.
 * La contraseña se guarda con bcrypt (un hash), nunca tal cual.
-* Hay dos roles: `admin` gestiona alimentos, nutrientes y usuarios; `usuario` gestiona sus comidas y sus dietas.
+* Un usuario con `esAdmin` además gestiona tipos de alimento, alimentos, nutrientes y usuarios. Todos, admins incluidos, usan la app igual: sus comidas, sus dietas y su seguimiento.

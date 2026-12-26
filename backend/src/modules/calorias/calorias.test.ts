@@ -1,38 +1,94 @@
 // Test unitario: los cálculos de calorías no necesitan base ni servidor.
 import { describe, expect, it } from 'vitest';
-import { kcalDeAlimento, kcalDeComida, porcentaje } from './calorias.js';
-import { UnidadAlimento } from '../alimento/alimento.entity.js';
+import {
+  compararConKcalDiarias,
+  edadEn,
+  gastoEnReposo,
+  kcalDeAlimento,
+  kcalDeComida,
+  kcalDiarias,
+  kcalPorPorcion,
+  nutrienteDeAlimento,
+  porcentaje,
+} from './calorias.js';
+import { UnidadAlimento } from '../tipo-alimento/tipo-alimento.entity.js';
+import { NivelActividad, Sexo } from '../usuario/usuario.entity.js';
 
-const avena = { unidadMedida: UnidadAlimento.GRAMO, kcalCada100g: 389 }; // cada 100 g
-const leche = { unidadMedida: UnidadAlimento.MILILITRO, kcalCada100g: 42 }; // cada 100 ml
-const huevo = { unidadMedida: UnidadAlimento.UNIDAD, kcalCada100g: 72 }; // por unidad
+const avena = { kcalPor100g: 389, tipoAlimento: { unidadMedida: UnidadAlimento.GRAMO, porcionReferencia: 100 } };
+const leche = { kcalPor100g: 42, tipoAlimento: { unidadMedida: UnidadAlimento.MILILITRO, porcionReferencia: 100 } };
+// Un huevo pesa unos 50 g y tiene 144 kcal cada 100 g.
+const huevo = { kcalPor100g: 144, tipoAlimento: { unidadMedida: UnidadAlimento.UNIDAD, porcionReferencia: 50 } };
 
 describe('kcalDeAlimento', () => {
-  it('usa 100 g como base para los alimentos en gramos', () => {
+  it('cuenta cada 100 g para los alimentos en gramos', () => {
     expect(kcalDeAlimento(avena, 50)).toBeCloseTo(194.5);
   });
 
-  it('usa 100 ml como base para los líquidos', () => {
+  it('cuenta cada 100 ml para los líquidos', () => {
     expect(kcalDeAlimento(leche, 250)).toBeCloseTo(105);
   });
 
-  it('usa 1 unidad como base para los alimentos que se cuentan', () => {
+  it('pasa las unidades a gramos con lo que pesa una unidad', () => {
+    // 2 huevos = 100 g = 144 kcal
     expect(kcalDeAlimento(huevo, 2)).toBe(144);
+  });
+});
+
+describe('porciones y nutrientes', () => {
+  it('kcalPorPorcion usa la porción de referencia', () => {
+    expect(kcalPorPorcion(huevo)).toBe(72);
+    expect(kcalPorPorcion(avena)).toBe(389);
+  });
+
+  it('un nutriente se cuenta igual que las calorías', () => {
+    // 12,6 g de proteína cada 100 g de huevo: 3 huevos (150 g) tienen 18,9 g
+    expect(nutrienteDeAlimento(12.6, huevo, 3)).toBeCloseTo(18.9);
   });
 });
 
 describe('kcalDeComida', () => {
   it('suma las calorías de cada alimento', () => {
     const desayuno = [
-      { alimento: avena, cantidadUnidad: 50 },
-      { alimento: leche, cantidadUnidad: 250 },
-      { alimento: huevo, cantidadUnidad: 2 },
+      { alimento: avena, cantidadAlimento: 50 },
+      { alimento: leche, cantidadAlimento: 250 },
+      { alimento: huevo, cantidadAlimento: 2 },
     ];
     expect(kcalDeComida(desayuno)).toBeCloseTo(443.5);
   });
 
   it('da 0 para una comida sin alimentos', () => {
     expect(kcalDeComida([])).toBe(0);
+  });
+});
+
+describe('kcalDiarias (Mifflin-St Jeor)', () => {
+  const hombre = { sexo: Sexo.MASCULINO, nivelActividad: NivelActividad.MEDIO, altura: 180, fechaNacimiento: '1996-06-15' };
+  const hoy = '2026-12-26';
+
+  it('calcula la edad según si ya cumplió años', () => {
+    expect(edadEn('1996-06-15', hoy)).toBe(30);
+    expect(edadEn('1996-12-27', hoy)).toBe(29);
+  });
+
+  it('gasto en reposo: 10·peso + 6,25·altura − 5·edad + 5 (hombres) o − 161 (mujeres)', () => {
+    // 800 + 1125 − 150 + 5 = 1780
+    expect(gastoEnReposo(hombre, 80, hoy)).toBe(1780);
+    expect(gastoEnReposo({ ...hombre, sexo: Sexo.FEMENINO }, 80, hoy)).toBe(1614);
+  });
+
+  it('multiplica por la actividad y ajusta 500 kcal según el objetivo de peso', () => {
+    // 1780 × 1,55 = 2759
+    expect(kcalDiarias(hombre, 80, 80, hoy)).toBe(2759);
+    expect(kcalDiarias(hombre, 80, 75, hoy)).toBe(2259);
+    expect(kcalDiarias(hombre, 80, 85, hoy)).toBe(3259);
+  });
+});
+
+describe('compararConKcalDiarias', () => {
+  it('avisa si el día se aleja más de 5%', () => {
+    expect(compararConKcalDiarias(2100, 2000)).toEqual({ diferencia: 100, porcentajeDiferencia: 5, fueraDeMargen: false });
+    expect(compararConKcalDiarias(2101, 2000).fueraDeMargen).toBe(true);
+    expect(compararConKcalDiarias(1800, 2000)).toEqual({ diferencia: -200, porcentajeDiferencia: -10, fueraDeMargen: true });
   });
 });
 

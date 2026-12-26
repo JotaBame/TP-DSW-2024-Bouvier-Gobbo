@@ -1,32 +1,38 @@
-import { CANTIDAD_BASE, type Alimento } from './alimento.entity.js';
+import { cantidadPorPorcion, kcalPorPorcion, redondear } from '../calorias/calorias.js';
+import type { Alimento } from './alimento.entity.js';
 
-/** Datos para el listado (sin nutrientes). */
+/** Datos para el listado (sin nutrientes). Necesita a.tipoAlimento cargado. */
 export function presentarAlimentoResumen(a: Alimento) {
+  const t = a.tipoAlimento;
   return {
     id: a.id,
-    nombre: a.nombre,
-    marca: a.marca,
-    unidadMedida: a.unidadMedida,
-    cantidadBase: CANTIDAD_BASE[a.unidadMedida],
-    kcalCada100g: a.kcalCada100g,
-    esVegetariano: a.esVegetariano,
-    esVegano: a.esVegano,
-    activo: a.activo,
+    tipoAlimentoId: t.id,
+    nombre: t.nombre,
+    variedad: a.variedad,
+    unidadMedida: t.unidadMedida,
+    porcionReferencia: t.porcionReferencia,
+    kcalPor100g: a.kcalPor100g,
+    kcalPorPorcion: redondear(kcalPorPorcion(a)),
+    esVegetariano: t.esVegetariano,
+    esVegano: t.esVegano,
+    /** Activo solo si él y su tipo lo están. */
+    activo: a.activo && t.activo,
   };
 }
 
-/** Detalle: también los nutrientes. Necesita a.nutrientes cargado (populate). */
+/** Detalle con su valor nutricional. Necesita a.tipoAlimento y a.nutrientes.nutriente cargados. */
 export function presentarAlimento(a: Alimento) {
   return {
     ...presentarAlimentoResumen(a),
     nutrientes: a.nutrientes
       .getItems()
-      .map((an) => ({
-        id: an.nutriente.id,
-        nombre: an.nutriente.nombre,
-        unidadMedida: an.nutriente.unidadMedida,
-        tipo: an.nutriente.tipo,
-        cantidadCada100g: an.cantidadCada100g,
+      .map((na) => ({
+        id: na.nutriente.id,
+        nombre: na.nutriente.nombre,
+        unidadMedida: na.nutriente.unidadMedida,
+        tipo: na.nutriente.tipo,
+        cantidadPor100g: na.cantidadPor100g,
+        cantidadPorPorcion: redondear(cantidadPorPorcion(na.cantidadPor100g, a.tipoAlimento), 2),
       }))
       .sort((x, y) => x.tipo.localeCompare(y.tipo) || x.nombre.localeCompare(y.nombre)),
   };

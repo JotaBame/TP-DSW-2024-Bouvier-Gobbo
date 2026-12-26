@@ -11,6 +11,7 @@ import { leerZonaHoraria } from './shared/http/zona-horaria.js';
 import { rutasAuth } from './modules/auth/auth.routes.js';
 import { rutasUsuarios } from './modules/usuario/usuario.routes.js';
 import { rutasNutrientes } from './modules/nutriente/nutriente.routes.js';
+import { rutasTiposAlimento } from './modules/tipo-alimento/tipo-alimento.routes.js';
 import { rutasAlimentos } from './modules/alimento/alimento.routes.js';
 import { rutasComidas } from './modules/comida/comida.routes.js';
 import { rutasDietas } from './modules/dieta/dieta.routes.js';
@@ -39,6 +40,7 @@ export function crearApp() {
   app.use('/api/auth', rutasAuth);
   app.use('/api/usuarios', rutasUsuarios);
   app.use('/api/nutrientes', rutasNutrientes);
+  app.use('/api/tipos-alimento', rutasTiposAlimento);
   app.use('/api/alimentos', rutasAlimentos);
   app.use('/api/comidas', rutasComidas);
   app.use('/api/dietas', rutasDietas);

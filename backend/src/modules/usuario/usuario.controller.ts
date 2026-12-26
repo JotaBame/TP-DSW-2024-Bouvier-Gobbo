@@ -1,55 +1,73 @@
 // CRUD de usuarios (solo admins) y perfil propio (cualquier usuario logueado).
 import type { Request, Response } from 'express';
+import type { EntityManager } from '@mikro-orm/core';
 import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp } from '../../shared/http/errores.js';
 import { idUsuarioActual } from '../../shared/auth/middlewares.js';
 import type { ParamId } from '../../shared/http/schemas-comunes.js';
-import { Rol, Usuario } from './usuario.entity.js';
-import { crearUsuario } from './usuario.service.js';
-import { presentarUsuario } from './usuario.presentar.js';
-import { Dieta } from '../dieta/dieta.entity.js';
-import { caloriasDiariasDe } from '../dieta/dieta.service.js';
 import { hoyIso } from '../../shared/fechas.js';
 import { zonaHorariaDe } from '../../shared/http/zona-horaria.js';
+import { Usuario } from './usuario.entity.js';
+import { HistorialPesoUsuario } from './historial-peso-usuario.entity.js';
+import { crearUsuario, pesoActual, registrarPeso } from './usuario.service.js';
+import { presentarUsuario } from './usuario.presentar.js';
+import { Dieta } from '../dieta/dieta.entity.js';
 import type { DatosCrearUsuario } from './usuario.schemas.js';
 
+type DatosUsuario = Partial<Omit<DatosCrearUsuario, 'contraseña'>>;
+
+/** Usuario presentado con su peso actual. */
+async function presentar(em: EntityManager, usuario: Usuario) {
+  return presentarUsuario(usuario, await pesoActual(em, usuario.id));
+}
+
+/** Aplica los cambios: el peso no se pisa, se agrega al historial con la fecha de hoy. */
+function aplicarCambios(em: EntityManager, usuario: Usuario, datos: DatosUsuario, hoy: string) {
+  const { peso, ...resto } = datos;
+  em.assign(usuario, resto);
+  if (peso !== undefined) registrarPeso(em, usuario, peso, hoy);
+}
+
 export async function listar(_req: Request, res: Response) {
-  const { rol } = res.locals.query as { rol?: Rol };
-  const usuarios = await orm().em.find(Usuario, rol ? { rol } : {}, { orderBy: { apellido: 'asc', nombres: 'asc' } });
-  res.json({ datos: usuarios.map(presentarUsuario) });
+  const { esAdmin } = res.locals.query as { esAdmin?: boolean };
+  const em = orm().em;
+  const usuarios = await em.find(Usuario, esAdmin === undefined ? {} : { esAdmin }, { orderBy: { apellido: 'asc', nombres: 'asc' } });
+  res.json({ datos: await Promise.all(usuarios.map((u) => presentar(em, u))) });
 }
 
 export async function obtener(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
-  res.json({ datos: presentarUsuario(await orm().em.findOneOrFail(Usuario, id)) });
+  const em = orm().em;
+  res.json({ datos: await presentar(em, await em.findOneOrFail(Usuario, id)) });
 }
 
 export async function crear(_req: Request, res: Response) {
-  const usuario = await crearUsuario(res.locals.body as DatosCrearUsuario);
-  res.status(201).json({ datos: presentarUsuario(usuario) });
+  const usuario = await crearUsuario(res.locals.body as DatosCrearUsuario, hoyIso(zonaHorariaDe(res.locals)));
+  res.status(201).json({ datos: await presentar(orm().em, usuario) });
 }
 
 /** Sirve para PUT (todo) y PATCH (parte): el schema de la ruta decide qué campos llegan. */
 export async function modificar(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
-  const datos = res.locals.body as Partial<Usuario>;
+  const datos = res.locals.body as DatosUsuario;
   const em = orm().em;
   const usuario = await em.findOneOrFail(Usuario, id);
-  if (id === idUsuarioActual(res.locals) && datos.rol && datos.rol !== Rol.ADMIN) {
-    throw new ErrorHttp(400, 'No podés quitarte el rol de admin a vos mismo.');
+  if (id === idUsuarioActual(res.locals) && datos.esAdmin === false) {
+    throw new ErrorHttp(400, 'No podés quitarte el permiso de admin a vos mismo.');
   }
-  em.assign(usuario, datos);
+  aplicarCambios(em, usuario, datos, hoyIso(zonaHorariaDe(res.locals)));
   await em.flush();
-  res.json({ datos: presentarUsuario(usuario) });
+  res.json({ datos: await presentar(em, usuario) });
 }
 
 export async function eliminar(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
   if (id === idUsuarioActual(res.locals)) throw new ErrorHttp(400, 'No podés borrar tu propia cuenta de admin.');
   const usuario = await orm().em.findOneOrFail(Usuario, id);
-  // Primero sus dietas (se llevan sus ComidaDieta), porque las ComidaDieta
-  // apuntan a comidas; después el usuario, que se lleva sus comidas.
+  // Primero se suelta la dieta que sigue y se borran sus dietas (se llevan sus ComidaDieta y seguimientos),
+  // porque las ComidaDieta apuntan a comidas; después el usuario, que se lleva sus comidas y su historial de peso.
   await orm().em.transactional(async (em) => {
+    await em.nativeUpdate(Usuario, { id: usuario.id }, { dietaActual: null });
     await em.nativeDelete(Dieta, { usuario: id });
     await em.nativeDelete(Usuario, { id: usuario.id });
   });
@@ -58,15 +76,23 @@ export async function eliminar(_req: Request, res: Response) {
 
 export async function verPerfil(_req: Request, res: Response) {
   const em = orm().em;
-  const idUsuario = idUsuarioActual(res.locals);
-  const usuario = await em.findOneOrFail(Usuario, idUsuario);
-  res.json({ datos: { ...presentarUsuario(usuario), caloriasDiarias: await caloriasDiariasDe(em, idUsuario, hoyIso(zonaHorariaDe(res.locals))) } });
+  res.json({ datos: await presentar(em, await em.findOneOrFail(Usuario, idUsuarioActual(res.locals))) });
 }
 
 export async function modificarPerfil(_req: Request, res: Response) {
   const em = orm().em;
   const usuario = await em.findOneOrFail(Usuario, idUsuarioActual(res.locals));
-  em.assign(usuario, res.locals.body as Partial<Usuario>);
+  aplicarCambios(em, usuario, res.locals.body as DatosUsuario, hoyIso(zonaHorariaDe(res.locals)));
   await em.flush();
-  res.json({ datos: presentarUsuario(usuario) });
+  res.json({ datos: await presentar(em, usuario) });
+}
+
+/** historialPesoUsuario del usuario logueado, del más nuevo al más viejo. */
+export async function verHistorialPeso(_req: Request, res: Response) {
+  const historial = await orm().em.find(
+    HistorialPesoUsuario,
+    { usuario: idUsuarioActual(res.locals) },
+    { orderBy: { fecha: 'desc', id: 'desc' } },
+  );
+  res.json({ datos: historial.map(({ id, fecha, peso }) => ({ id, fecha, peso })) });
 }

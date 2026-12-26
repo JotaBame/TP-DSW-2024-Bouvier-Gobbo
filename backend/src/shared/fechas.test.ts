@@ -19,3 +19,13 @@ describe('esZonaHorariaValida', () => {
     expect(esZonaHorariaValida('Marte/Olympus')).toBe(false);
   });
 });
+
+describe('fechaHoraLocal', () => {
+  it('guarda la hora de reloj tal cual y se puede leer el día y el horario', async () => {
+    const { fechaHoraLocal, fechaDe, horarioDe, sumarDias } = await import('./fechas.js');
+    const fh = fechaHoraLocal('2026-12-31', '23:30');
+    expect(fechaDe(fh)).toBe('2026-12-31');
+    expect(horarioDe(fh)).toBe('23:30');
+    expect(sumarDias('2026-12-31', 1)).toBe('2027-01-01');
+  });
+});

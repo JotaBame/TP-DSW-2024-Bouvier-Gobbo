@@ -1,10 +1,11 @@
-// Carga los nutrientes y los alimentos de la demo. Lo que ya existe no se duplica.
+// Carga los nutrientes y los tipos de alimento con sus variedades. Lo que ya existe no se duplica.
 import type { EntityManager } from '@mikro-orm/core';
 import { Seeder } from '@mikro-orm/seeder';
 import { Nutriente } from '../modules/nutriente/nutriente.entity.js';
+import { PORCION_POR_DEFECTO, TipoAlimento } from '../modules/tipo-alimento/tipo-alimento.entity.js';
 import { Alimento } from '../modules/alimento/alimento.entity.js';
-import { AlimentoNutriente } from '../modules/alimento/alimento-nutriente.entity.js';
-import { ALIMENTOS, NUTRIENTES } from './datos-demo.js';
+import { NutrienteAlimento } from '../modules/alimento/nutriente-alimento.entity.js';
+import { NUTRIENTES, TIPOS_ALIMENTO } from './datos-demo.js';
 
 export class CatalogoSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
@@ -13,11 +14,14 @@ export class CatalogoSeeder extends Seeder {
       nutrientes.set(n.nombre, (await em.findOne(Nutriente, { nombre: n.nombre })) ?? em.create(Nutriente, n));
     }
 
-    for (const { nutrientes: valores, ...datos } of ALIMENTOS) {
-      if (await em.count(Alimento, { nombre: datos.nombre, marca: datos.marca })) continue;
-      const alimento = em.create(Alimento, datos);
-      for (const [nutriente, cantidadCada100g] of Object.entries(valores)) {
-        em.create(AlimentoNutriente, { alimento, nutriente: nutrientes.get(nutriente)!, cantidadCada100g });
+    for (const { variedades, ...datosTipo } of TIPOS_ALIMENTO) {
+      if (await em.count(TipoAlimento, { nombre: datosTipo.nombre })) continue;
+      const tipoAlimento = em.create(TipoAlimento, { ...datosTipo, porcionReferencia: datosTipo.porcionReferencia ?? PORCION_POR_DEFECTO });
+      for (const { nutrientes: valores, ...datos } of variedades) {
+        const alimento = em.create(Alimento, { ...datos, tipoAlimento });
+        for (const [nutriente, cantidadPor100g] of Object.entries(valores)) {
+          em.create(NutrienteAlimento, { alimento, nutriente: nutrientes.get(nutriente)!, cantidadPor100g });
+        }
       }
     }
     await em.flush();
