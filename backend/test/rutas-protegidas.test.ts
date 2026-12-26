@@ -52,8 +52,17 @@ afterAll(cerrarOrm);
 
 describe('rutas protegidas', () => {
   it('sin token o con un token falso responde 401', async () => {
-    await request(app).get('/api/alimentos').expect(401);
-    await request(app).get('/api/alimentos').set('Authorization', 'Bearer no-es-un-token').expect(401);
+    await request(app).get('/api/comidas').expect(401);
+    await request(app).get('/api/comidas').set('Authorization', 'Bearer no-es-un-token').expect(401);
+  });
+
+  it('alimentos, sus tipos y los nutrientes se ven sin cuenta, pero cargarlos la pide', async () => {
+    await request(app).get('/api/alimentos').expect(200);
+    await request(app).get('/api/tipos-alimento').expect(200);
+    await request(app).get('/api/nutrientes').expect(200);
+    // Un token falso en una ruta pública no la hace fallar: sigue como visitante.
+    await request(app).get('/api/alimentos').set('Authorization', 'Bearer no-es-un-token').expect(200);
+    await request(app).post('/api/tipos-alimento').send({ nombre: 'Avena', unidadMedida: 'g', esVegetariano: true, esVegano: true }).expect(401);
   });
 
   it('el registro público no permite crearse admin y guarda el primer peso', async () => {
