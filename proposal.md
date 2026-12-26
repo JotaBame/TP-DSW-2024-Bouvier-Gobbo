@@ -21,19 +21,22 @@ Bizz Fitness ayuda a seguir una dieta. Un administrador carga los alimentos con 
 * Modelo de dominio: [docs/modelo-de-dominio.drawio](docs/modelo-de-dominio.drawio)
 * DER: [docs/der.drawio](docs/der.drawio)
 
-Clases del modelo de dominio:
-* **Usuario:** nombres, apellido, email, sexo (masculino | femenino), nivelActividad (bajo | medio | alto), contraseña, rol (admin | usuario), peso, altura, /caloriasDiarias, fechaNacimiento, fechaRegistro.
+Clases del modelo de dominio (con los nombres del DER):
+* **Usuario:** nombres, apellido, email, sexo (masculino | femenino), nivelActividad (bajo | medio | alto), contraseña, esAdmin, altura, fechaNacimiento, fechaRegistro. Arma sus Comidas, crea sus Dietas y sigue una Dieta o ninguna (dieta_actual).
+* **historialPesoUsuario:** peso, fecha. Un Usuario tiene uno o más.
 * **Nutriente:** nombre, unidadMedida, tipo (Macro | Micro).
-* **Alimento:** nombre, marca, unidadMedida, esVegetariano, esVegano, imagen, kcalCada100g, activo.
-* **AlimentoNutriente** (clase asociativa entre Alimento y Nutriente): cantidadCada100g.
-* **Comida:** nombre, descripcion. La publica un Usuario.
-* **AlimentoComida** (clase asociativa entre Comida y Alimento): cantidadUnidad, /calorias.
-* **Dieta:** fechaCreacion, pesoObjetivo, objetivoDieta, seleccionada. Pertenece a un Usuario.
-* **ComidaDieta** (entre Dieta y Comida): diaSemana, horario, consumida.
+* **TipoAlimento:** nombre, unidadMedida, porcionReferencia, esVegetariano, esVegano, activo. Tiene sus variedades (Alimento).
+* **Alimento** (variedad de un TipoAlimento): variedad, kcalPor100g, activo, /kcalPorPorcion. La imagen queda pendiente.
+* **nutriente_alimento** (entre Alimento y Nutriente): cantidadPor100g, /cantidadPorPorcion.
+* **Comida:** nombre, descripcion, codigoCompartir. La arma un Usuario.
+* **alimento_comida** (entre Comida y Alimento): cantidadAlimento.
+* **Dieta:** fechaCreacion, pesoObjetivo, objetivoDieta, /kcalDiarias, codigoCompartir. La crea un Usuario.
+* **comida_dieta** (entre Dieta y Comida): diaSemana, horario.
+* **SeguimientoDiario** (de una comida_dieta): fechaHora, estado (pendiente | cumplido | omitido).
 
 Atributos derivados:
-* /calorias de AlimentoComida: la cantidad del alimento por sus calorías cada 100 g (o por unidad).
-* /caloriasDiarias de Usuario: la suma de las calorías de las comidas del día en la dieta seleccionada.
+* /kcalPorPorcion de Alimento y /cantidadPorPorcion de nutriente_alimento: lo que corresponde a una porcionReferencia de su TipoAlimento.
+* /kcalDiarias de Dieta: ecuación de Mifflin-St Jeor con los datos del Usuario y su último peso, por su nivel de actividad, con 500 kcal menos o más según el pesoObjetivo (ver el README).
 
 Fuera de alcance: funcionalidades de red social (publicar dietas y comidas para otros usuarios, buscar las de otros, likes, comentarios y guardar recetas de otros).
 
