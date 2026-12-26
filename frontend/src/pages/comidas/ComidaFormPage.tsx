@@ -1,46 +1,49 @@
-// Caso de uso "Usuario arma receta": crear o editar una comida con sus alimentos y cantidades.
-// Las calorías se calculan mientras se escribe, con la misma cuenta que el backend.
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+// Caso de uso "Usuario arma receta": crear o editar una comida con sus alimentos y cantidades
+// (en g, ml o unidades, según el alimento). Mientras se escribe se ve lo que aporta cada alimento
+// y el total de calorías y nutrientes, con la misma cuenta que el backend.
+import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, Plus, Save, Search, Trash2, TriangleAlert, X } from 'lucide-react';
 import { alimentosServicio, comidasServicio } from '../../api/servicios';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
+import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { useDemorado } from '../../hooks/useDemorado';
+import { CodigoCompartir } from '../../components/CodigoCompartir';
 import { useAvisos } from '../../components/ui/Avisos';
 import { Boton } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { AreaTexto, Campo } from '../../components/ui/Campo';
 import { Dialogo } from '../../components/ui/Dialogo';
 import { EncabezadoPagina, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
+import { cantidadInicial, gramosDe, kcalDe, UNIDADES_MAXIMAS_POR_COMIDA } from '../../lib/calorias';
 import { erroresPorCampo } from '../../lib/errores';
-import { abreviaturaUnidad, formatearKcal, formatearNumero, NOMBRE_TIPO, textoBase } from '../../lib/formato';
-import type { AlimentoResumen, UnidadAlimento } from '../../models';
+import { abreviaturaUnidad, formatearKcal, formatearNumero, textoBase } from '../../lib/formato';
+import type { Alimento, AlimentoResumen } from '../../models';
 
-/** Un alimento dentro del formulario. La cantidad queda como texto mientras se escribe. */
+/** kcalPor100g y cantidadPor100g se refieren a 100 g (o 100 ml). */
+const BASE_GRAMOS = 100;
+
+/** Un alimento dentro del formulario, con su detalle (para los nutrientes). La cantidad queda como texto mientras se escribe. */
 interface Fila {
-  alimentoId: number;
-  nombre: string;
-  marca: string;
-  unidadMedida: UnidadAlimento;
-  cantidadBase: number;
-  kcalCada100g: number;
-  activo: boolean;
-  cantidadUnidad: string;
+  alimento: Alimento;
+  cantidad: string;
 }
 
-/** Cantidad que se propone al agregar un alimento: 100 g / 100 ml o 1 unidad. */
-/** Cuántas unidades de un alimento "por unidad" puede llevar una comida (igual que en el backend). */
-const UNIDADES_MAXIMAS_POR_COMIDA = 100;
+const cantidadDe = (f: Fila) => Number(f.cantidad) || 0;
+const kcalDeFila = (f: Fila) => kcalDe(f.alimento, cantidadDe(f));
 
-const cantidadInicial = (unidad: UnidadAlimento) => (unidad === 'unidad' ? '1' : '100');
-
-const caloriasDeFila = (f: Fila) => ((Number(f.cantidadUnidad) || 0) / f.cantidadBase) * f.kcalCada100g;
+/** Los nutrientes que aporta una fila: cantidadPor100g × gramos / 100. */
+function nutrientesDeFila(f: Fila) {
+  const gramos = gramosDe(f.alimento, cantidadDe(f));
+  return f.alimento.nutrientes.map((n) => ({ ...n, cantidad: (n.cantidadPor100g * gramos) / BASE_GRAMOS }));
+}
 
 export function ComidaFormPage() {
   const { id } = useParams();
   const esNueva = id === undefined;
   const navegar = useNavigate();
   const avisar = useAvisos();
+  const { conConfirmacion, dialogoConfirmacion } = useConfirmacion();
 
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -50,7 +53,7 @@ export function ComidaFormPage() {
   const [borrando, setBorrando] = useState(false);
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
 
-  // Al editar se trae la comida, y del catálogo cada alimento para saber su base y kcal.
+  // Al editar se trae la comida y el detalle de cada alimento (kcal, porción y nutrientes).
   const existente = useCarga(async () => {
     if (esNueva) return null;
     const comida = await comidasServicio.obtener(Number(id));
@@ -63,25 +66,29 @@ export function ComidaFormPage() {
     const { comida, detalles } = existente.datos;
     setNombre(comida.nombre);
     setDescripcion(comida.descripcion);
-    setFilas(
-      comida.alimentos.map((a, i) => ({
-        alimentoId: a.alimentoId,
-        nombre: a.nombre,
-        marca: a.marca,
-        unidadMedida: a.unidadMedida,
-        cantidadBase: detalles[i].cantidadBase,
-        kcalCada100g: detalles[i].kcalCada100g,
-        activo: a.activo,
-        cantidadUnidad: String(a.cantidadUnidad),
-      })),
-    );
+    setFilas(comida.alimentos.map((a, i) => ({ alimento: detalles[i], cantidad: String(a.cantidadAlimento) })));
   }, [existente.datos]);
 
-  const total = useMemo(() => filas.reduce((t, f) => t + caloriasDeFila(f), 0), [filas]);
+  const total = useMemo(() => filas.reduce((t, f) => t + kcalDeFila(f), 0), [filas]);
+  const nutrientesTotales = useMemo(() => {
+    const suma = new Map<number, { nombre: string; unidadMedida: string; cantidad: number }>();
+    for (const f of filas) {
+      for (const n of nutrientesDeFila(f)) {
+        const previo = suma.get(n.id);
+        suma.set(n.id, { nombre: n.nombre, unidadMedida: n.unidadMedida, cantidad: (previo?.cantidad ?? 0) + n.cantidad });
+      }
+    }
+    return [...suma.values()].sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [filas]);
 
-  function agregar(a: AlimentoResumen) {
-    if (filas.some((f) => f.alimentoId === a.id)) return;
-    setFilas([...filas, { alimentoId: a.id, nombre: a.nombre, marca: a.marca, unidadMedida: a.unidadMedida, cantidadBase: a.cantidadBase, kcalCada100g: a.kcalCada100g, activo: a.activo, cantidadUnidad: cantidadInicial(a.unidadMedida) }]);
+  async function agregar(a: AlimentoResumen) {
+    if (filas.some((f) => f.alimento.id === a.id)) return;
+    try {
+      const alimento = await alimentosServicio.obtener(a.id);
+      setFilas((actuales) => [...actuales, { alimento, cantidad: String(cantidadInicial(alimento)) }]);
+    } catch (e) {
+      avisar('error', mensajeDeError(e));
+    }
   }
 
   async function guardar(e: FormEvent) {
@@ -92,12 +99,12 @@ export function ComidaFormPage() {
       return;
     }
     setGuardando(true);
-    const datos = { nombre, descripcion, alimentos: filas.map((f) => ({ alimentoId: f.alimentoId, cantidadUnidad: Number(f.cantidadUnidad) })) };
+    const datos = { nombre, descripcion, alimentos: filas.map((f) => ({ alimentoId: f.alimento.id, cantidadAlimento: cantidadDe(f) })) };
     try {
-      if (esNueva) await comidasServicio.crear(datos);
-      else await comidasServicio.modificar(Number(id), datos);
+      const resultado = await conConfirmacion((confirmar) => (esNueva ? comidasServicio.crear(datos) : comidasServicio.modificar(Number(id), datos, confirmar)));
+      if (resultado.cancelado) return;
       avisar('exito', esNueva ? 'Comida creada.' : 'Comida guardada.');
-      navegar('/comidas');
+      navegar(esNueva ? `/comidas/${resultado.valor.id}` : '/comidas');
     } catch (err) {
       setErrores(erroresPorCampo(err));
       avisar('error', mensajeDeError(err));
@@ -121,7 +128,8 @@ export function ComidaFormPage() {
 
   if (existente.cargando) return <Cargando />;
   if (existente.error) return <MensajeError mensaje={existente.error} onReintentar={existente.recargar} />;
-  const dadosDeBaja = filas.filter((f) => !f.activo);
+  const dadosDeBaja = filas.filter((f) => !f.alimento.activo);
+  const comida = existente.datos?.comida;
 
   return (
     <>
@@ -130,6 +138,7 @@ export function ComidaFormPage() {
       </Link>
       <EncabezadoPagina
         titulo={esNueva ? 'Nueva comida' : nombre || 'Comida'}
+        descripcion={comida && <CodigoCompartir codigo={comida.codigoCompartir} que="comida" />}
         acciones={
           !esNueva && (
             <Boton variante="secundario" icono={<Trash2 className="size-4" />} onClick={() => setConfirmarBorrado(true)}>
@@ -143,13 +152,14 @@ export function ComidaFormPage() {
         <div role="alert" className="mb-6 flex gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200">
           <TriangleAlert className="size-5 shrink-0" />
           <p>
-            El administrador dio de baja {dadosDeBaja.map((f) => f.nombre).join(', ')}. Reemplazalo por otro alimento: si lo sacás, ya no lo vas a poder volver a agregar.
+            Ya no está {dadosDeBaja.map((f) => `${f.alimento.nombre} (${f.alimento.variedad})`).join(', ')}. Te sugerimos cambiarlo por otro alimento: si lo
+            sacás, no lo vas a poder volver a agregar.
           </p>
         </div>
       )}
 
-      <form onSubmit={guardar} className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <div className="space-y-6">
+      <form onSubmit={guardar} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]">
+        <div className="min-w-0 space-y-6">
           <Tarjeta className="space-y-4 p-5">
             <Campo etiqueta="Nombre" required maxLength={100} value={nombre} onChange={(e) => setNombre(e.target.value)} error={errores.nombre} />
             <AreaTexto etiqueta="Descripción" rows={3} maxLength={2000} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} error={errores.descripcion} />
@@ -168,48 +178,24 @@ export function ComidaFormPage() {
             ) : (
               <ul className="divide-y divide-slate-100">
                 {filas.map((f, i) => (
-                  <li key={f.alimentoId} className="flex items-center gap-3 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-slate-900">
-                        {f.nombre} {!f.activo && <Insignia tono="ambar">Dado de baja</Insignia>}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">
-                        {f.marca} · {formatearNumero(f.kcalCada100g)} kcal {textoBase(f.unidadMedida)}
-                      </p>
-                    </div>
-                    <label className="flex items-center gap-1.5">
-                      <span className="sr-only">Cantidad de {f.nombre}</span>
-                      <input
-                        type="number"
-                        min="0.1"
-                        max={f.unidadMedida === 'unidad' ? UNIDADES_MAXIMAS_POR_COMIDA : undefined}
-                        step="any"
-                        required
-                        value={f.cantidadUnidad}
-                        onChange={(e) => setFilas(filas.map((x, j) => (j === i ? { ...x, cantidadUnidad: e.target.value } : x)))}
-                        className="h-9 w-20 rounded-lg border border-slate-200 px-2 text-right text-sm tabular-nums focus:border-marca-500 focus:ring-2 focus:ring-marca-500/20 focus:outline-none"
-                      />
-                      <span className="w-6 text-sm text-slate-500">{abreviaturaUnidad(f.unidadMedida)}</span>
-                    </label>
-                    <span className="w-20 text-right text-sm font-medium tabular-nums text-slate-700">{formatearKcal(caloriasDeFila(f))}</span>
-                    <button type="button" onClick={() => setFilas(filas.filter((_, j) => j !== i))} aria-label={`Sacar ${f.nombre}`} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-rose-600">
-                      <X className="size-4" />
-                    </button>
-                  </li>
+                  <FilaAlimento
+                    key={f.alimento.id}
+                    fila={f}
+                    onCantidad={(cantidad) => setFilas(filas.map((x, j) => (j === i ? { ...x, cantidad } : x)))}
+                    onSacar={() => setFilas(filas.filter((_, j) => j !== i))}
+                  />
                 ))}
               </ul>
             )}
           </Tarjeta>
 
-          {existente.datos && existente.datos.comida.nutrientes.length > 0 && (
+          {nutrientesTotales.length > 0 && (
             <Tarjeta className="p-5">
-              <h2 className="mb-3 font-medium text-slate-900">Nutrientes (según lo guardado)</h2>
+              <h2 className="mb-3 font-medium text-slate-900">Nutrientes de toda la comida</h2>
               <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-                {existente.datos.comida.nutrientes.map((n) => (
-                  <div key={n.id} className="flex justify-between gap-3 border-b border-slate-100 pb-1">
-                    <dt className="text-slate-600">
-                      {n.nombre} <span className="text-xs text-slate-400">{NOMBRE_TIPO[n.tipo]}</span>
-                    </dt>
+                {nutrientesTotales.map((n) => (
+                  <div key={n.nombre} className="flex justify-between gap-3 border-b border-slate-100 pb-1">
+                    <dt className="text-slate-600">{n.nombre}</dt>
                     <dd className="font-medium tabular-nums text-slate-900">
                       {formatearNumero(n.cantidad)} {n.unidadMedida}
                     </dd>
@@ -226,7 +212,7 @@ export function ComidaFormPage() {
           </div>
         </div>
 
-        <BuscadorAlimentos yaAgregados={new Set(filas.map((f) => f.alimentoId))} onAgregar={agregar} />
+        <BuscadorAlimentos yaAgregados={new Set(filas.map((f) => f.alimento.id))} onAgregar={agregar} />
       </form>
 
       <Dialogo
@@ -240,7 +226,52 @@ export function ComidaFormPage() {
       >
         Si está en alguna dieta, primero sacala de ahí.
       </Dialogo>
+      {dialogoConfirmacion}
     </>
+  );
+}
+
+function FilaAlimento({ fila, onCantidad, onSacar }: { fila: Fila; onCantidad: (cantidad: string) => void; onSacar: () => void }) {
+  const { alimento: a } = fila;
+  const porUnidad = a.unidadMedida === 'unidad';
+  const aporte = nutrientesDeFila(fila);
+  return (
+    <li className="py-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium text-slate-900">
+            {a.nombre} {!a.activo && <Insignia tono="ambar">Ya no está</Insignia>}
+          </p>
+          <p className="truncate text-xs text-slate-500">
+            {a.variedad} · {formatearNumero(a.kcalPor100g)} kcal {textoBase(a.unidadMedida)}
+            {porUnidad && ` · 1 unidad = ${formatearNumero(a.porcionReferencia)} g`}
+          </p>
+        </div>
+        <label className="flex items-center gap-1.5">
+          <span className="sr-only">Cantidad de {a.nombre}</span>
+          <input
+            type="number"
+            min={porUnidad ? 1 : 0.1}
+            max={porUnidad ? UNIDADES_MAXIMAS_POR_COMIDA : undefined}
+            step={porUnidad ? 1 : 'any'}
+            required
+            value={fila.cantidad}
+            onChange={(e) => onCantidad(e.target.value)}
+            className="h-9 w-20 rounded-lg border border-slate-200 px-2 text-right text-sm tabular-nums focus:border-marca-500 focus:ring-2 focus:ring-marca-500/20 focus:outline-none"
+          />
+          <span className="w-6 text-sm text-slate-500">{abreviaturaUnidad(a.unidadMedida)}</span>
+        </label>
+        <span className="w-20 text-right text-sm font-medium tabular-nums text-slate-700">{formatearKcal(kcalDeFila(fila))}</span>
+        <button type="button" onClick={onSacar} aria-label={`Sacar ${a.nombre}`} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-rose-600">
+          <X className="size-4" />
+        </button>
+      </div>
+      {aporte.length > 0 && (
+        <p className="mt-1 text-xs text-slate-500">
+          Aporta: {aporte.map((n) => `${formatearNumero(n.cantidad)} ${n.unidadMedida} de ${n.nombre.toLowerCase()}`).join(', ')}
+        </p>
+      )}
+    </li>
   );
 }
 
@@ -248,6 +279,11 @@ function BuscadorAlimentos({ yaAgregados, onAgregar }: { yaAgregados: Set<number
   const [texto, setTexto] = useState('');
   const buscado = useDemorado(texto);
   const { datos, cargando } = useCarga(() => alimentosServicio.listar({ nombre: buscado || undefined }), [buscado]);
+
+  // Enter en la búsqueda no tiene que mandar el formulario de la comida.
+  const noEnviar = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') e.preventDefault();
+  };
 
   return (
     <aside className="lg:sticky lg:top-6 lg:self-start">
@@ -257,10 +293,11 @@ function BuscadorAlimentos({ yaAgregados, onAgregar }: { yaAgregados: Set<number
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
-            placeholder="Buscar alimento"
+            placeholder="Banana, avena, Quaker..."
             aria-label="Buscar alimento"
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
+            onKeyDown={noEnviar}
             className="h-10 w-full rounded-lg border border-slate-200 pr-3 pl-9 text-sm focus:border-marca-500 focus:ring-2 focus:ring-marca-500/20 focus:outline-none"
           />
         </div>
@@ -278,7 +315,7 @@ function BuscadorAlimentos({ yaAgregados, onAgregar }: { yaAgregados: Set<number
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-slate-900">{a.nombre}</p>
                     <p className="truncate text-xs text-slate-500">
-                      {a.marca} · {formatearNumero(a.kcalCada100g)} kcal {textoBase(a.unidadMedida)}
+                      {a.variedad} · {formatearNumero(a.kcalPor100g)} kcal {textoBase(a.unidadMedida)}
                     </p>
                   </div>
                   {agregado ? <span className="text-xs text-slate-400">Agregado</span> : <Plus className="size-4 text-marca-600" />}

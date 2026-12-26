@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import { Spinner } from './Cargando';
 
-type Variante = 'primario' | 'secundario' | 'fantasma' | 'peligro' | 'sobreColor';
+type Variante = 'primario' | 'secundario' | 'fantasma' | 'peligro' | 'sobreColor' | 'blanco';
 type Tamanio = 'sm' | 'md';
 
 const VARIANTES: Record<Variante, string> = {
@@ -12,6 +12,8 @@ const VARIANTES: Record<Variante, string> = {
   peligro: 'bg-rose-600 text-white shadow-sm hover:bg-rose-700',
   /** Para usar sobre un fondo verde u oscuro. */
   sobreColor: 'bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25',
+  /** La acción principal sobre un fondo verde. */
+  blanco: 'bg-white text-marca-700 shadow-sm hover:bg-marca-50',
 };
 
 const TAMANIOS: Record<Tamanio, string> = {
@@ -21,7 +23,7 @@ const TAMANIOS: Record<Tamanio, string> = {
 
 /** Clases comunes de Boton y BotonEnlace, para que se vean iguales. */
 function clasesBoton(variante: Variante, tamanio: Tamanio, className: string) {
-  return `inline-flex items-center justify-center rounded-xl font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTES[variante]} ${TAMANIOS[tamanio]} ${className}`;
+  return `inline-flex items-center justify-center whitespace-nowrap rounded-xl font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTES[variante]} ${TAMANIOS[tamanio]} ${className}`;
 }
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {

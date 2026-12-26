@@ -11,7 +11,7 @@ export function LayoutPublico() {
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
           <Link to="/" aria-label="Ir al inicio">
-            <Logo />
+            <Logo compacto />
           </Link>
           <div className="flex items-center gap-2">
             <BotonEnlace to="/login" variante="fantasma" tamanio="sm">

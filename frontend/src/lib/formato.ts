@@ -33,10 +33,10 @@ export function textoBase(unidad: UnidadAlimento): string {
   return unidad === 'ml' ? 'cada 100 ml' : 'cada 100 g';
 }
 
-/** Cómo se llama la porción de referencia: "1 unidad (50 g)", "una porción de 30 g", "una porción de 200 ml". */
+/** La porción de referencia: "1 unidad (50 g)", "30 g", "200 ml". */
 export function textoPorcion(unidad: UnidadAlimento, porcionReferencia: number): string {
   if (unidad === 'unidad') return `1 unidad (${numero.format(porcionReferencia)} g)`;
-  return `una porción de ${numero.format(porcionReferencia)} ${unidad}`;
+  return `${numero.format(porcionReferencia)} ${unidad}`;
 }
 
 /** Abreviatura para mostrar junto a una cantidad: "50 g", "2 u." */

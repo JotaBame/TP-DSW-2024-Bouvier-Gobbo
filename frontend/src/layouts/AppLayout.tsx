@@ -47,11 +47,12 @@ const MENU_ADMIN: Enlace[] = [
 /** Los que van siempre a la vista en la barra inferior del celular. El resto queda en "Más". */
 const EN_BARRA_INFERIOR = ['/', '/comidas', '/dietas', '/alimentos'];
 
-export function Logo({ claro = false }: { claro?: boolean }) {
+/** "compacto": en pantallas chicas muestra solo el moai, para dejar lugar a los botones. */
+export function Logo({ claro = false, compacto = false }: { claro?: boolean; compacto?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
       <img src="/moai.png" alt="" className="size-9 rounded-xl" />
-      <span className={`text-lg font-semibold tracking-tight ${claro ? 'text-white' : 'text-slate-900'}`}>
+      <span className={`text-lg font-semibold tracking-tight whitespace-nowrap ${claro ? 'text-white' : 'text-slate-900'} ${compacto ? 'hidden sm:inline' : ''}`}>
         Bizz <span className={claro ? 'text-marca-200' : 'text-marca-600'}>Fitness</span>
       </span>
     </div>
