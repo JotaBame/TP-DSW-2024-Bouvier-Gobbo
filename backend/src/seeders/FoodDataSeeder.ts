@@ -1,6 +1,7 @@
 // Carga los alimentos de ARGENFOODS (Universidad Nacional de Luján) desde data/argenfoods.json.
 // El JSON lo arma backend/scripts/import-food-data.py a partir de los PDF de la tabla; los valores van tal cual la tabla.
-// Las únicas cifras que no son de la tabla son las kcal de las variedades que dicen "(kcal estimadas)".
+// Las únicas cifras que no son de la tabla son las kcal de las variedades que dicen "(kcal estimadas)"
+// y los nutrientes de las variedades que dicen "(... de USDA)": la tabla trae un valor imposible y se usa el de USDA.
 // Se puede correr varias veces: lo que ya existe no se duplica.
 import { readFileSync } from 'node:fs';
 import type { EntityManager } from '@mikro-orm/core';
@@ -30,6 +31,8 @@ interface DatosArgenfoods {
       argenfoods: { grupo: string; numero: number };
       /** Solo en las filas sin kcal en la tabla: cómo se estimaron. No se guarda; la variedad dice "(kcal estimadas)". */
       kcalEstimadas?: { metodo: string; detalle: string };
+      /** Nutrientes cuyo valor de la tabla no es posible: el que se carga es de otra fuente. */
+      nutrientesCorregidos?: Record<string, { tabla: number; valor: number; fuente: string }>;
     }[];
   }[];
 }
@@ -60,7 +63,7 @@ export class FoodDataSeeder extends Seeder {
       const tipoAlimento = existente ?? em.create(TipoAlimento, datosTipo);
       const yaCargadas = new Set(existente ? existente.alimentos.getItems().map((a) => a.variedad) : []);
 
-      for (const { nutrientes: valores, argenfoods: _origen, kcalEstimadas: _estimadas, ...datosAlimento } of variedades) {
+      for (const { nutrientes: valores, argenfoods: _origen, kcalEstimadas: _estimadas, nutrientesCorregidos: _corregidos, ...datosAlimento } of variedades) {
         if (yaCargadas.has(datosAlimento.variedad)) continue;
         const alimento = em.create(Alimento, { ...datosAlimento, tipoAlimento });
         for (const [nutriente, cantidadPor100g] of Object.entries(valores)) {
