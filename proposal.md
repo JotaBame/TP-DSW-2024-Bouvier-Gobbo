@@ -7,6 +7,13 @@
 ### Repositorios
 * [fullstack app](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo)
 
+### Pull requests
+* [#1 Bizz Fitness con el modelo de dominio nuevo: backend, frontend y docs](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/1)
+* [#4 Backend con el modelo de dominio y el DER nuevos](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/4)
+* [#5 Docs: volver a levantarla y clases del modelo en proposal](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/5)
+* [#6 Alimentos de ARGENFOODS en el seeder](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/6)
+* [#7 Front con el modelo nuevo](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/7)
+
 ### Tecnologías
 * Backend: Node.js, Express, TypeScript, MikroORM (con migraciones) y MySQL.
 * Frontend: React con Vite y TypeScript, en lugar de Angular, sujeto a aprobación del profesor. Lo elijo por aprendizaje y porque es el framework de front con más búsquedas laborales; asumo la responsabilidad de cumplir los requisitos del TP con esta tecnología.
@@ -18,8 +25,8 @@ La función principal es realizar un seguimiento de dietas, asignar comidas para
 Bizz Fitness ayuda a seguir una dieta. Un administrador carga los alimentos con sus calorías y nutrientes cada 100 g, cada 100 ml o por unidad, y los clasifica como veganos o vegetarianos. Cada usuario arma sus comidas con esos alimentos y ve sus calorías. Con sus comidas arma dietas semanales que se repiten, elige cuál sigue, y la app le avisa con una notificación del navegador a la hora de cada comida. El usuario la marca como consumida y ve cuántas calorías lleva en el día y qué parte de las comidas del día representa.
 
 ### Modelo
-* Modelo de dominio: [docs/modelo-de-dominio.drawio](docs/modelo-de-dominio.drawio)
-* DER: [docs/der.drawio](docs/der.drawio)
+* Modelo de dominio: [docs/MD.drawio.svg](docs/MD.drawio.svg)
+* DER: [docs/DER.drawio.svg](docs/DER.drawio.svg)
 
 Clases del modelo de dominio (con los nombres del DER):
 * **Usuario:** nombres, apellido, email, sexo (masculino | femenino), nivelActividad (bajo | medio | alto), contraseña, esAdmin, altura, fechaNacimiento, fechaRegistro. Arma sus Comidas, crea sus Dietas y sigue una Dieta o ninguna (dieta_actual).
@@ -30,7 +37,7 @@ Clases del modelo de dominio (con los nombres del DER):
 * **nutriente_alimento** (entre Alimento y Nutriente): cantidadPor100g, /cantidadPorPorcion.
 * **Comida:** nombre, descripcion, codigoCompartir. La arma un Usuario.
 * **alimento_comida** (entre Comida y Alimento): cantidadAlimento.
-* **Dieta:** fechaCreacion, pesoObjetivo, objetivoDieta, /kcalDiarias, codigoCompartir. La crea un Usuario.
+* **Dieta:** fechaCreacion, pesoObjetivo, objetivoDieta, /kcalDiarias, codigoCompartir, duracionEnDias (opcional). La crea un Usuario.
 * **comida_dieta** (entre Dieta y Comida): diaSemana, horario.
 * **SeguimientoDiario** (de una comida_dieta): fechaHora, estado (pendiente | cumplido | omitido).
 
@@ -71,7 +78,7 @@ Reglas de Negocio:
 |CUU|Nombre|Detalle|
 |:-|:-|:-|
 |1|Usuario arma receta|Arma una comida con alimentos y cantidades; el sistema calcula las calorías de cada alimento y el total.|
-|2|Administrador añade alimentos|Carga un alimento con su marca, unidad de medida, calorías, si es vegano o vegetariano, y sus nutrientes (pueden quedar incompletos).|
+|2|Administrador añade alimentos|Carga un tipo de alimento con su unidad de medida, su porción de referencia y si es vegano o vegetariano, y sus variedades (alimentos) con sus calorías y nutrientes (pueden quedar incompletos).|
 |3|Usuario arma dieta|Reparte sus comidas en los días de la semana con un horario. Puede poner una comida todos los días y después editar cada día.|
 |4|Usuario consulta dieta semanal|Ve la dieta que sigue organizada por día, con las calorías de cada día.|
 |5|Usuario se registra|Crea su cuenta con sus datos personales.|
@@ -86,7 +93,7 @@ Regularidad:
 |:-|:-|
 |CRUD simple|1. CRUD Nutriente|
 |CRUD dependiente|1. CRUD Alimento {depende de} CRUD Nutriente|
-|Listado<br>+<br>detalle|1. Listado de alimentos filtrado por nombre, vegano, vegetariano y nutriente, muestra nombre, marca y calorías => detalle muestra los datos del alimento y sus nutrientes|
+|Listado<br>+<br>detalle|1. Listado de alimentos filtrado por nombre, vegano, vegetariano y nutriente, muestra nombre del tipo, variedad y calorías => detalle muestra los datos del alimento y sus nutrientes|
 |CUU/Epic|1. Usuario arma receta|
 
 Adicionales para Aprobación
