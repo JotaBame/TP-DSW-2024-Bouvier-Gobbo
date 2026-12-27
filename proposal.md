@@ -60,17 +60,16 @@ Reglas de Negocio:
 * Un alimento dado de baja puede seguir estando incluido en Comidas; pero se le sugerirá al Usuario cambiarlo.
 * Un usuario puede usar cualquier Codigo de comida o dieta. 
 * La Comida calcula su valor nutricional total cuando necesite mostrarlo
-* Los RegistroDietas se eliminan después de 3 meses.
+* Los SeguimientoDiario se eliminan después de 3 meses.
 * El usuario solo puede hacer seguimiento de una dieta.
 * Los administradores tienen acceso a la misma funcionalidad que los usuarios comunes.
 * kiloCalorías no se consideran nutrientes.
 * La home page calcula la cantidad de calorias consumidas en el dia en base a comidaDieta
-* Los registros de consumo de comidas se eliminan después de tres meses.
 * Un Alimento se considera diferente de una variedad Vegana o Vegetariana del mismo.
 * Fuera de alcance: funcionalidad como red social
-* El usuario puede publicar sus dietas y comidas y buscar las de otros usuarios.
-* Usuarios puedan dar Like y Comentar sobre recetas. 
-* Usuarios pueden guardar recetas de otros usuarios.
+  * El usuario puede publicar sus dietas y comidas y buscar las de otros usuarios.
+  * Usuarios puedan dar Like y Comentar sobre recetas. 
+  * Usuarios pueden guardar recetas de otros usuarios.
 
 ## Alcance Funcional
 
@@ -92,14 +91,14 @@ Regularidad:
 |Req|Detalle|
 |:-|:-|
 |CRUD simple|1. CRUD Nutriente|
-|CRUD dependiente|1. CRUD Alimento {depende de} CRUD Nutriente|
+|CRUD dependiente|1. CRUD Alimento {depende de} CRUD TipoAlimento|
 |Listado<br>+<br>detalle|1. Listado de alimentos filtrado por nombre, vegano, vegetariano y nutriente, muestra nombre del tipo, variedad y calorías => detalle muestra los datos del alimento y sus nutrientes|
 |CUU/Epic|1. Usuario arma receta|
 
 Adicionales para Aprobación
 |Req|Detalle|
 |:-|:-|
-|CRUD|1. CRUD Usuario<br>2. CRUD Nutriente<br>3. CRUD Alimento<br>4. CRUD Comida<br>5. CRUD Dieta|
+|CRUD|1. CRUD Usuario<br>2. CRUD Nutriente<br>3. CRUD TipoAlimento<br>4. CRUD Alimento<br>5. CRUD Comida<br>6. CRUD Dieta|
 |CUU/Epic|1. Usuario arma dieta<br>2. Usuario realiza seguimiento|
 
 Niveles de acceso: el administrador gestiona alimentos, nutrientes y usuarios; el usuario gestiona sus comidas y sus dietas.
