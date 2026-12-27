@@ -63,6 +63,18 @@ export function kcalDeComida(items: { alimento: AlimentoConKcal; cantidadAliment
   return items.reduce((total, item) => total + kcalDeAlimento(item.alimento, item.cantidadAlimento), 0);
 }
 
+/**
+ * Cuánto de un nutriente tiene una comida cada 100 g de comida: lo que suma ese nutriente sobre lo que pesa la comida.
+ * cantidadPor100g es la del alimento (0 si no lo tiene cargado). Los alimentos por unidad pasan a gramos con
+ * porcionReferencia, y los que van en ml cuentan 1 ml como 1 g, igual que kcalPor100g y cantidadPor100g.
+ * Da 0 si la comida no pesa nada.
+ */
+export function nutrienteCada100gDeComida(items: { alimento: AlimentoConKcal; cantidadAlimento: number; cantidadPor100g: number }[]): number {
+  const gramos = items.reduce((total, item) => total + gramosDe(item.alimento.tipoAlimento, item.cantidadAlimento), 0);
+  const nutriente = items.reduce((total, item) => total + nutrienteDeAlimento(item.cantidadPor100g, item.alimento, item.cantidadAlimento), 0);
+  return gramos > 0 ? (nutriente / gramos) * BASE_GRAMOS : 0;
+}
+
 // ---------- /kcalDiarias de la Dieta ----------
 //
 // Gasto diario con la ecuación de Mifflin-St Jeor:

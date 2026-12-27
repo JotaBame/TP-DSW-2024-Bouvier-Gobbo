@@ -27,7 +27,7 @@ export const schemaFiltroComidas = z.object({
   vegana: z.stringbool().optional(),
   /** Solo comidas con todos sus alimentos vegetarianos. */
   vegetariana: z.stringbool().optional(),
-  /** Solo comidas que tienen este nutriente en alguno de sus alimentos. */
+  /** Solo comidas que tienen este nutriente, de las que más tienen cada 100 g de comida a las que menos. */
   nutriente: z.coerce.number().int().positive().optional(),
 });
 export type FiltroComidas = z.infer<typeof schemaFiltroComidas>;

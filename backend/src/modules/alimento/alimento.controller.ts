@@ -30,11 +30,28 @@ export async function listar(_req: Request, res: Response) {
   if (filtro.tipoAlimento) tipo.id = filtro.tipoAlimento;
   if (filtro.vegano) tipo.esVegano = true;
   if (filtro.vegetariano) tipo.esVegetariano = true;
-  if (filtro.nutriente) where.nutrientes = { nutriente: filtro.nutriente, cantidadPor100g: { $gt: 0 } };
   if (filtro.nombre) where.$or = [{ variedad: { $like: comoTexto(filtro.nombre) } }, { tipoAlimento: { nombre: { $like: comoTexto(filtro.nombre) } } }];
   if (Object.keys(tipo).length) where.tipoAlimento = tipo;
-  const alimentos = await orm().em.find(Alimento, where, { populate: ['tipoAlimento'], orderBy: { tipoAlimento: { nombre: 'asc' }, variedad: 'asc' } });
+  const alimentos = filtro.nutriente
+    ? await conMasDelNutriente(orm().em, filtro.nutriente, where)
+    : await orm().em.find(Alimento, where, { populate: ['tipoAlimento'], orderBy: { tipoAlimento: { nombre: 'asc' }, variedad: 'asc' } });
   res.json({ datos: alimentos.map(presentarAlimentoResumen) });
+}
+
+/**
+ * Filtro por nutriente: los alimentos que cumplen los demás filtros y tienen ese nutriente (más de 0),
+ * ordenados de los que más tienen a los que menos, comparando la cantidad cada 100 g.
+ */
+async function conMasDelNutriente(em: EntityManager, nutriente: number, alimento: FilterQuery<Alimento>) {
+  const filas = await em.find(
+    NutrienteAlimento,
+    { nutriente, cantidadPor100g: { $gt: 0 }, alimento },
+    {
+      populate: ['alimento.tipoAlimento'],
+      orderBy: { cantidadPor100g: 'desc', alimento: { tipoAlimento: { nombre: 'asc' }, variedad: 'asc' } },
+    },
+  );
+  return filas.map((f) => f.alimento);
 }
 
 async function buscarConNutrientes(em: EntityManager, id: number) {

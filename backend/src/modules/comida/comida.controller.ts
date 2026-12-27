@@ -9,6 +9,7 @@ import type { Confirmar, ParamId } from '../../shared/http/schemas-comunes.js';
 import { generarCodigoCompartir } from '../../shared/db/codigo-compartir.js';
 import { Alimento, UNIDADES_MAXIMAS_POR_COMIDA } from '../alimento/alimento.entity.js';
 import { UnidadAlimento } from '../tipo-alimento/tipo-alimento.entity.js';
+import { nutrienteCada100gDeComida } from '../calorias/calorias.js';
 import { ComidaDieta } from '../dieta/comida-dieta.entity.js';
 import { diasConsumidos, pedirConfirmacion } from '../seguimiento/seguimiento.service.js';
 import { Comida } from './comida.entity.js';
@@ -36,10 +37,30 @@ export async function listar(_req: Request, res: Response) {
     const { esVegana, esVegetariana } = clasificar(c);
     if (vegana && !esVegana) return false;
     if (vegetariana && !esVegetariana) return false;
-    if (nutriente && !c.alimentos.getItems().some((ac) => ac.alimento.nutrientes.getItems().some((na) => na.nutriente.id === nutriente))) return false;
     return true;
   });
-  res.json({ datos: filtradas.map(presentarComidaResumen) });
+  res.json({ datos: (nutriente ? conMasDelNutriente(filtradas, nutriente) : filtradas).map(presentarComidaResumen) });
+}
+
+/**
+ * Filtro por nutriente: las comidas que lo tienen (más de 0), de las que más tienen cada 100 g de comida a las que menos.
+ * Si empatan, quedan por nombre.
+ */
+function conMasDelNutriente(comidas: Comida[], nutriente: number) {
+  return comidas
+    .map((comida) => ({
+      comida,
+      cantidad: nutrienteCada100gDeComida(
+        comida.alimentos.getItems().map((ac) => ({
+          alimento: ac.alimento,
+          cantidadAlimento: ac.cantidadAlimento,
+          cantidadPor100g: ac.alimento.nutrientes.getItems().find((na) => na.nutriente.id === nutriente)?.cantidadPor100g ?? 0,
+        })),
+      ),
+    }))
+    .filter((c) => c.cantidad > 0)
+    .sort((a, b) => b.cantidad - a.cantidad)
+    .map((c) => c.comida);
 }
 
 export async function obtener(_req: Request, res: Response) {
