@@ -13,6 +13,7 @@
 * [#5 Docs: volver a levantarla y clases del modelo en proposal](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/5)
 * [#6 Alimentos de ARGENFOODS en el seeder](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/6)
 * [#7 Front con el modelo nuevo](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/7)
+* [#9 Filtro por nutriente ordenado y 4 valores de ARGENFOODS corregidos](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/9)
 
 ### Tecnologías
 * Backend: Node.js, Express, TypeScript, MikroORM (con migraciones) y MySQL.
