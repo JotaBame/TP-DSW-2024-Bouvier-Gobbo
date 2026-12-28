@@ -78,7 +78,7 @@ Cada alimento es una variedad de un tipo de alimento. Está activo solo si él y
 
 | Método | Ruta | Qué hace |
 |:-|:-|:-|
-| GET | `/api/alimentos` | Listado, sin cuenta. Filtros: `nombre` (busca en el tipo y en la variedad), `tipoAlimento` (id), `vegano`, `vegetariano`, `nutriente` (id) e `incluirInactivos` (solo admin). |
+| GET | `/api/alimentos` | Listado, sin cuenta. Filtros: `nombre` (busca en el tipo y en la variedad), `tipoAlimento` (id), `vegano`, `vegetariano`, `nutriente` (id) e `incluirInactivos` (solo admin). Con `nutriente`, salen solo los que lo tienen, ordenados de los que más tienen cada 100 g a los que menos. |
 | GET | `/api/alimentos/:id` | Sin cuenta. Detalle con su valor nutricional: cada nutriente con `cantidadPor100g` y `cantidadPorPorcion`. |
 | POST | `/api/alimentos` 🛡️ | Caso de uso "Administrador añade alimentos". Cuerpo: `tipoAlimentoId`, `variedad`, `kcalPor100g` (entero, de 0 a 10000), `nutrientes: [{ nutrienteId, cantidadPor100g }]` (puede ir vacío). |
 | PUT, PATCH | `/api/alimentos/:id` 🛡️ | Modificar. Cambiar calorías o nutrientes puede pedir confirmación. |
@@ -91,7 +91,7 @@ Cada alimento es una variedad de un tipo de alimento. Está activo solo si él y
 
 | Método | Ruta | Qué hace |
 |:-|:-|:-|
-| GET | `/api/comidas` 🔒 | Listado. Filtros: `nombre`, `vegana`, `vegetariana`, `nutriente` (id). |
+| GET | `/api/comidas` 🔒 | Listado. Filtros: `nombre`, `vegana`, `vegetariana`, `nutriente` (id). Con `nutriente`, salen solo las que lo tienen, ordenadas de las que más tienen cada 100 g de comida a las que menos (los alimentos por unidad pasan a gramos con su porción de referencia y 1 ml cuenta como 1 g). |
 | GET | `/api/comidas/:id` 🔒 | Detalle: el total de calorías y de cada nutriente, y cuánto aporta cada alimento. |
 | POST | `/api/comidas` 🔒 | Caso de uso "Usuario arma receta". Cuerpo: `nombre`, `descripcion`, `alimentos: [{ alimentoId, cantidadAlimento }]`. `cantidadAlimento` va en la unidad del tipo: g, ml o unidades (hasta 100 unidades). Le genera su `codigoCompartir`. |
 | PUT, PATCH | `/api/comidas/:id` 🔒 | Modificar. Cambiar sus alimentos puede pedir confirmación. |

@@ -93,15 +93,26 @@ Los alimentos genéricos salen de **ARGENFOODS, Tabla de Composición de Aliment
 
 Fuentes de datos de la tabla, según su página de fuentes: Centro de Investigación en Tecnología Pesquera (CITEP) - Mar del Plata; Industria; Instituto de Investigación y Desarrollo en Tecnología Pesquera (INIDEP) - Mar del Plata; Instituto de Tecnología de Carnes - INTA Castelar; Instituto Nacional de tecnología industrial - Centro de investigación y tecnología de carnes - INTI Carnes; Literatura científica; Tabla de Composición Química de Alimentos - Instituto Nacional de Nutrición, ed. 1945; Universidad de Buenos Aires - Facultad de Farmacia y Bioquímica; Universidad Nacional de Jujuy - Centro de Investigación en Tecnología de Alimentos; Universidad Nacional de La Plata - Facultad de Medicina (Programa PROPIA); Universidad Nacional de Luján - Programa de Composición de Alimentos y Base de Datos de Composición; Universidad Nacional de Mar del Plata - Facultad de Ciencias Exactas y Naturales; Universidad Nacional del Litoral - Fac. de Bioquímica y Cs. Biológicas - Cátedra de Bromatología. "Todos los datos que contiene son analíticos o calculados a partir de esos valores."
 
-Su licencia autoriza el uso sin fines comerciales, sin mutilaciones de la obra, citando a los autores, a los titulares del derecho de autor y la referencia electrónica completa. Por eso los valores se cargan tal cual vienen en la tabla, y la cita aparece al pie de la app.
+Su licencia autoriza el uso sin fines comerciales, sin mutilaciones de la obra, citando a los autores, a los titulares del derecho de autor y la referencia electrónica completa. Por eso los valores se cargan tal cual vienen en la tabla, y la cita aparece al pie de la app. Las únicas excepciones son las kcal estimadas y los nutrientes corregidos de abajo: no pasan por datos de ARGENFOODS, su variedad lo dice y el informe cita de dónde salen.
 
 **Kcal estimadas:** 46 alimentos de la tabla no traen kcal y el modelo las pide. Para esos, las kcal no son de ARGENFOODS: se calculan con los factores de Atwater (4 kcal por gramo de proteínas y de carbohidratos, 9 por gramo de grasas), que son los mismos que ARGENFOODS dice usar para la energía de su tabla, con los gramos de la propia fila y, donde faltan, los de un alimento parecido de la misma tabla. Su variedad termina en "(kcal estimadas)" y el informe dice qué valores y qué referencia se usaron en cada uno. Sus nutrientes sí son los de la tabla.
+
+**Nutrientes corregidos:** 4 valores de la tabla no son posibles para esos alimentos: son cientos de veces más altos que en las filas parecidas de la misma tabla y que en otra tabla de composición. Están así en el PDF de ARGENFOODS. Se cargan los de **USDA FoodData Central** (SR Legacy, dominio público), y la variedad termina en "(hierro de USDA)", "(zinc de USDA)" o "(hierro y zinc de USDA)":
+
+| Alimento (grupo y Nº de fila) | Nutriente | En la tabla | Se carga | Fuente |
+|---|---|---|---|---|
+| Ricota de leche entera (Leche 338) | Hierro | 258 mg | 0,13 mg | USDA SR Legacy "Cheese, ricotta, whole milk" (FDC 170851) |
+| Yogur descremado (Leche 341) | Hierro | 93 mg | 0,09 mg | USDA SR Legacy "Yogurt, plain, skim milk" (FDC 170887) |
+| Yogur descremado (Leche 341) | Zinc | 372 mg | 0,97 mg | USDA SR Legacy "Yogurt, plain, skim milk" (FDC 170887) |
+| Dulce de leche para repostería (ProdAz 548) | Zinc | 87 mg | 0,79 mg | USDA SR Legacy "Dulce de Leche" |
+
+Para comparar, en la misma tabla: Ricotta semidescremada 0,4 mg de hierro; Yogur descremado fortificado con Ca 0,1 mg de hierro y 0,5 mg de zinc; los otros dulces de leche, de 0,7 a 0,8 mg de zinc. Las correcciones están en `NUTRIENT_CORRECTIONS` del script.
 
 **Frutas:** en el PDF de Frutas el renglón de encabezados no corresponde a los datos (los números caen bajo "Carbohidratos disponibles" y "Fibra", pero son cenizas, sodio, potasio...). Se leen con el orden de columnas de los otros grupos. Con ese orden, agua + proteínas + grasas + carbohidratos + cenizas da 100 g y las kcal coinciden en todas las frutas. Los valores no se tocan.
 
 * `backend/src/seeders/data/argenfoods.json`: los datos que carga el seeder (`FoodDataSeeder`).
-* `backend/src/seeders/data/argenfoods-informe.md`: qué quedó afuera, qué se estimó y qué valores de la tabla se ven raros.
-* `backend/scripts/import-food-data.py`: arma esos dos archivos a partir de los PDF de grupos de la tabla. Solo hace falta si cambian los PDF o las reglas de tipos; necesita Python 3.10+ y `pdftotext` (Poppler): `python backend/scripts/import-food-data.py <carpeta con los PDF>`
+* `backend/src/seeders/data/argenfoods-informe.md`: qué quedó afuera, qué se estimó, qué se corrigió y qué valores de la tabla se ven raros.
+* `backend/scripts/import-food-data.py`: arma esos dos archivos a partir de los PDF de grupos de la tabla. Solo hace falta si cambian los PDF, las reglas de tipos o las correcciones; necesita Python 3.10+ y `pdftotext` (Poppler): `python backend/scripts/import-food-data.py <carpeta con los PDF>`
 
 ## Calorías diarias
 

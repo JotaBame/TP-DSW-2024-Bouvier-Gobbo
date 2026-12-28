@@ -32,7 +32,7 @@ export const schemaFiltroAlimentos = z.object({
   tipoAlimento: z.coerce.number().int().positive().optional(),
   vegano: z.stringbool().optional(),
   vegetariano: z.stringbool().optional(),
-  /** Solo alimentos que tienen este nutriente. */
+  /** Solo alimentos que tienen este nutriente, de los que más tienen cada 100 g a los que menos. */
   nutriente: z.coerce.number().int().positive().optional(),
   /** Los admins pueden ver también los dados de baja. */
   incluirInactivos: z.stringbool().optional(),

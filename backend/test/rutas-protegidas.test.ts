@@ -346,6 +346,52 @@ describe('validaciones', () => {
   });
 });
 
+describe('filtro de alimentos por nutriente', () => {
+  it('muestra los que tienen el nutriente, de los que más tienen cada 100 g a los que menos, con los demás filtros', async () => {
+    const auth = await login('admin@test.com', 'Admin12345');
+    const nutriente = await request(app).post('/api/nutrientes').set(auth).send({ nombre: 'Hierro', unidadMedida: 'mg', tipo: 'micro' }).expect(201);
+    const hierro = nutriente.body.datos.id;
+    const lentejas = await request(app).post('/api/tipos-alimento').set(auth).send({ nombre: 'Lentejas', unidadMedida: 'g', esVegetariano: true, esVegano: true }).expect(201);
+    const carne = await request(app).post('/api/tipos-alimento').set(auth).send({ nombre: 'Hígado', unidadMedida: 'g', esVegetariano: false, esVegano: false }).expect(201);
+    const cargar = (tipoAlimentoId: number, variedad: string, cantidad: number) =>
+      request(app)
+        .post('/api/alimentos')
+        .set(auth)
+        .send({ tipoAlimentoId, variedad, kcalPor100g: 100, nutrientes: [{ nutrienteId: hierro, cantidadPor100g: cantidad }] })
+        .expect(201);
+    const cocidas = (await cargar(lentejas.body.datos.id, 'Cocidas', 3.3)).body.datos.id;
+    const secas = (await cargar(lentejas.body.datos.id, 'Secas', 7.5)).body.datos.id;
+    const sinDato = (await cargar(lentejas.body.datos.id, 'Sin dato', 0)).body.datos.id;
+    const vacuno = (await cargar(carne.body.datos.id, 'Vacuno', 6.2)).body.datos.id;
+    ids.hierro = hierro;
+    Object.assign(ids, { cocidas, secas, sinDato, vacuno });
+
+    const nombres = (res: request.Response) => res.body.datos.map((a: { nombre: string; variedad: string }) => `${a.nombre} ${a.variedad}`);
+    const todos = await request(app).get(`/api/alimentos?nutriente=${hierro}`).expect(200);
+    expect(nombres(todos)).toEqual(['Lentejas Secas', 'Hígado Vacuno', 'Lentejas Cocidas']);
+    const veganos = await request(app).get(`/api/alimentos?nutriente=${hierro}&vegano=true`).expect(200);
+    expect(nombres(veganos)).toEqual(['Lentejas Secas', 'Lentejas Cocidas']);
+    const porNombre = await request(app).get(`/api/alimentos?nutriente=${hierro}&nombre=coc`).expect(200);
+    expect(nombres(porNombre)).toEqual(['Lentejas Cocidas']);
+  });
+
+  it('ordena las comidas por cuánto tienen del nutriente cada 100 g de comida y deja afuera las que no tienen', async () => {
+    const auth = await login('admin@test.com', 'Admin12345');
+    const armar = (nombre: string, alimentos: { alimentoId: number; cantidadAlimento: number }[]) =>
+      request(app).post('/api/comidas').set(auth).send({ nombre, descripcion: '', alimentos }).expect(201);
+    // Guiso: 100 g con 7,5 mg y 100 g con 3,3 mg → 5,4 mg cada 100 g. Hígado: 6,2 mg cada 100 g.
+    await armar('Guiso', [
+      { alimentoId: ids.secas, cantidadAlimento: 100 },
+      { alimentoId: ids.cocidas, cantidadAlimento: 100 },
+    ]);
+    await armar('Hígado', [{ alimentoId: ids.vacuno, cantidadAlimento: 100 }]);
+    await armar('Sin hierro', [{ alimentoId: ids.sinDato, cantidadAlimento: 100 }]);
+
+    const res = await request(app).get(`/api/comidas?nutriente=${ids.hierro}`).set(auth).expect(200);
+    expect(res.body.datos.map((c: { nombre: string }) => c.nombre)).toEqual(['Hígado', 'Guiso']);
+  });
+});
+
 describe('admin borra un nutriente que usan alimentos', () => {
   it('pide confirmación, muestra los alimentos y con la confirmación lo saca de todos y lo borra', async () => {
     const auth = await login('admin@test.com', 'Admin12345');

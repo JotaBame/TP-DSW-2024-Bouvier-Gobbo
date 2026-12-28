@@ -3409,7 +3409,7 @@
      }
     },
     {
-     "variedad": "Dulce de leche para reposteria",
+     "variedad": "Dulce de leche para reposteria (zinc de USDA)",
      "kcalPor100g": 317,
      "nutrientes": {
       "Agua": 28.5,
@@ -3422,11 +3422,18 @@
       "Calcio": 279.0,
       "Fósforo": 219.0,
       "Hierro": 0.6,
-      "Zinc": 87.0
+      "Zinc": 0.79
      },
      "argenfoods": {
       "grupo": "ProdAz",
       "numero": 548
+     },
+     "nutrientesCorregidos": {
+      "Zinc": {
+       "tabla": 87.0,
+       "valor": 0.79,
+       "fuente": "USDA FoodData Central, SR Legacy, \"Dulce de Leche\""
+      }
      }
     },
     {
@@ -8302,7 +8309,7 @@
    "esVegano": false,
    "variedades": [
     {
-     "variedad": "Ricota de leche entera",
+     "variedad": "Ricota de leche entera (hierro de USDA)",
      "kcalPor100g": 168,
      "nutrientes": {
       "Agua": 70.9,
@@ -8314,11 +8321,18 @@
       "Potasio": 155.0,
       "Calcio": 193.0,
       "Fósforo": 241.0,
-      "Hierro": 258.0
+      "Hierro": 0.13
      },
      "argenfoods": {
       "grupo": "Leche",
       "numero": 338
+     },
+     "nutrientesCorregidos": {
+      "Hierro": {
+       "tabla": 258.0,
+       "valor": 0.13,
+       "fuente": "USDA FoodData Central, SR Legacy, \"Cheese, ricotta, whole milk\" (FDC 170851, NDB 01036)"
+      }
      }
     },
     {
@@ -10919,7 +10933,7 @@
    "esVegano": false,
    "variedades": [
     {
-     "variedad": "Yogur descremado",
+     "variedad": "Yogur descremado (hierro y zinc de USDA)",
      "kcalPor100g": 59,
      "nutrientes": {
       "Agua": 88.5,
@@ -10931,12 +10945,24 @@
       "Potasio": 177.0,
       "Calcio": 110.0,
       "Fósforo": 125.0,
-      "Hierro": 93.0,
-      "Zinc": 372.0
+      "Hierro": 0.09,
+      "Zinc": 0.97
      },
      "argenfoods": {
       "grupo": "Leche",
       "numero": 341
+     },
+     "nutrientesCorregidos": {
+      "Hierro": {
+       "tabla": 93.0,
+       "valor": 0.09,
+       "fuente": "USDA FoodData Central, SR Legacy, \"Yogurt, plain, skim milk\" (FDC 170887)"
+      },
+      "Zinc": {
+       "tabla": 372.0,
+       "valor": 0.97,
+       "fuente": "USDA FoodData Central, SR Legacy, \"Yogurt, plain, skim milk\" (FDC 170887)"
+      }
      }
     },
     {

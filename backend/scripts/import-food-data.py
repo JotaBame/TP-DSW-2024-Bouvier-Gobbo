@@ -182,6 +182,28 @@ KCAL_REFERENCES = {
     ('Vegetales', 'Zanahoria, raiz, pelada, hervida'): ('Vegetales', 'Zanahoria, raiz, pelada, fresca'),
 }
 
+# ---------------------------------------------------------------- Nutrientes corregidos
+# Valores de la tabla que no son posibles para ese alimento (cientos de veces más que en las filas parecidas de la
+# misma tabla y que en otra tabla de composición). Se reemplazan por el valor de otra fuente, que se cita;
+# no pasan por datos de ARGENFOODS: la variedad lleva la etiqueta de la fuente y el informe dice qué decía la tabla.
+# (grupo, número de fila) -> {etiqueta INFOODS del nutriente: (valor cada 100 g, fuente)}
+USDA_RICOTTA = 'USDA FoodData Central, SR Legacy, "Cheese, ricotta, whole milk" (FDC 170851, NDB 01036)'
+USDA_YOGURT = 'USDA FoodData Central, SR Legacy, "Yogurt, plain, skim milk" (FDC 170887)'
+USDA_DULCE = 'USDA FoodData Central, SR Legacy, "Dulce de Leche"'
+NUTRIENT_CORRECTIONS = {
+    ('Leche', 338): {'FE': (0.13, USDA_RICOTTA)},                            # Ricota de leche entera: 258 mg en la tabla
+    ('Leche', 341): {'FE': (0.09, USDA_YOGURT), 'ZN': (0.97, USDA_YOGURT)},  # Yogur descremado: 93 mg y 372 mg en la tabla
+    ('ProdAz', 548): {'ZN': (0.79, USDA_DULCE)},                             # Dulce de leche para repostería: 87 mg en la tabla
+}
+CORRECTION_SOURCE_LABEL = 'USDA'
+
+
+def correction_label(tags):
+    names = [NUTRIENTS[t][0].lower() for t in tags]
+    joined = names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' y ' + names[-1]
+    return f' ({joined} de {CORRECTION_SOURCE_LABEL})'
+
+
 # ---------------------------------------------------------------- Vegano y vegetariano, por tipo
 # Solo se marca vegano o vegetariano cuando lo es seguro para todas las variedades del tipo. Ante la duda, no.
 VEGAN_GROUPS = {'Vegetales', 'Frutas'}
@@ -457,10 +479,24 @@ def build(rows_by_group):
                     continue
                 nutrientes[NUTRIENTS[tag][0]] = to_number(value)
                 used_nutrients.add(tag)
+            corrections = NUTRIENT_CORRECTIONS.get((group, int(r['n'])), {})
+            corrected = {}
+            for tag, (value, source) in corrections.items():
+                name = NUTRIENTS[tag][0]
+                table_value = v.get(tag)
+                if table_value is None or table_value in NOT_A_VALUE:
+                    raise ValueError(f'{label}: NUTRIENT_CORRECTIONS corrige {tag}, pero la fila no lo trae')
+                corrected[name] = {'tabla': to_number(table_value), 'valor': value, 'fuente': source}
+                nutrientes[name] = value
+                report['Nutrientes corregidos (el valor de la tabla no es posible; se usa el de otra fuente)'].append(
+                    f'{label}: {name} {table_value} {NUTRIENTS[tag][1]} en la tabla, se carga {value} {NUTRIENTS[tag][1]} de {source}')
             entry = tipos.setdefault(tipo, {'nombre': tipo, 'grupos': set(), 'variedades': []})
             entry['grupos'].add(group)
-            item = {'variedad': variedad + (KCAL_ESTIMATED_LABEL if estimate else ''), 'kcalPor100g': int(kcal_num),
+            suffix = (KCAL_ESTIMATED_LABEL if estimate else '') + (correction_label(corrections) if corrections else '')
+            item = {'variedad': variedad + suffix, 'kcalPor100g': int(kcal_num),
                     'nutrientes': nutrientes, 'argenfoods': {'grupo': group, 'numero': int(r['n'])}}
+            if corrected:
+                item['nutrientesCorregidos'] = corrected
             if estimate:
                 item['kcalEstimadas'] = {'metodo': 'Atwater: 4 kcal/g de proteínas y carbohidratos, 9 kcal/g de grasas',
                                          'detalle': estimate['detalle']}

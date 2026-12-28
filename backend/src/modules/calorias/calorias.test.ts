@@ -8,6 +8,7 @@ import {
   kcalDeComida,
   kcalDiarias,
   kcalPorPorcion,
+  nutrienteCada100gDeComida,
   nutrienteDeAlimento,
   porcentaje,
 } from './calorias.js';
@@ -58,6 +59,31 @@ describe('kcalDeComida', () => {
 
   it('da 0 para una comida sin alimentos', () => {
     expect(kcalDeComida([])).toBe(0);
+  });
+});
+
+describe('nutrienteCada100gDeComida', () => {
+  it('divide lo que suma el nutriente por lo que pesa la comida, contando unidades y ml', () => {
+    // 50 g de avena (13 g de proteína cada 100 g), 250 ml de leche (3,2) y 2 huevos de 50 g (12,6).
+    // Proteína: 6,5 + 8 + 12,6 = 27,1 g en 400 g de comida → 6,775 g cada 100 g.
+    const desayuno = [
+      { alimento: avena, cantidadAlimento: 50, cantidadPor100g: 13 },
+      { alimento: leche, cantidadAlimento: 250, cantidadPor100g: 3.2 },
+      { alimento: huevo, cantidadAlimento: 2, cantidadPor100g: 12.6 },
+    ];
+    expect(nutrienteCada100gDeComida(desayuno)).toBeCloseTo(6.775);
+  });
+
+  it('un alimento sin el nutriente suma peso pero no nutriente', () => {
+    const items = [
+      { alimento: avena, cantidadAlimento: 100, cantidadPor100g: 4 },
+      { alimento: leche, cantidadAlimento: 100, cantidadPor100g: 0 },
+    ];
+    expect(nutrienteCada100gDeComida(items)).toBeCloseTo(2);
+  });
+
+  it('da 0 para una comida sin alimentos', () => {
+    expect(nutrienteCada100gDeComida([])).toBe(0);
   });
 });
 

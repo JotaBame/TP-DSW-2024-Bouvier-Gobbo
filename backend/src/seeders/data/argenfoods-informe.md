@@ -258,6 +258,13 @@ Este archivo lo arma `backend/scripts/import-food-data.py`; no se edita a mano.
 - Pescados Nº 198 Surubí, fresco, crudo, carne zona dorsal: 82 kcal, proteínas 18.2 g (de la referencia), grasas 0.9 g (de la tabla), carbohidratos totales 0.2 g (de la referencia); referencia: Surubí, fresco, crudo, carne
 - Pescados Nº 197 Surubí, fresco, crudo, carne zona ventral: 89 kcal, proteínas 18.2 g (de la referencia), grasas 1.7 g (de la tabla), carbohidratos totales 0.2 g (de la referencia); referencia: Surubí, fresco, crudo, carne
 
+## Nutrientes corregidos (el valor de la tabla no es posible; se usa el de otra fuente) (4)
+
+- ProdAz Nº 548 Dulce de leche para reposteria: Zinc 87.0 mg en la tabla, se carga 0.79 mg de USDA FoodData Central, SR Legacy, "Dulce de Leche"
+- Leche Nº 338 Ricota de leche entera: Hierro 258.0 mg en la tabla, se carga 0.13 mg de USDA FoodData Central, SR Legacy, "Cheese, ricotta, whole milk" (FDC 170851, NDB 01036)
+- Leche Nº 341 Yogur descremado: Hierro 93.0 mg en la tabla, se carga 0.09 mg de USDA FoodData Central, SR Legacy, "Yogurt, plain, skim milk" (FDC 170887)
+- Leche Nº 341 Yogur descremado: Zinc 372.0 mg en la tabla, se carga 0.97 mg de USDA FoodData Central, SR Legacy, "Yogurt, plain, skim milk" (FDC 170887)
+
 ## Variedades repetidas en la tabla (se cargan como "muestra 2") (3)
 
 - Avena: grano, arrollada, cruda
