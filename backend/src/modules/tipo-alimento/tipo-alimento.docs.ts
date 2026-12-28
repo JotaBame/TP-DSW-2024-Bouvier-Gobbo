@@ -1,0 +1,73 @@
+// Documentación de las rutas de tipos de alimento: qué hace y qué devuelve cada una (ver src/docs).
+import { z } from 'zod';
+import { datos, datosConMensaje, SIN_CUERPO, type DocsDeModulo } from '../../docs/tipos.js';
+import { UnidadAlimento } from './tipo-alimento.entity.js';
+
+export const respuestaTipoAlimento = z
+  .object({
+    id: z.number(),
+    nombre: z.string(),
+    unidadMedida: z.enum(UnidadAlimento),
+    porcionReferencia: z.number().meta({ description: 'En g o ml. Si se mide por unidad, lo que pesa en promedio una unidad.' }),
+    esVegetariano: z.boolean(),
+    esVegano: z.boolean(),
+    activo: z.boolean(),
+  })
+  .meta({ id: 'TipoAlimento' });
+export type RespuestaTipoAlimento = z.infer<typeof respuestaTipoAlimento>;
+
+export const respuestaTipoAlimentoConVariedades = respuestaTipoAlimento
+  .extend({
+    alimentos: z
+      .array(z.object({ id: z.number(), variedad: z.string(), kcalPor100g: z.number(), activo: z.boolean() }))
+      .meta({ description: 'Sus variedades.' }),
+  })
+  .meta({ id: 'TipoAlimentoConVariedades' });
+export type RespuestaTipoAlimentoConVariedades = z.infer<typeof respuestaTipoAlimentoConVariedades>;
+
+const ejemplo = { nombre: 'Banana', unidadMedida: UnidadAlimento.UNIDAD, porcionReferencia: 120, esVegetariano: true, esVegano: true };
+const REGLA_VEGANO = 'Un alimento vegano también tiene que ser vegetariano.';
+const NOMBRE_REPETIDO = 'Ya hay un tipo de alimento con ese nombre.';
+
+export const docsTiposAlimento: DocsDeModulo = {
+  grupo: 'Tipos de alimento',
+  descripcion: 'Un tipo de alimento es el alimento en general (por ejemplo, "Banana"). Sus variedades o marcas son los alimentos.',
+  rutas: {
+    'GET /': {
+      resumen: 'Listado de tipos de alimento.',
+      detalle: '`incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
+      respuestas: { 200: datos(z.array(respuestaTipoAlimento)) },
+    },
+    'GET /:id': { resumen: 'Un tipo de alimento con sus variedades.', respuestas: { 200: datos(respuestaTipoAlimentoConVariedades) } },
+    'POST /': {
+      resumen: 'Agrega un tipo de alimento.',
+      detalle: `Si no viene \`porcionReferencia\`, es 100. ${REGLA_VEGANO}`,
+      ejemplo,
+      respuestas: { 201: datos(respuestaTipoAlimentoConVariedades) },
+      errores: { 409: NOMBRE_REPETIDO },
+    },
+    'PUT /:id': {
+      resumen: 'Reemplaza todos los datos de un tipo de alimento.',
+      detalle: `Cambiar la unidad o la porción puede pedir confirmación. ${REGLA_VEGANO}`,
+      ejemplo,
+      respuestas: { 200: datos(respuestaTipoAlimentoConVariedades) },
+      errores: { 409: NOMBRE_REPETIDO },
+    },
+    'PATCH /:id': {
+      resumen: 'Cambia algunos datos de un tipo de alimento.',
+      detalle: `Cambiar la unidad o la porción puede pedir confirmación. ${REGLA_VEGANO}`,
+      ejemplo: { porcionReferencia: 110 },
+      respuestas: { 200: datos(respuestaTipoAlimentoConVariedades) },
+      errores: { 409: NOMBRE_REPETIDO },
+    },
+    'DELETE /:id': {
+      resumen: 'Borra un tipo de alimento o lo da de baja.',
+      detalle: 'Si ninguna comida usa sus variedades, se borra con ellas (204). Si alguna las usa, se da de baja con todas sus variedades (200).',
+      respuestas: { 204: SIN_CUERPO, 200: datosConMensaje(respuestaTipoAlimentoConVariedades) },
+    },
+    'POST /:id/reactivar': {
+      resumen: 'Reactiva un tipo de alimento con todas sus variedades.',
+      respuestas: { 200: datos(respuestaTipoAlimentoConVariedades) },
+    },
+  },
+};

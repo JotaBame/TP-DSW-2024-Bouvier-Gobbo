@@ -8,11 +8,12 @@ import { Usuario } from '../usuario/usuario.entity.js';
 import { compararContraseña, crearUsuario, hashearContraseña, pesoActual } from '../usuario/usuario.service.js';
 import { presentarUsuario } from '../usuario/usuario.presentar.js';
 import type { DatosRegistro } from '../usuario/usuario.schemas.js';
+import type { RespuestaSesion } from './auth.docs.js';
 import { hoyIso } from '../../shared/fechas.js';
 import { zonaHorariaDe } from '../../shared/http/zona-horaria.js';
 
 /** Respuesta de registro y login: el token y los datos del usuario. */
-async function sesion(usuario: Usuario) {
+async function sesion(usuario: Usuario): Promise<RespuestaSesion> {
   return {
     token: firmarToken({ idUsuario: usuario.id, esAdmin: usuario.esAdmin }),
     usuario: presentarUsuario(usuario, await pesoActual(orm().em, usuario.id)),

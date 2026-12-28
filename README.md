@@ -40,7 +40,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
    * `volumen@bizzfitness.local`, contraseña `Volumen123`: dieta de Volumen, con las mismas comidas todos los días y snacks que cambian según el día.
    * `definicion@bizzfitness.local`, contraseña `Definicion123`: dieta de Definición, con un menú distinto cada día.
 8. Levantar todo, cada uno en su terminal:
-   * `pnpm dev:back` (API en http://localhost:3000)
+   * `pnpm dev:back` (API en http://localhost:3000, con su documentación para probarla en http://localhost:3000/api/docs)
    * `pnpm dev:front` (app en http://localhost:5173)
 
 ## Volver a levantarla después de un cambio en el modelo
@@ -132,10 +132,21 @@ Fuente: Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. "A new 
 * El servidor borra una vez por día los seguimientos de más de 3 meses.
 * Las calorías y los nutrientes de cada día se calculan con las comidas como están ahora. Antes de un cambio que altera días ya consumidos (editar una comida o un alimento, sacar una comida de la dieta, borrar la dieta), la API pide confirmación.
 
+## Documentación de la API
+
+Se genera a partir del código, con [OpenAPI](https://www.openapis.org/), el formato estándar para describir una API:
+
+* **Página para probar cada ruta** (Swagger UI): http://localhost:3000/api/docs, con el backend levantado. Para las rutas que piden cuenta: ejecutá `POST /api/auth/login`, copiá el `token` y pegalo en **Authorize**.
+* **Para leer sin levantar nada:** [docs/api.md](docs/api.md).
+
+Los caminos, lo que recibe cada ruta y quién la puede usar se leen de las rutas y de sus schemas de zod. A mano se escribe solo qué hace y qué devuelve cada una, en el `*.docs.ts` de su módulo.
+
+Después de cambiar una ruta, un schema o un `*.docs.ts`: `pnpm --filter backend docs:generate` vuelve a escribir `docs/api.md`. Si falta describir una ruta, si una respuesta no coincide con lo escrito o si `docs/api.md` quedó viejo, fallan los tests.
+
 ## Tests
 
 * Todo: `pnpm test`
-* Backend: tests unitarios de los cálculos de calorías y tests de integración de las rutas, la dieta y el seguimiento (usan la base `bizz_test`).
+* Backend: tests unitarios de los cálculos de calorías y tests de integración de las rutas, la dieta y el seguimiento (usan la base `bizz_test`), y tests de que la documentación de la API esté completa y al día.
 * Frontend: test de componente del inicio (dieta que seguís, próxima comida, marcar, duración) y tests de las cuentas de calorías del front, que tienen que dar igual que las del backend.
 * End-to-end (navegador real), con el backend levantado y los datos demo cargados:
   ```

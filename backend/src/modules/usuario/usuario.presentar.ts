@@ -1,8 +1,9 @@
 // Arma lo que la API devuelve de un usuario. Nunca incluye la contraseña.
 import type { Usuario } from './usuario.entity.js';
+import type { RespuestaUsuario } from './usuario.docs.js';
 
 /** "peso" es el actual (el último del historial). */
-export function presentarUsuario(u: Usuario, peso: number | null) {
+export function presentarUsuario(u: Usuario, peso: number | null): RespuestaUsuario {
   return {
     id: u.id,
     nombres: u.nombres,
@@ -14,7 +15,6 @@ export function presentarUsuario(u: Usuario, peso: number | null) {
     peso,
     altura: u.altura,
     fechaNacimiento: u.fechaNacimiento,
-    fechaRegistro: u.fechaRegistro,
+    fechaRegistro: u.fechaRegistro.toISOString(),
   };
 }
-export type UsuarioPresentado = ReturnType<typeof presentarUsuario>;

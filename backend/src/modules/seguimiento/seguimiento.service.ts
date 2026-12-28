@@ -11,6 +11,7 @@ import { kcalTotal, listarNutrientes, sumarNutrientes, tieneAlimentosDadosDeBaja
 import { Usuario } from '../usuario/usuario.entity.js';
 import type { ComidaDieta } from '../dieta/comida-dieta.entity.js';
 import { EstadoSeguimiento, SeguimientoDiario } from './seguimiento-diario.entity.js';
+import type { RespuestaResumenDelDia } from './seguimiento.docs.js';
 
 /** Los seguimientos se borran a los 3 meses. */
 export const MESES_A_GUARDAR = 3;
@@ -98,7 +99,7 @@ export function pedirConfirmacion(consumidos: number, confirmar: boolean | undef
  * Resumen de un día: sus comidas con su estado, las calorías consumidas (las cumplidas),
  * las de todo el día y los nutrientes consumidos. Se calcula con las comidas como están hoy.
  */
-export async function resumenDelDia(em: EntityManager, idUsuario: number, fecha: string) {
+export async function resumenDelDia(em: EntityManager, idUsuario: number, fecha: string): Promise<RespuestaResumenDelDia> {
   const seguimientos = await em.find(
     SeguimientoDiario,
     { ...delUsuario(idUsuario), fechaHora: { $gte: fechaHoraLocal(fecha), $lt: fechaHoraLocal(sumarDias(fecha, 1)) } },

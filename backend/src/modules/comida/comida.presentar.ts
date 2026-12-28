@@ -1,21 +1,14 @@
 import { kcalDeAlimento, nutrienteDeAlimento, redondear } from '../calorias/calorias.js';
 import type { Comida } from './comida.entity.js';
+import type { RespuestaComida, RespuestaComidaResumen, RespuestaNutrienteSumado } from './comida.docs.js';
 
 /** Calorías totales de una comida. Necesita alimentos.alimento.tipoAlimento cargado. */
 export function kcalTotal(comida: Comida): number {
   return comida.alimentos.getItems().reduce((t, ac) => t + kcalDeAlimento(ac.alimento, ac.cantidadAlimento), 0);
 }
 
-export interface NutrienteSumado {
-  id: number;
-  nombre: string;
-  unidadMedida: string;
-  tipo: string;
-  cantidad: number;
-}
-
 /** Suma los nutrientes de una comida en "acumulados". Necesita alimentos.alimento.{tipoAlimento,nutrientes.nutriente}. */
-export function sumarNutrientes(comida: Comida, acumulados = new Map<number, NutrienteSumado>()) {
+export function sumarNutrientes(comida: Comida, acumulados = new Map<number, RespuestaNutrienteSumado>()) {
   for (const ac of comida.alimentos.getItems()) {
     for (const na of ac.alimento.nutrientes.getItems()) {
       const n = na.nutriente;
@@ -28,7 +21,7 @@ export function sumarNutrientes(comida: Comida, acumulados = new Map<number, Nut
 }
 
 /** Los nutrientes sumados, redondeados y ordenados (macro primero). */
-export function listarNutrientes(acumulados: Map<number, NutrienteSumado>) {
+export function listarNutrientes(acumulados: Map<number, RespuestaNutrienteSumado>): RespuestaNutrienteSumado[] {
   return [...acumulados.values()]
     .map((n) => ({ ...n, cantidad: redondear(n.cantidad, 2) }))
     .sort((x, y) => x.tipo.localeCompare(y.tipo) || x.nombre.localeCompare(y.nombre));
@@ -47,7 +40,7 @@ export function clasificar(c: Comida) {
   };
 }
 
-export function presentarComidaResumen(c: Comida) {
+export function presentarComidaResumen(c: Comida): RespuestaComidaResumen {
   return {
     id: c.id,
     nombre: c.nombre,
@@ -63,7 +56,7 @@ export function presentarComidaResumen(c: Comida) {
  * Detalle de la comida: el total de calorías y nutrientes, y cuánto aporta cada alimento.
  * Necesita alimentos.alimento.{tipoAlimento,nutrientes.nutriente} cargado.
  */
-export function presentarComida(c: Comida) {
+export function presentarComida(c: Comida): RespuestaComida {
   const alimentos = c.alimentos.getItems().map((ac) => {
     const a = ac.alimento;
     const t = a.tipoAlimento;

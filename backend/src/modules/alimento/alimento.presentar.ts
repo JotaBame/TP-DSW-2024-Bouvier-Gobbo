@@ -1,8 +1,9 @@
 import { cantidadPorPorcion, kcalPorPorcion, redondear } from '../calorias/calorias.js';
 import type { Alimento } from './alimento.entity.js';
+import type { RespuestaAlimento, RespuestaAlimentoResumen } from './alimento.docs.js';
 
 /** Datos para el listado (sin nutrientes). Necesita a.tipoAlimento cargado. */
-export function presentarAlimentoResumen(a: Alimento) {
+export function presentarAlimentoResumen(a: Alimento): RespuestaAlimentoResumen {
   const t = a.tipoAlimento;
   return {
     id: a.id,
@@ -21,7 +22,7 @@ export function presentarAlimentoResumen(a: Alimento) {
 }
 
 /** Detalle con su valor nutricional. Necesita a.tipoAlimento y a.nutrientes.nutriente cargados. */
-export function presentarAlimento(a: Alimento) {
+export function presentarAlimento(a: Alimento): RespuestaAlimento {
   return {
     ...presentarAlimentoResumen(a),
     nutrientes: a.nutrientes
