@@ -18,8 +18,8 @@ Con --api se suman las respuestas de la API que guardó fetch-openfoodfacts.py: 
 producto y la API sí, se usa lo de la API (sus valores "nutriments" son los del envase cada 100 g o 100 ml).
 """
 import argparse
-import glob
 import csv
+import glob
 import json
 import re
 import sys
