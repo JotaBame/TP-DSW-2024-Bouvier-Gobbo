@@ -5,7 +5,7 @@ envases, así que a un producto le puede faltar información o tenerla incomplet
 Licencias: la base está bajo la Open Database License (ODbL 1.0) y cada dato bajo la Database Contents License (DbCL 1.0).
 
 Uso (necesita Python 3.10+):
-    python backend/scripts/import-openfoodfacts.py <archivo.csv> [<archivo.csv> ...]
+    python backend/scripts/import-openfoodfacts.py <archivo.csv> [<archivo.csv> ...] [--api openfoodfacts-api.jsonl]
 
 Los CSV son las exportaciones de la búsqueda de productos de Argentina en el sitio (separadas por tabulaciones).
 Pueden repetir productos entre sí: cada código de barras se carga una vez.
@@ -13,7 +13,11 @@ Pueden repetir productos entre sí: cada código de barras se carga una vez.
 Solo se cargan los valores que figuran en el envase (los de 100 g, 100 ml o por porción pasados a 100).
 Escribe el JSON que lee el FoodDataSeeder y un informe (openfoodfacts-informe.md) con lo que quedó afuera y por qué.
 Los tipos de alimento salen de las reglas de abajo (TYPE_RULES); para mover productos de tipo se cambian ahí.
+
+Con --api se suman las respuestas de la API que guardó fetch-openfoodfacts.py: si el CSV no trae las kcal de un
+producto y la API sí, se usa lo de la API (sus valores "nutriments" son los del envase cada 100 g o 100 ml).
 """
+import argparse
 import csv
 import json
 import re
@@ -354,6 +358,40 @@ def read_rows(paths):
     return {code: row for code, (_, row) in rows.items()}, total, not_products
 
 
+# En la API, los valores "<nutriente>_100g" van en gramos (las vitaminas también), salvo estos.
+API_UNITS = {'energy-kcal': 'kcal', 'energy-kj': 'kJ', 'alcohol': '% vol'}
+API_TEXT_FIELDS = ['product_name', 'product_name_es', 'generic_name_es', 'brands', 'quantity', 'serving_size', 'ingredients_text_es']
+API_TAG_FIELDS = ['categories_tags', 'labels_tags', 'allergens_tags']
+
+
+def api_rows(path):
+    """Respuestas de la API pasadas a la forma de una fila del CSV, solo para los productos que traen kcal."""
+    rows = {}
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            if not line.strip():
+                continue
+            entry = json.loads(line)
+            product = entry.get('producto') or {}
+            nutriments = product.get('nutriments') or {}
+            if 'energy-kcal_100g' not in nutriments and 'energy-kj_100g' not in nutriments:
+                continue
+            quantity = str(product.get('quantity') or '').lower()
+            label_set = 'packaging.as_sold.100ml' if re.search(r'\d\s*(ml|cc|cl|l|lt|litros?)\b', quantity) else 'packaging.as_sold.100g'
+            row = {k: str(product.get(k) or '') for k in API_TEXT_FIELDS}
+            row.update({k: ','.join(product.get(k) or []) for k in API_TAG_FIELDS})
+            for key, value in nutriments.items():
+                if not key.endswith('_100g') or key.endswith('_prepared_100g') or key == 'energy_100g':
+                    continue
+                nutrient = key[:-len('_100g')]
+                prefix = f'{INPUT_SET}{label_set}.nutrients.{nutrient}'
+                row[f'{prefix}.value'] = str(value)
+                row[f'{prefix}.unit'] = API_UNITS.get(nutrient, 'g')
+            row['_api'] = '1'
+            rows[entry['code']] = row
+    return rows
+
+
 def existing_types():
     """Tipos que ya cargan el catálogo demo y ARGENFOODS: nombre -> (unidad, vegetariano, vegano, variedades).
     El catálogo demo se carga primero, así que si los dos tienen un tipo con el mismo nombre queda el del demo."""
@@ -538,7 +576,7 @@ def animal_origin(row, name):
 
 def build(rows):
     report = {'skipped': Counter(), 'skipped_nutrient': Counter(), 'skipped_nutrient_examples': [], 'duplicates': [],
-              'moved': Counter(), 'kept': Counter(), 'used_nutrients': set()}
+              'moved': Counter(), 'kept': Counter(), 'used_nutrients': set(), 'from_api': 0}
     existing = existing_types()
     products = []
     for code, row in rows.items():
@@ -558,6 +596,9 @@ def build(rows):
         if reason:
             report['skipped'][reason] += 1
             continue
+        if row.get('_api'):
+            origin += ', de la API'
+            report['from_api'] += 1
         nutrients = convert_nutrients(values, unit, report, f'{name} ({code})')
         rule, type_name, how = assign_type(row, name, unit)
         if type_name is None:
@@ -620,7 +661,7 @@ def build(rows):
     return {'fuente': SOURCE, 'nutrientes': nutrients, 'tiposAlimento': out_types}, report, existing
 
 
-def write_report(data, report, total_rows, not_products, distinct, existing):
+def write_report(data, report, total_rows, not_products, distinct, existing, api_used):
     n_var = sum(len(t['variedades']) for t in data['tiposAlimento'])
     skipped = sum(report['skipped'].values())
     lines = ['# Open Food Facts: informe de la carga', '',
@@ -628,8 +669,11 @@ def write_report(data, report, total_rows, not_products, distinct, existing):
              '(texto de la página web que vino pegado en algunos archivos). '
              f'Se cargan {n_var} productos en '
              f'{len(data["tiposAlimento"])} tipos de alimento, con {len(data["nutrientes"])} nutrientes.',
-             'Este archivo lo arma `backend/scripts/import-openfoodfacts.py`; no se edita a mano.', '',
-             f'## Productos que no se cargan ({skipped + len(report["duplicates"])})', '',
+             'Este archivo lo arma `backend/scripts/import-openfoodfacts.py`; no se edita a mano.', '']
+    if api_used:
+        lines += [f'{api_used} productos que el CSV traía sin kcal se completaron con la API de Open Food Facts; '
+                  f'{report["from_api"]} pasaron los controles y se cargan.', '']
+    lines += [f'## Productos que no se cargan ({skipped + len(report["duplicates"])})', '',
              '| Motivo | Productos |', '|---|---|']
     lines += [f'| {reason} | {count} |' for reason, count in report['skipped'].most_common()]
     lines += [f'| Repetidos dentro de un tipo | {len(report["duplicates"])} |']
@@ -651,19 +695,25 @@ def write_report(data, report, total_rows, not_products, distinct, existing):
 
 
 def main():
-    paths = [Path(p) for p in sys.argv[1:]]
-    if not paths:
-        sys.exit(__doc__)
-    rows, total, not_products = read_rows(paths)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('csv', nargs='+', type=Path, help='exportaciones de Open Food Facts (CSV)')
+    parser.add_argument('--api', type=Path, help='respuestas de la API que guardó fetch-openfoodfacts.py')
+    args = parser.parse_args()
+    rows, total, not_products = read_rows(args.csv)
+    api_used = 0
+    if args.api:
+        for code, api_row in api_rows(args.api).items():
+            if code in rows and label_values(rows[code])[0] is None:
+                rows[code] = {**rows[code], **api_row}
+                api_used += 1
     data, report, existing = build(rows)
     OUT_JSON.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    write_report(data, report, total, not_products, len(rows), existing)
+    write_report(data, report, total, not_products, len(rows), existing, api_used)
     not_loaded = sum(report['skipped'].values()) + len(report['duplicates'])
     n_loaded = sum(len(t['variedades']) for t in data['tiposAlimento'])
     if n_loaded + not_loaded != len(rows):
         raise SystemExit(f'Las cuentas no cierran: {n_loaded} cargados + {not_loaded} afuera != {len(rows)} productos.')
-    n_var = sum(len(t['variedades']) for t in data['tiposAlimento'])
-    print(f'{len(rows)} productos distintos; se cargan {n_var} en {len(data["tiposAlimento"])} tipos, '
+    print(f'{len(rows)} productos distintos; se cargan {n_loaded} en {len(data["tiposAlimento"])} tipos, '
           f'con {len(data["nutrientes"])} nutrientes -> {OUT_JSON}')
 
 
