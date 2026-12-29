@@ -59,7 +59,7 @@ Reglas de Negocio:
 * El usuario puede copiar una comida o dieta mediante su codigo. 
 * Dieta calcula las kcalDiarias en base a los datos del usuario;
 * En caso que las ComidaDieta no alcanzen o superen el total por un margen mayor al 5%, se advertira al usuario.
-* Un alimento dado de baja puede seguir estando incluido en Comidas; pero se le sugerirá al Usuario cambiarlo.
+* Un alimento dado de baja se mantiene en las Comidas ya armadas, aun cuando se copian; pero deja de aparecer en las listas y no puede agregarse a otras Comidas. El usuario recibe notificaciones del alimento dado de baja y se le sugiere cambiarlo.
 * Un usuario puede usar cualquier Codigo de comida o dieta. 
 * La Comida calcula su valor nutricional total cuando necesite mostrarlo
 * Los SeguimientoDiario se eliminan después de 3 meses.
