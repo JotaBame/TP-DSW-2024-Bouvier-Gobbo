@@ -3,6 +3,8 @@
 // a partir de los PDF de la tabla; los valores van tal cual la tabla.
 // Las únicas cifras que no son de la tabla son las kcal de las variedades que dicen "(kcal estimadas)"
 // y los nutrientes de las variedades que dicen "(... de USDA)": la tabla trae un valor imposible y se usa el de USDA.
+// Open Food Facts (productos envasados de Argentina): data/openfoodfacts.json, lo arma backend/scripts/import-openfoodfacts.py
+// a partir de las exportaciones del sitio; solo se cargan los valores del envase (ver data/openfoodfacts-informe.md).
 // Se puede correr varias veces: lo que ya existe no se duplica.
 import { readFileSync } from 'node:fs';
 import type { EntityManager } from '@mikro-orm/core';
@@ -13,7 +15,7 @@ import { Alimento } from '../modules/alimento/alimento.entity.js';
 import { NutrienteAlimento } from '../modules/alimento/nutriente-alimento.entity.js';
 
 /** Fuentes que se cargan, en este orden. */
-const ARCHIVOS_DATOS = ['argenfoods.json'];
+const ARCHIVOS_DATOS = ['argenfoods.json', 'openfoodfacts.json'];
 
 interface DatosFuente {
   /** Cita de la fuente. Cada fuente trae sus propios campos; el seeder solo usa el nombre. */

@@ -1,5 +1,5 @@
-// Cita de la fuente de los datos de alimentos. La licencia de ARGENFOODS pide citar
-// a los autores, a los titulares y la referencia electrónica completa.
+// Cita de las fuentes de los datos de alimentos. La licencia de ARGENFOODS pide citar
+// a los autores, a los titulares y la referencia electrónica completa; la de Open Food Facts (ODbL), nombrar la base y su licencia.
 const FUENTE = {
   nombre: 'ARGENFOODS, Tabla de Composición de Alimentos',
   titular: '© 2024, Universidad Nacional de Luján',
@@ -26,6 +26,11 @@ const FUENTE = {
   ],
 };
 
+const OPEN_FOOD_FACTS = {
+  url: 'https://world.openfoodfacts.org',
+  licencia: 'https://opendatacommons.org/licenses/odbl/1-0/',
+};
+
 /**
  * "conBarraInferior": en la app logueada deja lugar abajo para la barra del celular.
  * En las pantallas sin sesión no hay barra, así que no hace falta.
@@ -38,6 +43,17 @@ export function FuenteDatos({ conBarraInferior = true }: { conBarraInferior?: bo
         <a href={FUENTE.url} target="_blank" rel="noreferrer" className="underline hover:text-slate-600">
           {FUENTE.url}
         </a>
+      </p>
+      <p className="mt-1">
+        Productos envasados: datos de{' '}
+        <a href={OPEN_FOOD_FACTS.url} target="_blank" rel="noreferrer" className="underline hover:text-slate-600">
+          Open Food Facts
+        </a>
+        , disponibles bajo la{' '}
+        <a href={OPEN_FOOD_FACTS.licencia} target="_blank" rel="noreferrer" className="underline hover:text-slate-600">
+          Open Database License
+        </a>
+        . Los cargan voluntarios desde los envases: pueden faltar, estar incompletos o desactualizados.
       </p>
       <details className="mt-1">
         <summary className="cursor-pointer hover:text-slate-600">Fuentes de la tabla</summary>

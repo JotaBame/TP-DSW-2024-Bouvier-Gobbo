@@ -36,7 +36,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 4. Copiar `frontend/.env.example` como `frontend/.env`.
 5. Crear las tablas con las migraciones: `pnpm --filter backend migration:up`
 6. Crear el primer administrador (usa `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`): `pnpm --filter backend admin:create`
-7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades, los alimentos de ARGENFOODS (ver [Datos de alimentos](#datos-de-alimentos)) y dos usuarios, cada uno con sus comidas y la dieta que sigue:
+7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades, los alimentos de ARGENFOODS y los productos envasados de Open Food Facts (ver [Datos de alimentos](#datos-de-alimentos)) y dos usuarios, cada uno con sus comidas y la dieta que sigue:
    * `volumen@bizzfitness.local`, contraseña `Volumen123`: dieta de Volumen, con las mismas comidas todos los días y snacks que cambian según el día.
    * `definicion@bizzfitness.local`, contraseña `Definicion123`: dieta de Definición, con un menú distinto cada día.
 8. Levantar todo, cada uno en su terminal:
@@ -88,6 +88,8 @@ CREATE DATABASE bizz;
 ```
 
 ## Datos de alimentos
+
+Los productos envasados salen de **Open Food Facts** (https://world.openfoodfacts.org), una base colaborativa disponible bajo la [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/); cada dato, bajo la Database Contents License (DbCL). Los cargan voluntarios desde los envases, así que pueden faltar, estar incompletos o desactualizados. Se cargan solo los productos de Argentina con los valores del envase; qué quedó afuera y por qué está en `backend/src/seeders/data/openfoodfacts-informe.md`, y el JSON lo arma `backend/scripts/import-openfoodfacts.py`. Ese JSON es una base derivada de Open Food Facts, así que se comparte bajo la misma licencia (ODbL).
 
 Los alimentos genéricos salen de **ARGENFOODS, Tabla de Composición de Alimentos, © 2024, Universidad Nacional de Luján**: https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm (actualizada el 12/9/2024). Compilación: Sara J. Closa, M.C. de Landeta. Programador y diseño web: Mariano Santinelli.
 
