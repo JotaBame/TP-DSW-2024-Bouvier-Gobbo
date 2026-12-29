@@ -333,9 +333,10 @@ def number(text):
 
 
 def read_rows(paths):
-    """Una fila por código de barras. Si un producto aparece en varios archivos, se queda la fila más completa."""
+    """Una fila por código de barras. Si un producto aparece en varios archivos, se queda la fila más completa.
+    Las filas cuyo código no es un código de barras (algunas exportaciones traen pegado el texto de la página web) se cuentan aparte."""
     csv.field_size_limit(sys.maxsize)
-    rows, total = {}, 0
+    rows, total, not_products = {}, 0, 0
     for path in paths:
         with open(path, encoding='utf-8', newline='') as f:
             first = f.readline()
@@ -344,12 +345,13 @@ def read_rows(paths):
             for row in reader:
                 total += 1
                 code = cell(row, 'code')
-                if not code:
+                if not re.fullmatch(r'\d{4,14}', code):
+                    not_products += 1
                     continue
                 filled = sum(1 for v in row.values() if v and str(v).strip())
                 if code not in rows or filled > rows[code][0]:
                     rows[code] = (filled, row)
-    return {code: row for code, (_, row) in rows.items()}, total
+    return {code: row for code, (_, row) in rows.items()}, total, not_products
 
 
 def existing_types():
@@ -618,11 +620,13 @@ def build(rows):
     return {'fuente': SOURCE, 'nutrientes': nutrients, 'tiposAlimento': out_types}, report, existing
 
 
-def write_report(data, report, total_rows, distinct, existing):
+def write_report(data, report, total_rows, not_products, distinct, existing):
     n_var = sum(len(t['variedades']) for t in data['tiposAlimento'])
     skipped = sum(report['skipped'].values())
     lines = ['# Open Food Facts: informe de la carga', '',
-             f'Se leyeron {total_rows} filas con {distinct} productos distintos. Se cargan {n_var} productos en '
+             f'Se leyeron {total_rows} filas: {distinct} productos distintos y {not_products} filas que no son productos '
+             '(texto de la página web que vino pegado en algunos archivos). '
+             f'Se cargan {n_var} productos en '
              f'{len(data["tiposAlimento"])} tipos de alimento, con {len(data["nutrientes"])} nutrientes.',
              'Este archivo lo arma `backend/scripts/import-openfoodfacts.py`; no se edita a mano.', '',
              f'## Productos que no se cargan ({skipped + len(report["duplicates"])})', '',
@@ -650,10 +654,14 @@ def main():
     paths = [Path(p) for p in sys.argv[1:]]
     if not paths:
         sys.exit(__doc__)
-    rows, total = read_rows(paths)
+    rows, total, not_products = read_rows(paths)
     data, report, existing = build(rows)
     OUT_JSON.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    write_report(data, report, total, len(rows), existing)
+    write_report(data, report, total, not_products, len(rows), existing)
+    not_loaded = sum(report['skipped'].values()) + len(report['duplicates'])
+    n_loaded = sum(len(t['variedades']) for t in data['tiposAlimento'])
+    if n_loaded + not_loaded != len(rows):
+        raise SystemExit(f'Las cuentas no cierran: {n_loaded} cargados + {not_loaded} afuera != {len(rows)} productos.')
     n_var = sum(len(t['variedades']) for t in data['tiposAlimento'])
     print(f'{len(rows)} productos distintos; se cargan {n_var} en {len(data["tiposAlimento"])} tipos, '
           f'con {len(data["nutrientes"])} nutrientes -> {OUT_JSON}')

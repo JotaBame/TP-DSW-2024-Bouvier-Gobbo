@@ -1,13 +1,13 @@
 # Open Food Facts: informe de la carga
 
-Se leyeron 65903 filas con 13050 productos distintos. Se cargan 3471 productos en 165 tipos de alimento, con 65 nutrientes.
+Se leyeron 65903 filas: 12785 productos distintos y 2751 filas que no son productos (texto de la página web que vino pegado en algunos archivos). Se cargan 3471 productos en 165 tipos de alimento, con 65 nutrientes.
 Este archivo lo arma `backend/scripts/import-openfoodfacts.py`; no se edita a mano.
 
-## Productos que no se cargan (9579)
+## Productos que no se cargan (9314)
 
 | Motivo | Productos |
 |---|---|
-| El envase no trae las kcal (o nadie las cargó) | 9284 |
+| El envase no trae las kcal (o nadie las cargó) | 9019 |
 | Sin nombre en español ni en otro idioma con letras latinas | 86 |
 | Porción de menos de 5 g o ml (pasarla a 100 agranda el redondeo del envase) | 55 |
 | Alimento sólido medido en ml (dato mal cargado) | 40 |
