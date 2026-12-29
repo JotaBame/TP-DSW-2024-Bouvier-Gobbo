@@ -55,6 +55,7 @@ Reglas de Negocio:
 * El usuario recibe notificaciones de la pagina cuando es hora de un alimento.
 * El usuario puede buscar comidas filtrando por vegetariano y vegano, por micronutrientes, y por macronutrientes.
 * Cada alimento puede mostrar su valor nutricional por separado
+* Es posible que a un producto le falte información nutricional, o que la misma se encuentre incompleta o desactualizada.
 * El usuario puede copiar una comida o dieta mediante su codigo. 
 * Dieta calcula las kcalDiarias en base a los datos del usuario;
 * En caso que las ComidaDieta no alcanzen o superen el total por un margen mayor al 5%, se advertira al usuario.
