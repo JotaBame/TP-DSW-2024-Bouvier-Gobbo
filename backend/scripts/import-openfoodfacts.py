@@ -18,6 +18,7 @@ Con --api se suman las respuestas de la API que guardó fetch-openfoodfacts.py: 
 producto y la API sí, se usa lo de la API (sus valores "nutriments" son los del envase cada 100 g o 100 ml).
 """
 import argparse
+import glob
 import csv
 import json
 import re
@@ -694,11 +695,23 @@ def write_report(data, report, total_rows, not_products, distinct, existing, api
     OUT_REPORT.write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
+def expand_paths(patterns):
+    """En Windows la consola no expande *.csv, así que se expande acá."""
+    paths = []
+    for pattern in patterns:
+        matches = sorted(glob.glob(pattern))
+        if not matches:
+            sys.exit(f'No hay archivos que coincidan con {pattern}')
+        paths += [Path(m) for m in matches]
+    return paths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('csv', nargs='+', type=Path, help='exportaciones de Open Food Facts (CSV)')
+    parser.add_argument('csv', nargs='+', help='exportaciones de Open Food Facts (CSV); acepta comodines como *.csv')
     parser.add_argument('--api', type=Path, help='respuestas de la API que guardó fetch-openfoodfacts.py')
     args = parser.parse_args()
+    args.csv = expand_paths(args.csv)
     rows, total, not_products = read_rows(args.csv)
     api_used = 0
     if args.api:

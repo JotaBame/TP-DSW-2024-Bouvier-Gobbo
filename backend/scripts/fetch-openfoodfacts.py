@@ -13,8 +13,10 @@ Después se cargan con:
     python backend/scripts/import-openfoodfacts.py <archivos.csv> --api openfoodfacts-api.jsonl
 """
 import argparse
+import glob
 import importlib.util
 import json
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -87,12 +89,24 @@ def fetch(code):
     return 'error: sin respuesta', None
 
 
+def expand_paths(patterns):
+    """En Windows la consola no expande *.csv, así que se expande acá."""
+    paths = []
+    for pattern in patterns:
+        matches = sorted(glob.glob(pattern))
+        if not matches:
+            sys.exit(f'No hay archivos que coincidan con {pattern}')
+        paths += [Path(m) for m in matches]
+    return paths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('csv', nargs='+', type=Path, help='exportaciones de Open Food Facts (CSV)')
+    parser.add_argument('csv', nargs='+', help='exportaciones de Open Food Facts (CSV); acepta comodines como *.csv')
     parser.add_argument('--salida', type=Path, default=Path('openfoodfacts-api.jsonl'), help='archivo donde se guardan las respuestas')
     parser.add_argument('--limite', type=int, default=None, help='cuántos productos pedir en esta corrida (para probar)')
     args = parser.parse_args()
+    args.csv = expand_paths(args.csv)
 
     importer = load_importer()
     done = already_fetched(args.salida)
