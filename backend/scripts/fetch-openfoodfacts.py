@@ -1,16 +1,22 @@
 """Consulta la API de Open Food Facts por los productos de los CSV que no traen kcal y guarda las respuestas.
 
-Open Food Facts permite 15 consultas de productos por minuto desde una misma IP (más rápido puede bloquear la IP),
-así que el script espera 4,1 segundos entre una y otra: unos 9.000 productos llevan alrededor de 10 horas.
-Se puede cortar con Ctrl+C y volver a correr: los productos que ya están en el archivo de salida no se vuelven a pedir
-(salvo los que dieron error).
-Primero pide los que tienen nombre, que son los que más probablemente sean alimentos.
+Pide los productos de a tandas (BATCH_SIZE códigos por consulta, con /api/v2/search?code=...), porque Open Food Facts
+permite solo 10 búsquedas por minuto desde una misma IP y pasarse puede hacer que bloqueen la IP. El script espera
+SECONDS_BETWEEN_REQUESTS entre una consulta y otra y se frena si la API contesta que se pasó del límite.
 
-Uso (necesita Python 3.10+, sin paquetes extra):
-    python backend/scripts/fetch-openfoodfacts.py <archivo.csv> [<archivo.csv> ...] [--salida openfoodfacts-api.jsonl] [--limite 100]
+Open Food Facts pide no usar la API para más de unos cientos de productos, así que por defecto hace una prueba con
+200 productos que tienen nombre (menos de un minuto) y dice cuántos traen kcal. Solo con --todos sigue con el resto
+(unos 9.000 productos, alrededor de 20 minutos).
+Se puede cortar con Ctrl+C y volver a correr: los productos que ya están en el archivo de salida no se vuelven a pedir
+(salvo los que dieron error o no vinieron en la respuesta).
+
+Uso (Python 3.10 o más nuevo, sin paquetes extra; funciona igual en PowerShell, cmd o Linux):
+    python backend/scripts/fetch-openfoodfacts.py "carpeta/*.csv"            (prueba con 200)
+    python backend/scripts/fetch-openfoodfacts.py "carpeta/*.csv" --todos    (todos)
+    Opcional: --salida openfoodfacts-api.jsonl (dónde guardar las respuestas)
 
 Después se cargan con:
-    python backend/scripts/import-openfoodfacts.py <archivos.csv> --api openfoodfacts-api.jsonl
+    python backend/scripts/import-openfoodfacts.py "carpeta/*.csv" --api openfoodfacts-api.jsonl
 """
 import argparse
 import glob
@@ -19,18 +25,25 @@ import json
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-API_URL = 'https://world.openfoodfacts.org/api/v2/product/{code}.json?fields={fields}'
+SEARCH_URL = 'https://world.openfoodfacts.org/api/v2/search'
 FIELDS = ['code', 'product_name', 'product_name_es', 'generic_name_es', 'brands', 'quantity', 'serving_size',
           'categories_tags', 'labels_tags', 'allergens_tags', 'ingredients_text_es', 'nutrition_data_per', 'nutriments']
 # Open Food Facts pide que cada programa se identifique con un User-Agent propio.
 USER_AGENT = 'BizzFitness - TP DSW UTN - script de carga de alimentos - 1.0'
-SECONDS_BETWEEN_REQUESTS = 4.1   # 15 por minuto, con margen
-WAIT_WHEN_LIMITED = 120          # si la API contesta 429 o 503, espera esto y reintenta
+BATCH_SIZE = 50                  # códigos por consulta; la documentación no da un máximo
+RETRY_BATCH_SIZE = 10            # los que no vinieron se vuelven a pedir de a menos
+SECONDS_BETWEEN_REQUESTS = 6.5   # Open Food Facts permite 10 búsquedas por minuto
+TRIAL_SIZE = 200
 MAX_RETRIES = 3
+
+
+class RateLimited(Exception):
+    """La API dijo que nos pasamos del límite: hay que frenar, no reintentar."""
 
 
 def load_importer():
@@ -43,7 +56,7 @@ def load_importer():
 
 
 def codes_without_kcal(importer, csv_paths):
-    """Códigos de los productos que el CSV no trae con kcal del envase: primero los que tienen nombre."""
+    """Códigos de los productos que el CSV no trae con kcal del envase: (con nombre, sin nombre)."""
     rows, _, _ = importer.read_rows(csv_paths)
     named, unnamed = [], []
     for code, row in rows.items():
@@ -51,7 +64,7 @@ def codes_without_kcal(importer, csv_paths):
         if parsed or not reason.startswith('El envase no trae'):
             continue
         (named if importer.product_name(row) else unnamed).append(code)
-    return named + unnamed
+    return named, unnamed
 
 
 def already_fetched(output):
@@ -62,31 +75,37 @@ def already_fetched(output):
         return {e['code'] for e in map(json.loads, filter(str.strip, f)) if not e['estado'].startswith('error')}
 
 
-def fetch(code):
-    """(estado, producto o None). Estado: 'encontrado', 'no existe' o 'error: ...'."""
-    url = API_URL.format(code=code, fields=','.join(FIELDS))
-    request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+def fetch_batch(codes):
+    """{código: producto} de los que vinieron en la respuesta. Levanta RateLimited si la API pide frenar."""
+    query = urllib.parse.urlencode({'code': ','.join(codes), 'fields': ','.join(FIELDS), 'page_size': len(codes)})
+    request = urllib.request.Request(f'{SEARCH_URL}?{query}', headers={'User-Agent': USER_AGENT})
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
+            with urllib.request.urlopen(request, timeout=60) as response:
                 data = json.load(response)
-            if data.get('status') == 1 and data.get('product'):
-                return 'encontrado', data['product']
-            return 'no existe', None
+            break
         except urllib.error.HTTPError as error:
-            if error.code == 404:
-                return 'no existe', None
-            if error.code in (429, 503) and attempt < MAX_RETRIES:
-                print(f'  La API pidió esperar (HTTP {error.code}); sigo en {WAIT_WHEN_LIMITED} s.')
-                time.sleep(WAIT_WHEN_LIMITED)
-                continue
-            return f'error: HTTP {error.code}', None
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-            if attempt < MAX_RETRIES:
-                time.sleep(SECONDS_BETWEEN_REQUESTS * 2)
-                continue
-            return f'error: {error}', None
-    return 'error: sin respuesta', None
+            if error.code in (403, 429, 503):
+                raise RateLimited(f'La API contestó HTTP {error.code} (límite de consultas o acceso bloqueado).') from error
+            if attempt == MAX_RETRIES:
+                raise
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+            if attempt == MAX_RETRIES:
+                raise
+        time.sleep(SECONDS_BETWEEN_REQUESTS * 2)
+    found = {}
+    for product in data.get('products') or []:
+        code = str(product.get('code') or '')
+        for asked in codes:
+            # La API puede devolver el código sin los ceros de adelante.
+            if code == asked or code.lstrip('0') == asked.lstrip('0'):
+                found[asked] = product
+    return found
+
+
+def has_kcal(product):
+    nutriments = (product or {}).get('nutriments') or {}
+    return 'energy-kcal_100g' in nutriments or 'energy-kj_100g' in nutriments
 
 
 def expand_paths(patterns):
@@ -104,32 +123,45 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('csv', nargs='+', help='exportaciones de Open Food Facts (CSV); acepta comodines como *.csv')
     parser.add_argument('--salida', type=Path, default=Path('openfoodfacts-api.jsonl'), help='archivo donde se guardan las respuestas')
-    parser.add_argument('--limite', type=int, default=None, help='cuántos productos pedir en esta corrida (para probar)')
+    parser.add_argument('--todos', action='store_true', help=f'pedir todos los productos, no solo la prueba de {TRIAL_SIZE}')
     args = parser.parse_args()
-    args.csv = expand_paths(args.csv)
 
     importer = load_importer()
     done = already_fetched(args.salida)
-    pending = [code for code in codes_without_kcal(importer, args.csv) if code not in done]
-    if args.limite is not None:
-        pending = pending[:args.limite]
-    hours = len(pending) * SECONDS_BETWEEN_REQUESTS / 3600
-    print(f'{len(done)} productos ya consultados; faltan {len(pending)} (unas {hours:.1f} horas). Ctrl+C para cortar y seguir otro día.')
+    named, unnamed = codes_without_kcal(importer, expand_paths(args.csv))
+    pending = [code for code in named + unnamed if code not in done]
+    if not args.todos:
+        pending = [code for code in named if code not in done][:TRIAL_SIZE]
+    batches = [pending[i:i + BATCH_SIZE] for i in range(0, len(pending), BATCH_SIZE)]
+    minutes = len(batches) * SECONDS_BETWEEN_REQUESTS / 60
+    print(f'{len(done)} productos ya consultados; ahora se piden {len(pending)} en {len(batches)} consultas (unos {minutes:.0f} minutos).')
 
-    found = 0
+    asked = with_kcal = 0
     with open(args.salida, 'a', encoding='utf-8') as out:
-        for index, code in enumerate(pending, 1):
-            status, product = fetch(code)
-            nutriments = (product or {}).get('nutriments') or {}
-            has_kcal = any(k in nutriments for k in ('energy-kcal_100g', 'energy_100g', 'energy-kj_100g'))
-            found += has_kcal
+        def save(code, status, product):
             out.write(json.dumps({'code': code, 'estado': status, 'consultado': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                                   'producto': product}, ensure_ascii=False) + '\n')
             out.flush()
-            if index % 50 == 0 or index == len(pending):
-                print(f'{index}/{len(pending)} consultados; {found} traen kcal.')
-            time.sleep(SECONDS_BETWEEN_REQUESTS)
-    print(f'Listo: {found} de {len(pending)} traen kcal. Respuestas en {args.salida}.')
+
+        try:
+            for index, batch in enumerate(batches, 1):
+                found = fetch_batch(batch)
+                time.sleep(SECONDS_BETWEEN_REQUESTS)
+                missing = [code for code in batch if code not in found]
+                for retry in [missing[i:i + RETRY_BATCH_SIZE] for i in range(0, len(missing), RETRY_BATCH_SIZE)]:
+                    found.update(fetch_batch(retry))
+                    time.sleep(SECONDS_BETWEEN_REQUESTS)
+                for code in batch:
+                    product = found.get(code)
+                    save(code, 'encontrado' if product else 'error: no vino en la respuesta', product)
+                    asked += 1
+                    with_kcal += has_kcal(product)
+                print(f'{index}/{len(batches)} consultas: {asked} productos, {with_kcal} traen kcal.')
+        except RateLimited as error:
+            sys.exit(f'{error}\nMe freno para no hacer que bloqueen tu IP. Lo pedido quedó guardado; probá de nuevo en un rato.')
+    print(f'Listo: {with_kcal} de {asked} productos traen kcal que el CSV no tenía. Respuestas en {args.salida}.')
+    if not args.todos:
+        print('Era la prueba. Para pedir el resto, agregá --todos.')
 
 
 if __name__ == '__main__':
