@@ -62,4 +62,8 @@ Me di cuenta de la importancia de la documentación y elegí llevarla al día.
 
 ## 28/12/2026
 * Mergeé el PR #9.
-* Hoy termino la documentación, y después arranco con la siguiente iteración del sistema.
+* Pedí que la documentación de la API se genere desde el código, con una página para probar cada ruta, y aprobé el plan (PR #11, abierto).
+* Decidí sumar Open Food Facts a la base de alimentos. Bajé los productos de Argentina en 9 archivos y saqué los que tenían el título en árabe: quedaron 13.072 distintos, y 3.656 traen la información nutricional del envase.
+* Agregué una regla de negocio: a un producto le puede faltar información nutricional, o puede estar incompleta o desactualizada.
+* Definí que los productos en ml tengan sus propios tipos, y que los que no tienen una categoría clara queden afuera o en una categoría genérica.
+* Plan: terminar la documentación y después arrancar con la siguiente iteración del sistema.
