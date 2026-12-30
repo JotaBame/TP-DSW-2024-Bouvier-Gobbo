@@ -46,11 +46,18 @@ const firmaDelDia = (filas: FilaComidaDieta[], dia: DiaSemana) =>
     .sort()
     .join(',');
 
-/** El nombre que se usa si no se escribe uno: "Dieta 1", "Dieta 2"... el primero que no tenga otra dieta. */
-function nombreGenerico(usados: string[]): string {
-  const nombres = new Set(usados.map((n) => n.trim().toLowerCase()));
+/** Los nombres que pone el backend a una dieta sin objetivo. */
+const NOMBRE_GENERICO = /^Dieta \d+$/;
+
+/**
+ * El nombre que le va a poner el backend si no se escribe uno (misma regla que dieta.controller.ts):
+ * "Dieta N" con el primer N que no use otra dieta. Al editar, si ya tenía un nombre así, lo conserva.
+ */
+function nombreGenerico(usados: string[], actual?: string): string {
+  if (actual && NOMBRE_GENERICO.test(actual)) return actual;
+  const nombres = new Set(usados);
   let n = 1;
-  while (nombres.has(`dieta ${n}`)) n++;
+  while (nombres.has(`Dieta ${n}`)) n++;
   return `Dieta ${n}`;
 }
 
@@ -96,8 +103,10 @@ export function DietaFormPage() {
   // Las calorías diarias con el peso objetivo que se está escribiendo (sin peso cargado, el backend usa el objetivo).
   const objetivo = Number(pesoObjetivo);
   const kcalObjetivo = usuario && objetivo > 0 ? kcalDiarias(usuario, usuario.peso ?? objetivo, objetivo, hoyLocal()) : null;
-  const otrasDietas = (misDietas.datos ?? []).filter((d) => String(d.id) !== id).map((d) => d.objetivoDieta);
-  const nombreSiVacio = nombreGenerico(otrasDietas);
+  const nombreSiVacio = nombreGenerico(
+    (misDietas.datos ?? []).map((d) => d.objetivoDieta),
+    dieta.datos?.objetivoDieta,
+  );
   const sinUsar = comidasDieta.filter((c) => !filas.some((f) => f.comidaId === c));
 
   function agregarComida() {
@@ -161,7 +170,8 @@ export function DietaFormPage() {
     setGuardando(true);
     const datos = {
       pesoObjetivo: Number(pesoObjetivo),
-      objetivoDieta: objetivoDieta.trim() || nombreSiVacio,
+      // Vacío: el backend le pone "Dieta 1", "Dieta 2"...
+      objetivoDieta: objetivoDieta.trim(),
       duracionEnDias: duracion === '' ? null : Number(duracion),
       // Las comidas sin día no se mandan: así salen de la dieta.
       comidas: filas.map(({ id: idComidaDieta, comidaId, diaSemana, horario }) => ({ id: idComidaDieta, comidaId, diaSemana, horario })),
@@ -387,6 +397,8 @@ interface PropsDia {
 function DiaDeLaDieta({ dia, filas, abierto, onAlternar, comidasDieta, comidaPorId, detalles, kcalObjetivo, onAgregar, onHorario, onSacar, onCopiar }: PropsDia) {
   const [comidaId, setComidaId] = useState('');
   const [horario, setHorario] = useState(HORARIO_INICIAL);
+  // No puede haber dos comidas el mismo día a la misma hora.
+  const horarioOcupado = filas.some((f) => f.horario === horario);
   const calorias = filas.reduce((t, f) => t + (comidaPorId.get(f.comidaId)?.calorias ?? 0), 0);
   const fuera = kcalObjetivo !== null && filas.length > 0 && fueraDeMargen(calorias, kcalObjetivo);
   const nutrientes = useMemo(() => {
@@ -473,7 +485,7 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, comidasDieta, comidaPor
               <Boton
                 variante="secundario"
                 icono={<Plus className="size-4" />}
-                disabled={!comidaId}
+                disabled={!comidaId || horarioOcupado}
                 onClick={() => {
                   onAgregar(Number(comidaId), horario);
                   setComidaId('');
@@ -481,6 +493,7 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, comidasDieta, comidaPor
               >
                 Agregar al {NOMBRE_DIA[dia].toLowerCase()}
               </Boton>
+              {horarioOcupado && <p className="w-full text-xs text-amber-700">A las {horario} ya hay una comida este día. Elegí otro horario.</p>}
             </div>
           )}
 

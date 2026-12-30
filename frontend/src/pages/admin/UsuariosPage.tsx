@@ -2,7 +2,8 @@
 // Cualquier usuario puede ser admin además de usar la app. Dar o sacar el permiso pide confirmar,
 // y nadie puede sacárselo a sí mismo.
 import { useState, type FormEvent } from 'react';
-import { Plus, Save, Shield, ShieldOff, Trash2, Users, X } from 'lucide-react';
+import { Link } from 'react-router';
+import { ClipboardList, Plus, Save, Shield, ShieldOff, Trash2, Users, X } from 'lucide-react';
 import { usuariosServicio } from '../../api/servicios';
 import { useSesion } from '../../auth/SesionContext';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
@@ -157,6 +158,14 @@ export function UsuariosPage() {
                     <Shield className="mr-1 size-3" /> Admin
                   </Insignia>
                 )}
+                <Link
+                  to={`/admin/usuarios/${u.id}/dietas`}
+                  aria-label={`Ver las dietas de ${u.nombres}`}
+                  title="Ver sus dietas"
+                  className="rounded-lg p-2 text-slate-400 hover:bg-marca-50 hover:text-marca-700"
+                >
+                  <ClipboardList className="size-4" />
+                </Link>
                 <button
                   type="button"
                   disabled={u.id === yo?.id}

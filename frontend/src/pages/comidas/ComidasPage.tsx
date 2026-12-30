@@ -9,6 +9,7 @@ import { CopiarPorCodigo } from '../../components/CopiarPorCodigo';
 import { useAvisos } from '../../components/ui/Avisos';
 import { BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
+import { AvisoAlimentosModificados } from '../../components/AvisoAlimentosModificados';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { FILTRO_VACIO, FiltrosNutricionales } from '../../components/FiltrosNutricionales';
 import { formatearKcal } from '../../lib/formato';
@@ -39,9 +40,13 @@ export function ComidasPage() {
           <>
             <CopiarPorCodigo
               que="comida"
-              copiar={async (codigo) => (await comidasServicio.copiar(codigo)).id}
-              alCopiar={(id) => {
+              copiar={async (codigo) => {
+                const { datos, mensaje } = await comidasServicio.copiar(codigo);
+                return { id: datos.id, mensaje };
+              }}
+              alCopiar={(id, mensaje) => {
                 avisar('exito', 'Comida importada.');
+                if (mensaje) avisar('advertencia', mensaje);
                 navegar(`/comidas/${id}`);
               }}
             />
@@ -51,6 +56,7 @@ export function ComidasPage() {
           </>
         }
       />
+      <AvisoAlimentosModificados />
       {/* Sin ninguna comida no hay nada que buscar: los filtros aparecen cuando hay al menos una. */}
       {(hayFiltros || (datos?.length ?? 0) > 0) && <FiltrosNutricionales valores={filtro} onCambio={setFiltro} placeholder="Nombre de la comida" />}
 
@@ -90,6 +96,7 @@ export function ComidasPage() {
                         <TriangleAlert className="mr-1 size-3" /> Tiene un alimento que ya no está
                       </Insignia>
                     )}
+                    {c.tieneAlimentosModificados && <Insignia tono="azul">Cambió un alimento</Insignia>}
                   </div>
                 </Tarjeta>
               </Link>

@@ -20,6 +20,7 @@ import { CalendarioPage } from './pages/calendario/CalendarioPage';
 import { HistorialPage } from './pages/historial/HistorialPage';
 import { PerfilPage } from './pages/perfil/PerfilPage';
 import { NutrientesPage } from './pages/admin/NutrientesPage';
+import { DietasDeUsuarioPage } from './pages/admin/DietasDeUsuarioPage';
 import { UsuariosPage } from './pages/admin/UsuariosPage';
 
 /** Sin sesión, la invitación a entrar; con sesión, el día de su dieta (también para los admins). */
@@ -54,6 +55,7 @@ export function App() {
                   <Route path="alimentos/nuevo" element={<NuevoTipoAlimentoPage />} />
                   <Route path="admin/nutrientes" element={<NutrientesPage />} />
                   <Route path="admin/usuarios" element={<UsuariosPage />} />
+                  <Route path="admin/usuarios/:id/dietas" element={<DietasDeUsuarioPage />} />
                 </Route>
               </Route>
             </Route>

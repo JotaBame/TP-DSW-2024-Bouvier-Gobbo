@@ -23,7 +23,8 @@ export interface FilaTipo {
   porcionReferencia: number;
   esVegano: boolean;
   esVegetariano: boolean;
-  activo: boolean;
+  /** Solo lo ve el admin: el alimento, o todas sus variedades encontradas, están dadas de baja. */
+  dadoDeBaja: boolean;
   variedades: number;
   kcalMinima: number | null;
   kcalMaxima: number | null;
@@ -43,16 +44,18 @@ export function useBusquedaAlimentos({ verDadosDeBaja = false }: { verDadosDeBaj
   const filtro = { nombre, vegano: vegano || undefined, vegetariano: vegetariano || undefined, incluirInactivos: verDadosDeBaja || undefined };
   const idNutriente = buscando && nutriente ? Number(nutriente) : undefined;
   const variedades = useCarga(
-    () => (buscando ? alimentosServicio.listar({ ...filtro, nutriente: idNutriente }) : Promise.resolve([])),
+    () => (buscando ? alimentosServicio.listar({ ...filtro, nutriente: idNutriente }) : Promise.resolve({ datos: [], hayMas: false })),
     [buscando, JSON.stringify(filtro), idNutriente],
   );
   // Los alimentos que coinciden por nombre aunque todavía no tengan variedades.
   const tipos = useCarga(() => (buscando && !idNutriente ? tiposAlimentoServicio.listar(filtro) : Promise.resolve([])), [buscando, JSON.stringify(filtro), idNutriente]);
 
   const filas = useMemo(() => {
-    const porTipo = agruparPorTipo(variedades.datos ?? []);
+    const porTipo = agruparPorTipo(variedades.datos?.datos ?? []);
     for (const t of tipos.datos ?? []) {
-      if (!porTipo.has(t.id)) porTipo.set(t.id, { ...t, variedades: 0, kcalMinima: null, kcalMaxima: null, orden: Number.MAX_SAFE_INTEGER });
+      if (!porTipo.has(t.id)) {
+        porTipo.set(t.id, { ...t, dadoDeBaja: t.activo === false, variedades: 0, kcalMinima: null, kcalMaxima: null, orden: Number.MAX_SAFE_INTEGER });
+      }
     }
     const lista = [...porTipo.values()];
     const sentido = ascendente ? 1 : -1;
@@ -74,6 +77,8 @@ export function useBusquedaAlimentos({ verDadosDeBaja = false }: { verDadosDeBaj
     porNutriente: idNutriente !== undefined,
     buscando,
     filas,
+    /** Quedaron variedades afuera: hay que escribir algo más preciso. */
+    hayMas: variedades.datos?.hayMas ?? false,
     cargando: buscando && ((variedades.cargando && !variedades.datos) || (tipos.cargando && !tipos.datos)),
     actualizando: variedades.cargando,
     error: variedades.error ?? tipos.error,
@@ -95,7 +100,7 @@ function agruparPorTipo(variedades: AlimentoResumen[]): Map<number, FilaTipo> {
         porcionReferencia: v.porcionReferencia,
         esVegano: v.esVegano,
         esVegetariano: v.esVegetariano,
-        activo: v.activo,
+        dadoDeBaja: v.activo === false,
         variedades: 1,
         kcalMinima: v.kcalPor100g,
         kcalMaxima: v.kcalPor100g,
@@ -105,8 +110,8 @@ function agruparPorTipo(variedades: AlimentoResumen[]): Map<number, FilaTipo> {
       f.variedades++;
       f.kcalMinima = Math.min(f.kcalMinima ?? v.kcalPor100g, v.kcalPor100g);
       f.kcalMaxima = Math.max(f.kcalMaxima ?? v.kcalPor100g, v.kcalPor100g);
-      // Un alimento está activo si alguna de sus variedades lo está.
-      f.activo ||= v.activo;
+      // Se ve dado de baja solo si todas sus variedades lo están.
+      f.dadoDeBaja &&= v.activo === false;
     }
   });
   return filas;
@@ -187,11 +192,17 @@ export function ContenidoFilaTipo({ fila: f }: { fila: FilaTipo }) {
             </Insignia>
           ) : null}
           {f.unidadMedida === 'unidad' && <Insignia>{textoPorcion(f.unidadMedida, f.porcionReferencia)}</Insignia>}
-          {!f.activo && <Insignia tono="rojo">Dado de baja</Insignia>}
+          {f.dadoDeBaja && <Insignia tono="rojo">Dado de baja</Insignia>}
         </div>
         <p className="text-sm text-slate-500">{kcal}</p>
       </div>
       {f.variedades > 1 && <span className="shrink-0 text-xs text-slate-500">{f.variedades} variedades</span>}
     </>
   );
+}
+
+/** Cuando la búsqueda trae más de lo que se muestra. */
+export function AvisoHayMas({ busqueda }: { busqueda: BusquedaAlimentos }) {
+  if (!busqueda.hayMas) return null;
+  return <p className="mt-3 px-1 text-center text-sm text-slate-500">Hay más alimentos con ese nombre. Escribí algo más preciso para encontrarlos.</p>;
 }

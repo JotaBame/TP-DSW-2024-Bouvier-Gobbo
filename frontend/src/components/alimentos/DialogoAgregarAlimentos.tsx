@@ -9,7 +9,7 @@ import { conMayuscula } from '../../lib/texto';
 import { Boton } from '../ui/Boton';
 import { Cargando } from '../ui/Cargando';
 import { EstadoVacio, MensajeError } from '../ui/Tarjeta';
-import { ContenidoFilaTipo, FiltrosBusqueda, useBusquedaAlimentos } from './BusquedaAlimentos';
+import { AvisoHayMas, ContenidoFilaTipo, FiltrosBusqueda, useBusquedaAlimentos } from './BusquedaAlimentos';
 
 interface Props {
   abierto: boolean;
@@ -87,6 +87,7 @@ export function DialogoAgregarAlimentos({ abierto, yaAgregados, onAgregar, onCer
                 ))}
               </ul>
             )}
+            <AvisoHayMas busqueda={busqueda} />
           </>
         ) : (
           <Variedades idTipo={idTipo} yaAgregados={yaAgregados} onAgregar={onAgregar} onVolver={() => setIdTipo(null)} />
@@ -124,7 +125,8 @@ function Variedades({ idTipo, yaAgregados, onAgregar, onVolver }: { idTipo: numb
           <p className="mb-3 text-sm text-slate-500">Porción de referencia: {textoPorcion(tipo.unidadMedida, tipo.porcionReferencia)}. Elegí las variedades.</p>
           <ul className="divide-y divide-slate-100 overflow-hidden rounded-tarjeta bg-white shadow-sm ring-1 ring-slate-200/70">
             {tipo.alimentos
-              .filter((v) => v.activo)
+              // Al admin le llegan también las dadas de baja: no se pueden agregar a una comida.
+              .filter((v) => v.activo !== false)
               .sort((a, b) => a.variedad.localeCompare(b.variedad, 'es'))
               .map((v) => {
                 const agregado = yaAgregados.has(v.id);

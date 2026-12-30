@@ -6,7 +6,6 @@ import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, ChevronDown, Leaf, Pencil, 
 import { alimentosServicio, tiposAlimentoServicio } from '../../api/servicios';
 import { useSesion } from '../../auth/SesionContext';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
-import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { FormTipoAlimento } from '../../components/alimentos/FormTipoAlimento';
 import { FormVariedad, type ValoresVariedad } from '../../components/alimentos/FormVariedad';
 import { useAvisos } from '../../components/ui/Avisos';
@@ -38,7 +37,6 @@ export function TipoAlimentoPage() {
   const esAdmin = usuario?.esAdmin ?? false;
   const avisar = useAvisos();
   const { datos, error, cargando, recargar } = useCarga(() => cargar(id), [id]);
-  const { conConfirmacion, dialogoConfirmacion } = useConfirmacion();
   const [edicion, setEdicion] = useState<Edicion>(null);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
@@ -48,15 +46,16 @@ export function TipoAlimentoPage() {
   if (cargando && !datos) return <Cargando />;
   if (error) return <MensajeError mensaje={error} onReintentar={recargar} />;
   const { tipo, variedades: todas } = datos!;
-  const visibles = esAdmin ? todas : todas.filter((v) => v.activo);
+  // A quien no es admin el backend ya le manda solo las variedades activas.
+  const visibles = todas;
   const variedades = visibles.filter((v) => normalizar(v.variedad).includes(normalizar(buscarVariedad)));
 
-  async function guardar(accion: (confirmar: boolean) => Promise<unknown>, exito: string) {
+  // Solo el admin guarda. No se le pide confirmación: a quienes tienen el alimento en una comida les llega un aviso.
+  async function guardar(accion: () => Promise<unknown>, exito: string) {
     setGuardando(true);
     setErrores({});
     try {
-      const resultado = await conConfirmacion(accion);
-      if (resultado.cancelado) return;
+      await accion();
       avisar('exito', exito);
       setEdicion(null);
       await recargar();
@@ -68,12 +67,12 @@ export function TipoAlimentoPage() {
     }
   }
 
-  const guardarTipo = (d: DatosTipoAlimento) => guardar((confirmar) => tiposAlimentoServicio.modificar(tipo.id, d, confirmar), 'Alimento guardado.');
+  const guardarTipo = (d: DatosTipoAlimento) => guardar(() => tiposAlimentoServicio.modificar(tipo.id, d), 'Alimento guardado.');
   const guardarVariedad = (v: ValoresVariedad, idVariedad?: number) =>
     guardar(
-      (confirmar) =>
+      () =>
         idVariedad
-          ? alimentosServicio.modificar(idVariedad, { tipoAlimentoId: tipo.id, ...v }, confirmar)
+          ? alimentosServicio.modificar(idVariedad, { tipoAlimentoId: tipo.id, ...v })
           : alimentosServicio.crear({ tipoAlimentoId: tipo.id, ...v }),
       'Variedad guardada.',
     );
@@ -142,14 +141,14 @@ export function TipoAlimentoPage() {
                   <Leaf className="mr-1 size-3" /> Vegetariano
                 </Insignia>
               ) : null}
-              {!tipo.activo && <Insignia tono="rojo">Dado de baja</Insignia>}
+              {tipo.activo === false && <Insignia tono="rojo">Dado de baja</Insignia>}
             </>
           }
           descripcion={`Medido en ${NOMBRE_UNIDAD[tipo.unidadMedida]} · porción de referencia: ${textoPorcion(tipo.unidadMedida, tipo.porcionReferencia)}`}
           acciones={
             esAdmin && (
               <>
-                {tipo.activo ? (
+                {tipo.activo !== false ? (
                   <>
                     <Boton variante="secundario" icono={<Pencil className="size-4" />} onClick={() => setEdicion({ tipo: 'alimento' })}>
                       Editar
@@ -184,7 +183,7 @@ export function TipoAlimentoPage() {
             />
           </div>
         )}
-        {esAdmin && tipo.activo && edicion?.tipo !== 'nueva' && (
+        {esAdmin && tipo.activo !== false && edicion?.tipo !== 'nueva' && (
           <Boton tamanio="sm" icono={<Plus className="size-4" />} onClick={() => { setErrores({}); setEdicion({ tipo: 'nueva' }); }}>
             Agregar variedad
           </Boton>
@@ -242,7 +241,6 @@ export function TipoAlimentoPage() {
           ? 'Si alguna comida la usa, se da de baja en vez de borrarse, y esas comidas avisan que conviene cambiarla.'
           : 'Se borra con todas sus variedades. Si alguna comida usa una de ellas, se da de baja en vez de borrarse.'}
       </Dialogo>
-      {dialogoConfirmacion}
     </>
   );
 }
@@ -277,11 +275,11 @@ function TarjetaVariedad({
   const ordenarPor = (columna: Columna) => setOrden((o) => ({ columna, ascendente: o.columna === columna ? !o.ascendente : columna === 'nombre' }));
 
   return (
-    <Tarjeta className={`overflow-hidden ${v.activo ? '' : 'opacity-70'}`}>
+    <Tarjeta className={`overflow-hidden ${v.activo === false ? 'opacity-70' : ''}`}>
       <div className="flex items-start justify-between gap-3 p-5 pb-4">
         <div>
           <p className="font-medium text-slate-900">
-            {conMayuscula(v.variedad)} {!v.activo && <Insignia tono="rojo">Dada de baja</Insignia>}
+            {conMayuscula(v.variedad)} {v.activo === false && <Insignia tono="rojo">Dada de baja</Insignia>}
           </p>
           <p className="mt-2 inline-flex flex-wrap items-baseline gap-x-2 rounded-lg bg-marca-50 px-2.5 py-1 font-semibold text-marca-800 ring-1 ring-marca-200">
             <span className="text-lg">
@@ -294,7 +292,7 @@ function TarjetaVariedad({
         </div>
         {esAdmin && (
           <div className="flex shrink-0 gap-1">
-            {v.activo ? (
+            {v.activo !== false ? (
               <>
                 <Boton variante="fantasma" tamanio="sm" aria-label={`Editar ${v.variedad}`} onClick={onEditar}>
                   <Pencil className="size-4" />
@@ -304,7 +302,7 @@ function TarjetaVariedad({
                 </Boton>
               </>
             ) : (
-              tipo.activo && (
+              tipo.activo !== false && (
                 <Boton variante="fantasma" tamanio="sm" icono={<RotateCcw className="size-4" />} onClick={onReactivar}>
                   Reactivar
                 </Boton>

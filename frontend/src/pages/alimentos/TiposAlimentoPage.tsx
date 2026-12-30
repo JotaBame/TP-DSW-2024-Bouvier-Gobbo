@@ -7,7 +7,7 @@ import { Link } from 'react-router';
 import { ChevronRight, Plus, Search } from 'lucide-react';
 import { useSesion } from '../../auth/SesionContext';
 import { BotonArriba } from '../../components/BotonArriba';
-import { ContenidoFilaTipo, FiltrosBusqueda, useBusquedaAlimentos } from '../../components/alimentos/BusquedaAlimentos';
+import { AvisoHayMas, ContenidoFilaTipo, FiltrosBusqueda, useBusquedaAlimentos } from '../../components/alimentos/BusquedaAlimentos';
 import { BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { Casilla } from '../../components/ui/Campo';
@@ -54,15 +54,17 @@ export function TiposAlimentoPage() {
         <>
           <p className="mb-2 px-1 text-sm text-slate-600">
             {filas.length} {filas.length === 1 ? 'alimento' : 'alimentos'}
+            {busqueda.hayMas && ' (y hay más)'}
           </p>
           <Tarjeta className={`divide-y divide-slate-100 overflow-hidden ${busqueda.actualizando ? 'opacity-60' : ''}`}>
             {filas.map((f) => (
-              <Link key={f.id} to={`/alimentos/${f.id}`} className={`group flex items-center gap-3 px-4 py-3 transition hover:bg-marca-50/60 ${f.activo ? '' : 'opacity-60'}`}>
+              <Link key={f.id} to={`/alimentos/${f.id}`} className={`group flex items-center gap-3 px-4 py-3 transition hover:bg-marca-50/60 ${f.dadoDeBaja ? 'opacity-60' : ''}`}>
                 <ContenidoFilaTipo fila={f} />
                 <ChevronRight className="size-4 shrink-0 text-slate-300 group-hover:text-marca-600" />
               </Link>
             ))}
           </Tarjeta>
+          <AvisoHayMas busqueda={busqueda} />
         </>
       )}
       <BotonArriba />

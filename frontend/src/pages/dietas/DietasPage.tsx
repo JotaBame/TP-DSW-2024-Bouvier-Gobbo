@@ -11,6 +11,7 @@ import { useAvisos } from '../../components/ui/Avisos';
 import { Boton, BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { Dialogo } from '../../components/ui/Dialogo';
+import { AvisoAlimentosModificados } from '../../components/AvisoAlimentosModificados';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { formatearFecha, formatearNumero } from '../../lib/formato';
 import type { DietaResumen } from '../../models';
@@ -65,9 +66,13 @@ export function DietasPage() {
           <>
             <CopiarPorCodigo
               que="dieta"
-              copiar={async (codigo) => (await dietasServicio.copiar(codigo)).id}
-              alCopiar={(id) => {
+              copiar={async (codigo) => {
+                const { datos, mensaje } = await dietasServicio.copiar(codigo);
+                return { id: datos.id, mensaje };
+              }}
+              alCopiar={(id, mensaje) => {
                 avisar('exito', 'Dieta importada con sus comidas.');
+                if (mensaje) avisar('advertencia', mensaje);
                 navegar(`/dietas/${id}`);
               }}
             />
@@ -77,6 +82,7 @@ export function DietasPage() {
           </>
         }
       />
+      <AvisoAlimentosModificados />
       {error && <MensajeError mensaje={error} onReintentar={recargar} />}
       {cargando && !datos && <Cargando />}
       {datos?.length === 0 && (

@@ -3,6 +3,7 @@
 // van sin confirmar; si la API pide confirmación (ver lib/confirmacion.ts) se repiten con confirmar = true.
 import { api } from './cliente';
 import type {
+  AvisoAlimentosModificados,
   Alimento,
   AlimentoResumen,
   Comida,
@@ -73,8 +74,7 @@ export const tiposAlimentoServicio = {
   listar: (filtro: FiltroTiposAlimento = {}) => api.get<TipoAlimentoResumen[]>('/api/tipos-alimento', { ...filtro }),
   obtener: (id: number) => api.get<TipoAlimento>(`/api/tipos-alimento/${id}`),
   crear: (datos: DatosTipoAlimento) => api.post<TipoAlimento>('/api/tipos-alimento', datos),
-  modificar: (id: number, datos: DatosTipoAlimento, confirmar = false) =>
-    api.put<TipoAlimento>(`/api/tipos-alimento/${id}`, datos, conConfirmar(confirmar)),
+  modificar: (id: number, datos: DatosTipoAlimento) => api.put<TipoAlimento>(`/api/tipos-alimento/${id}`, datos),
   /** Devuelve undefined si se borró, o el tipo si se dio de baja porque alguna comida usa sus variedades. */
   eliminar: (id: number) => api.delete<TipoAlimento | undefined>(`/api/tipos-alimento/${id}`),
   reactivar: (id: number) => api.post<TipoAlimento>(`/api/tipos-alimento/${id}/reactivar`),
@@ -90,10 +90,14 @@ export interface FiltroAlimentos {
 }
 
 export const alimentosServicio = {
-  listar: (filtro: FiltroAlimentos = {}) => api.get<AlimentoResumen[]>('/api/alimentos', { ...filtro }),
+  /** Sin un nombre de 2 letras o más (o un tipo) no trae nada. Trae hasta 50; "hayMas" avisa si quedaron afuera. */
+  listar: async (filtro: FiltroAlimentos = {}) => {
+    const { datos, hayMas = false } = await api.getCompleto<AlimentoResumen[]>('/api/alimentos', { ...filtro });
+    return { datos, hayMas };
+  },
   obtener: (id: number) => api.get<Alimento>(`/api/alimentos/${id}`),
   crear: (datos: DatosAlimento) => api.post<Alimento>('/api/alimentos', datos),
-  modificar: (id: number, datos: DatosAlimento, confirmar = false) => api.put<Alimento>(`/api/alimentos/${id}`, datos, conConfirmar(confirmar)),
+  modificar: (id: number, datos: DatosAlimento) => api.put<Alimento>(`/api/alimentos/${id}`, datos),
   /** Devuelve undefined si se borró, o el alimento si se dio de baja porque lo usan comidas. */
   eliminar: (id: number) => api.delete<AlimentoResumen | undefined>(`/api/alimentos/${id}`),
   reactivar: (id: number) => api.post<Alimento>(`/api/alimentos/${id}/reactivar`),
@@ -112,8 +116,10 @@ export const comidasServicio = {
   crear: (datos: DatosComida) => api.post<Comida>('/api/comidas', datos),
   modificar: (id: number, datos: DatosComida, confirmar = false) => api.put<Comida>(`/api/comidas/${id}`, datos, conConfirmar(confirmar)),
   eliminar: (id: number) => api.delete(`/api/comidas/${id}`),
-  /** Copia cualquier comida por su código, como comida propia. */
-  copiar: (codigo: string) => api.post<Comida>('/api/comidas/copiar', { codigo }),
+  /** Arma una comida propia con un código, aunque la original ya no exista. "mensaje": los alimentos que no se pudieron copiar. */
+  copiar: (codigo: string) => api.postCompleto<Comida>('/api/comidas/copiar', { codigo }),
+  /** Cuántos alimentos de sus comidas cambió el admin, y en qué comidas. */
+  avisos: () => api.get<AvisoAlimentosModificados>('/api/comidas/avisos'),
 };
 
 export const dietasServicio = {
@@ -126,8 +132,11 @@ export const dietasServicio = {
   crear: (datos: DatosDieta) => api.post<Dieta>('/api/dietas', datos),
   modificar: (id: number, datos: DatosDieta, confirmar = false) => api.put<Dieta>(`/api/dietas/${id}`, datos, conConfirmar(confirmar)),
   eliminar: (id: number, confirmar = false) => api.delete(`/api/dietas/${id}`, conConfirmar(confirmar)),
-  /** Copia cualquier dieta por su código, con sus comidas, como propias. */
-  copiar: (codigo: string) => api.post<Dieta>('/api/dietas/copiar', { codigo }),
+  /** Arma una dieta propia, con sus comidas, a partir de un código. "mensaje": los alimentos que no se pudieron copiar. */
+  copiar: (codigo: string) => api.postCompleto<Dieta>('/api/dietas/copiar', { codigo }),
+  /** Para el admin: las dietas de un usuario, solo para mirarlas. */
+  listarDeUsuario: (idUsuario: number) => api.get<DietaResumen[]>(`/api/usuarios/${idUsuario}/dietas`),
+  obtenerDeUsuario: (idUsuario: number, idDieta: number, dia?: DiaSemana) => api.get<Dieta>(`/api/usuarios/${idUsuario}/dietas/${idDieta}`, { dia }),
 };
 
 export const seguimientoServicio = {

@@ -4,7 +4,7 @@
 // ve lo que aporta cada alimento y el total de calorías y nutrientes, con la misma cuenta que el backend.
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, ChevronDown, Plus, RotateCcw, Save, Trash2, TriangleAlert, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Info, Plus, RotateCcw, Save, Trash2, TriangleAlert, X } from 'lucide-react';
 import { alimentosServicio, comidasServicio } from '../../api/servicios';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
@@ -21,7 +21,7 @@ import { gramosDe, kcalDe, UNIDADES_MAXIMAS_POR_COMIDA } from '../../lib/caloria
 import { erroresPorCampo } from '../../lib/errores';
 import { abreviaturaUnidad, formatearKcal, formatearNumero, textoBase } from '../../lib/formato';
 import { conMayuscula } from '../../lib/texto';
-import type { Alimento } from '../../models';
+import type { Alimento, AlimentoDeComida, Comida } from '../../models';
 
 /** kcalPor100g y cantidadPor100g se refieren a 100 g (o 100 ml). */
 const BASE_GRAMOS = 100;
@@ -34,38 +34,96 @@ const redondear = (n: number) => Math.round(n * 100) / 100;
  * Un alimento dentro del formulario, con su detalle (para los nutrientes). Los valores quedan como
  * texto mientras se escriben. En los alimentos por unidad "porcion" no se usa y "porciones" son las unidades.
  */
+/** Lo que hace falta de un alimento para las cuentas. Una ficha completa (Alimento) también sirve. */
+type AlimentoEnFila = Omit<Alimento, 'nutrientes'> & { nutrientes: { id: number; nombre: string; unidadMedida: string; cantidadPor100g: number }[] };
+
 interface Fila {
-  alimento: Alimento;
+  alimento: AlimentoEnFila;
   porcion: string;
   porciones: string;
+  /** Dado de baja por el admin: se sugiere cambiarlo. */
+  dadoDeBaja: boolean;
+  /** El admin cambió su valor nutricional desde la última vez que se abrió la comida. */
+  modificado: boolean;
+  /** Sin la ficha del alimento (dado de baja): las cuentas salen de lo que trae la comida. */
+  sinFicha: boolean;
 }
 
-const porUnidad = (a: Alimento) => a.unidadMedida === 'unidad';
+const porUnidad = (a: AlimentoEnFila) => a.unidadMedida === 'unidad';
 /** Lo que se guarda: unidades, o tamaño × cantidad de porciones en g o ml. */
 const cantidadDe = (f: Fila) => (porUnidad(f.alimento) ? Number(f.porciones) || 0 : redondear((Number(f.porcion) || 0) * (Number(f.porciones) || 0)));
 const kcalDeFila = (f: Fila) => kcalDe(f.alimento, cantidadDe(f));
 
 /** Una fila nueva: 1 unidad o 1 porción de referencia. */
 function filaNueva(alimento: Alimento): Fila {
-  return { alimento, porcion: String(alimento.porcionReferencia), porciones: '1' };
+  return { alimento, porcion: String(alimento.porcionReferencia), porciones: '1', dadoDeBaja: false, modificado: false, sinFicha: false };
+}
+
+/**
+ * La ficha de un alimento dado de baja solo la ve el admin. Para los demás se arma con lo que trae la
+ * comida: las calorías y los nutrientes de la cantidad guardada, llevados a 100 g (o a 1 unidad).
+ * Alcanza para que las cuentas den igual si se cambia la cantidad.
+ */
+function alimentoDesdeComida(a: AlimentoDeComida): AlimentoEnFila {
+  const porUnidad = a.unidadMedida === 'unidad';
+  // Por unidad, se toma 1 unidad = 100 "g" para que kcalDe(1 unidad) = kcalPor100g.
+  const porcionReferencia = porUnidad ? BASE_GRAMOS : a.cantidadAlimento;
+  const factor = porUnidad ? 1 / a.cantidadAlimento : BASE_GRAMOS / a.cantidadAlimento;
+  return {
+    id: a.alimentoId,
+    tipoAlimentoId: a.tipoAlimentoId,
+    nombre: a.nombre,
+    variedad: a.variedad,
+    unidadMedida: a.unidadMedida,
+    porcionReferencia,
+    kcalPor100g: a.calorias * factor,
+    kcalPorPorcion: a.calorias,
+    esVegano: a.esVegano,
+    esVegetariano: a.esVegetariano,
+    nutrientes: a.nutrientes.map((n) => ({ id: n.id, nombre: n.nombre, unidadMedida: n.unidadMedida, cantidadPor100g: n.cantidad * factor })),
+  };
 }
 
 /**
  * Una fila a partir de lo guardado (un solo total). Se muestra con la porción del alimento; si el
  * total no da una cantidad de porciones con 2 decimales, queda como una porción de ese total.
  */
-function filaGuardada(alimento: Alimento, cantidad: number): Fila {
-  if (porUnidad(alimento)) return { alimento, porcion: String(alimento.porcionReferencia), porciones: String(cantidad) };
+function filaGuardada(guardado: AlimentoDeComida, ficha: Alimento | null): Fila {
+  const alimento = ficha ?? alimentoDesdeComida(guardado);
+  const cantidad = guardado.cantidadAlimento;
+  const marcas = { dadoDeBaja: !guardado.activo, modificado: guardado.alimentoModificado, sinFicha: ficha === null };
+  if (porUnidad(alimento)) return { alimento, porcion: String(alimento.porcionReferencia), porciones: String(cantidad), ...marcas };
   const porciones = cantidad / alimento.porcionReferencia;
   return Math.abs(redondear(porciones) * alimento.porcionReferencia - cantidad) < 1e-6
-    ? { alimento, porcion: String(alimento.porcionReferencia), porciones: String(redondear(porciones)) }
-    : { alimento, porcion: String(cantidad), porciones: '1' };
+    ? { alimento, porcion: String(alimento.porcionReferencia), porciones: String(redondear(porciones)), ...marcas }
+    : { alimento, porcion: String(cantidad), porciones: '1', ...marcas };
 }
 
 /** Los nutrientes que aporta una fila: cantidadPor100g × gramos / 100. */
 function nutrientesDeFila(f: Fila) {
   const gramos = gramosDe(f.alimento, cantidadDe(f));
   return f.alimento.nutrientes.map((n) => ({ ...n, cantidad: (n.cantidadPor100g * gramos) / BASE_GRAMOS }));
+}
+
+/** Cargas en curso, por id de comida. */
+const enCurso = new Map<number, Promise<{ comida: Comida; detalles: (Alimento | null)[] }>>();
+
+/**
+ * Trae la comida y la ficha de cada alimento. Abrir la comida apaga en el backend el aviso de alimentos
+ * modificados, así que si se pide dos veces seguidas (React lo hace en desarrollo) la segunda ya no lo
+ * traería: mientras una carga está en curso, otro pedido de la misma comida usa esa misma.
+ */
+function cargarUnaVez(id: number) {
+  const previa = enCurso.get(id);
+  if (previa) return previa;
+  const carga = (async () => {
+    const comida = await comidasServicio.obtener(id);
+    // La ficha de un alimento dado de baja solo la ve el admin: para los demás queda null.
+    const detalles = await Promise.all(comida.alimentos.map((a) => (a.activo ? alimentosServicio.obtener(a.alimentoId).catch(() => null) : Promise.resolve(null))));
+    return { comida, detalles };
+  })().finally(() => enCurso.delete(id));
+  enCurso.set(id, carga);
+  return carga;
 }
 
 export function ComidaFormPage() {
@@ -85,12 +143,7 @@ export function ComidaFormPage() {
   const [agregando, setAgregando] = useState(false);
 
   // Al editar se trae la comida y el detalle de cada alimento (kcal, porción y nutrientes).
-  const existente = useCarga(async () => {
-    if (esNueva) return null;
-    const comida = await comidasServicio.obtener(Number(id));
-    const detalles = await Promise.all(comida.alimentos.map((a) => alimentosServicio.obtener(a.alimentoId)));
-    return { comida, detalles };
-  }, [id]);
+  const existente = useCarga(() => (esNueva ? Promise.resolve(null) : cargarUnaVez(Number(id))), [id]);
 
   /** Vuelve a lo que está guardado. */
   function deshacer() {
@@ -98,7 +151,7 @@ export function ComidaFormPage() {
     const { comida, detalles } = existente.datos;
     setNombre(comida.nombre);
     setDescripcion(comida.descripcion);
-    setFilas(comida.alimentos.map((a, i) => filaGuardada(detalles[i], a.cantidadAlimento)));
+    setFilas(comida.alimentos.map((a, i) => filaGuardada(a, detalles[i])));
     setErrores({});
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -173,7 +226,8 @@ export function ComidaFormPage() {
 
   if (existente.cargando) return <Cargando />;
   if (existente.error) return <MensajeError mensaje={existente.error} onReintentar={existente.recargar} />;
-  const dadosDeBaja = filas.filter((f) => !f.alimento.activo);
+  const dadosDeBaja = filas.filter((f) => f.dadoDeBaja);
+  const modificados = filas.filter((f) => f.modificado);
   const comida = existente.datos?.comida;
 
   return (
@@ -207,6 +261,16 @@ export function ComidaFormPage() {
           <p>
             Ya no está {dadosDeBaja.map((f) => `${f.alimento.nombre} (${f.alimento.variedad})`).join(', ')}. Te sugerimos cambiarlo por otro alimento: si lo
             sacás, no lo vas a poder volver a agregar.
+          </p>
+        </div>
+      )}
+
+      {modificados.length > 0 && (
+        <div role="status" className="mb-6 flex gap-3 rounded-xl bg-sky-50 p-4 text-sm text-sky-900 ring-1 ring-sky-200">
+          <Info className="size-5 shrink-0" />
+          <p>
+            Cambió el valor nutricional de {modificados.map((f) => `${f.alimento.nombre} (${f.alimento.variedad})`).join(', ')}. Revisá las calorías y los nutrientes de esta
+            comida.
           </p>
         </div>
       )}
@@ -314,11 +378,13 @@ function FilaAlimento({ fila, onCambio, onSacar }: { fila: Fila; onCambio: (camb
           <ChevronDown className={`size-4 shrink-0 text-slate-400 transition group-hover:text-slate-700 ${abierta ? 'rotate-180' : ''}`} />
           <span className="min-w-0">
             <span className="block truncate font-medium text-slate-900">
-              {a.nombre} {!a.activo && <Insignia tono="ambar">Ya no está</Insignia>}
+              {a.nombre} {fila.dadoDeBaja && <Insignia tono="ambar">Ya no está</Insignia>} {fila.modificado && <Insignia tono="azul">Cambió</Insignia>}
             </span>
             <span className="block truncate text-xs text-slate-500">
-              {conMayuscula(a.variedad)} · {formatearNumero(a.kcalPor100g)} kcal {textoBase(a.unidadMedida)}
-              {porUnidad(a) && ` · 1 unidad = ${formatearNumero(a.porcionReferencia)} g`}
+              {conMayuscula(a.variedad)}
+              {/* Sin la ficha (dado de baja) no se sabe lo que pesa una unidad ni la porción: no se muestra. */}
+              {!fila.sinFicha && ` · ${formatearNumero(a.kcalPor100g)} kcal ${textoBase(a.unidadMedida)}`}
+              {!fila.sinFicha && porUnidad(a) && ` · 1 unidad = ${formatearNumero(a.porcionReferencia)} g`}
             </span>
           </span>
         </button>
