@@ -232,7 +232,7 @@
   {
    "nombre": "Aceite de canola",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -255,7 +255,7 @@
   {
    "nombre": "Aceite de girasol",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -306,7 +306,7 @@
   {
    "nombre": "Aceite de maíz",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -380,7 +380,7 @@
   {
    "nombre": "Aceite de uva",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -403,7 +403,7 @@
   {
    "nombre": "Aceite mezcla",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -440,7 +440,7 @@
   {
    "nombre": "Aceituna de monte",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -469,7 +469,7 @@
   {
    "nombre": "Aceituna verde",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -729,7 +729,7 @@
   {
    "nombre": "Amaranto",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 45,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -990,7 +990,7 @@
   {
    "nombre": "Ananá enlatado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1258,7 +1258,7 @@
   {
    "nombre": "Arroz",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1314,7 +1314,7 @@
   {
    "nombre": "Arveja",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1456,7 +1456,7 @@
   {
    "nombre": "Avellana",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1488,7 +1488,7 @@
   {
    "nombre": "Avena",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1668,8 +1668,8 @@
   },
   {
    "nombre": "Berenjena",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 250,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1768,7 +1768,7 @@
   {
    "nombre": "Bizcochos",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -2056,7 +2056,7 @@
   {
    "nombre": "Caballa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -2188,7 +2188,7 @@
   {
    "nombre": "Castaña de Pará",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2256,7 +2256,7 @@
   {
    "nombre": "Cebada",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 45,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2330,8 +2330,8 @@
   },
   {
    "nombre": "Cebolla blanca",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 120,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2381,7 +2381,7 @@
   {
    "nombre": "Centeno",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2754,7 +2754,7 @@
   {
    "nombre": "Chocolatín",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 25,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -2786,7 +2786,7 @@
   {
    "nombre": "Ciruela",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2856,6 +2856,48 @@
      "argenfoods": {
       "grupo": "Frutas",
       "numero": 124
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Clara de huevo",
+   "unidadMedida": "unidad",
+   "porcionReferencia": 35,
+   "esVegetariano": true,
+   "esVegano": false,
+   "variedades": [
+    {
+     "variedad": "Huevo de gallina, clara, cocido",
+     "kcalPor100g": 54,
+     "nutrientes": {
+      "Agua": 86.8,
+      "Proteínas": 12.8,
+      "Grasas": 0.3,
+      "Cenizas": 0.1
+     },
+     "argenfoods": {
+      "grupo": "Huevo",
+      "numero": 347
+     }
+    },
+    {
+     "variedad": "Huevo de gallina, clara, cruda",
+     "kcalPor100g": 48,
+     "nutrientes": {
+      "Agua": 87.1,
+      "Proteínas": 11.6,
+      "Grasas": 0.2,
+      "Cenizas": 1.1,
+      "Sodio": 186.0,
+      "Potasio": 142.0,
+      "Calcio": 10.0,
+      "Fósforo": 28.0,
+      "Hierro": 0.9
+     },
+     "argenfoods": {
+      "grupo": "Huevo",
+      "numero": 345
      }
     }
    ]
@@ -3199,8 +3241,8 @@
   },
   {
    "nombre": "Damasco",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -3333,7 +3375,7 @@
   {
    "nombre": "Dulce de batata",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -3362,7 +3404,7 @@
   {
    "nombre": "Dulce de leche",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -3484,7 +3526,7 @@
   {
    "nombre": "Durazno",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 150,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -3677,7 +3719,7 @@
   {
    "nombre": "Fideos",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 80,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -3734,7 +3776,7 @@
   {
    "nombre": "Galletitas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -3779,6 +3821,150 @@
      }
     },
     {
+     "variedad": "Trigo, galletitas de agua \"Express\"",
+     "kcalPor100g": 442,
+     "nutrientes": {
+      "Agua": 5.1,
+      "Proteínas": 13.5,
+      "Grasas": 15.5,
+      "Carbohidratos totales": 62.0,
+      "Cenizas": 3.9,
+      "Sodio": 323.0,
+      "Potasio": 99.0,
+      "Calcio": 44.0,
+      "Fósforo": 174.0,
+      "Hierro": 0.9
+     },
+     "argenfoods": {
+      "grupo": "Cereales",
+      "numero": 24
+     }
+    },
+    {
+     "variedad": "Trigo, galletitas de agua \"Traviata\"",
+     "kcalPor100g": 437,
+     "nutrientes": {
+      "Agua": 3.7,
+      "Proteínas": 12.2,
+      "Grasas": 13.1,
+      "Carbohidratos totales": 67.6,
+      "Cenizas": 3.4,
+      "Sodio": 640.0,
+      "Potasio": 52.0,
+      "Calcio": 51.0,
+      "Fósforo": 117.0,
+      "Hierro": 3.7
+     },
+     "argenfoods": {
+      "grupo": "Cereales",
+      "numero": 25
+     }
+    },
+    {
+     "variedad": "Trigo, galletitas de harina blanca",
+     "kcalPor100g": 410,
+     "nutrientes": {
+      "Agua": 6.0,
+      "Proteínas": 12.2,
+      "Grasas": 11.6,
+      "Carbohidratos": 64.2,
+      "Fibra": 4.7,
+      "Cenizas": 1.3,
+      "Sodio": 141.0,
+      "Potasio": 160.0,
+      "Calcio": 18.0,
+      "Fósforo": 59.0,
+      "Hierro": 1.7,
+      "Zinc": 2.2
+     },
+     "argenfoods": {
+      "grupo": "Cereales",
+      "numero": 26
+     }
+    },
+    {
+     "variedad": "Trigo, galletitas de harina integral",
+     "kcalPor100g": 411,
+     "nutrientes": {
+      "Agua": 5.4,
+      "Proteínas": 10.6,
+      "Grasas": 15.8,
+      "Carbohidratos": 56.5,
+      "Fibra": 9.8,
+      "Cenizas": 1.9,
+      "Sodio": 141.0,
+      "Potasio": 182.0,
+      "Calcio": 19.0,
+      "Fósforo": 200.0,
+      "Hierro": 2.0,
+      "Zinc": 2.2
+     },
+     "argenfoods": {
+      "grupo": "Cereales",
+      "numero": 27
+     }
+    },
+    {
+     "variedad": "Trigo, galletitas dulces \"Manón\"",
+     "kcalPor100g": 417,
+     "nutrientes": {
+      "Agua": 3.0,
+      "Proteínas": 8.5,
+      "Grasas": 10.1,
+      "Carbohidratos totales": 73.0,
+      "Cenizas": 5.4,
+      "Sodio": 233.0,
+      "Potasio": 41.0,
+      "Calcio": 42.0,
+      "Fósforo": 111.0,
+      "Hierro": 1.0
+     },
+     "argenfoods": {
+      "grupo": "Cereales",
+      "numero": 28
+     }
+    },
+    {
+     "variedad": "Trigo, galletitas dulces \"Minue\"",
+     "kcalPor100g": 419,
+     "nutrientes": {
+      "Agua": 6.2,
+      "Proteínas": 8.2,
+      "Grasas": 13.1,
+      "Carbohidratos totales": 67.0,
+      "Cenizas": 5.5,
+      "Sodio": 209.0,
+      "Potasio": 97.0,
+      "Calcio": 40.0,
+      "Fósforo": 180.0,
+      "Hierro": 1.8
+     },
+     "argenfoods": {
+      "grupo": "Cereales",
+      "numero": 29
+     }
+    },
+    {
+     "variedad": "Trigo, galletitas oblea \"Opera\"",
+     "kcalPor100g": 442,
+     "nutrientes": {
+      "Agua": 12.0,
+      "Proteínas": 4.9,
+      "Grasas": 21.1,
+      "Carbohidratos totales": 58.0,
+      "Cenizas": 4.0,
+      "Sodio": 208.0,
+      "Potasio": 43.0,
+      "Calcio": 46.0,
+      "Fósforo": 128.0,
+      "Hierro": 1.8
+     },
+     "argenfoods": {
+      "grupo": "Cereales",
+      "numero": 30
+     }
+    },
+    {
      "variedad": "Trigo, grisines",
      "kcalPor100g": 342,
      "nutrientes": {
@@ -3803,7 +3989,7 @@
   {
    "nombre": "Garbanzo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -3887,7 +4073,7 @@
   {
    "nombre": "Grasa de cerdo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 10,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -3908,7 +4094,7 @@
   {
    "nombre": "Grasa vacuna",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 10,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -3958,7 +4144,7 @@
   {
    "nombre": "Habas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4079,44 +4265,11 @@
   },
   {
    "nombre": "Huevo de gallina",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
-    {
-     "variedad": "clara, cocido",
-     "kcalPor100g": 54,
-     "nutrientes": {
-      "Agua": 86.8,
-      "Proteínas": 12.8,
-      "Grasas": 0.3,
-      "Cenizas": 0.1
-     },
-     "argenfoods": {
-      "grupo": "Huevo",
-      "numero": 347
-     }
-    },
-    {
-     "variedad": "clara, cruda",
-     "kcalPor100g": 48,
-     "nutrientes": {
-      "Agua": 87.1,
-      "Proteínas": 11.6,
-      "Grasas": 0.2,
-      "Cenizas": 1.1,
-      "Sodio": 186.0,
-      "Potasio": 142.0,
-      "Calcio": 10.0,
-      "Fósforo": 28.0,
-      "Hierro": 0.9
-     },
-     "argenfoods": {
-      "grupo": "Huevo",
-      "numero": 345
-     }
-    },
     {
      "variedad": "entero, crudo",
      "kcalPor100g": 156,
@@ -4181,33 +4334,13 @@
       "grupo": "Huevo",
       "numero": 349
      }
-    },
-    {
-     "variedad": "yema, cruda",
-     "kcalPor100g": 325,
-     "nutrientes": {
-      "Agua": 52.1,
-      "Proteínas": 16.6,
-      "Grasas": 28.7,
-      "Cenizas": 2.6,
-      "Colesterol": 1315.0,
-      "Sodio": 65.0,
-      "Potasio": 114.0,
-      "Calcio": 109.0,
-      "Fósforo": 510.0,
-      "Hierro": 5.9
-     },
-     "argenfoods": {
-      "grupo": "Huevo",
-      "numero": 346
-     }
     }
    ]
   },
   {
    "nombre": "Jamón cocido",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -4336,14 +4469,14 @@
    ]
   },
   {
-   "nombre": "Leche",
+   "nombre": "Leche condensada",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
     {
-     "variedad": "condensada, Nestlé",
+     "variedad": "Leche, condensada, Nestlé",
      "kcalPor100g": 328,
      "nutrientes": {
       "Agua": 23.6,
@@ -4362,7 +4495,7 @@
   {
    "nombre": "Leche de burra",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -4385,7 +4518,7 @@
   {
    "nombre": "Leche de cabra",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -4414,7 +4547,7 @@
   {
    "nombre": "Leche de oveja",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -4442,7 +4575,7 @@
   {
    "nombre": "Leche de vaca",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -4487,7 +4620,7 @@
   {
    "nombre": "Leche de vaca parcialm. descremada",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -4517,7 +4650,7 @@
   {
    "nombre": "Leche en polvo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 25,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -4678,7 +4811,7 @@
   {
    "nombre": "Lenteja",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4766,7 +4899,7 @@
   {
    "nombre": "Lomo ahumado de cerdo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -4794,7 +4927,7 @@
   {
    "nombre": "Lupino andino",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4833,7 +4966,7 @@
   {
    "nombre": "Maiz",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5026,7 +5159,7 @@
   {
    "nombre": "Maiz amarillo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5071,7 +5204,7 @@
   {
    "nombre": "Manteca",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 10,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -5151,7 +5284,7 @@
   {
    "nombre": "Maní",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5206,7 +5339,7 @@
   {
    "nombre": "Margarina",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 10,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -5317,7 +5450,7 @@
   {
    "nombre": "Mayonesa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 12,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -5563,7 +5696,7 @@
   {
    "nombre": "Mermelada",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5804,7 +5937,7 @@
   {
    "nombre": "Mortadela",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -5896,7 +6029,7 @@
   {
    "nombre": "Nuez",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5985,7 +6118,7 @@
   {
    "nombre": "Pan",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6242,7 +6375,7 @@
   {
    "nombre": "Papa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -6339,7 +6472,7 @@
   {
    "nombre": "Pastrón",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6640,8 +6773,8 @@
   },
   {
    "nombre": "Pepino",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 150,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -6834,7 +6967,7 @@
   {
    "nombre": "Pistacho",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7059,8 +7192,8 @@
   },
   {
    "nombre": "Pomelo",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 230,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7091,7 +7224,7 @@
   {
    "nombre": "Poroto",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7147,7 +7280,7 @@
   {
    "nombre": "Poroto Alubia",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7174,7 +7307,7 @@
   {
    "nombre": "Poroto Carioca",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7201,7 +7334,7 @@
   {
    "nombre": "Poroto Colorado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7228,7 +7361,7 @@
   {
    "nombre": "Poroto Grand Berry",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7255,7 +7388,7 @@
   {
    "nombre": "Poroto Great Northern",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7282,7 +7415,7 @@
   {
    "nombre": "Poroto Negro",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7309,7 +7442,7 @@
   {
    "nombre": "Poroto Novy Bean",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7336,7 +7469,7 @@
   {
    "nombre": "Poroto Oval",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7363,7 +7496,7 @@
   {
    "nombre": "Poroto Pallares",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7389,7 +7522,7 @@
   {
    "nombre": "Poroto Small Red",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7449,7 +7582,7 @@
   {
    "nombre": "Queso",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -8022,7 +8155,7 @@
   {
    "nombre": "Queso crema",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -8050,7 +8183,7 @@
   {
    "nombre": "Quinua",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 45,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8181,8 +8314,8 @@
   },
   {
    "nombre": "Remolacha",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 80,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8304,7 +8437,7 @@
   {
    "nombre": "Ricota",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -8383,7 +8516,7 @@
   {
    "nombre": "Salame",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -8411,7 +8544,7 @@
   {
    "nombre": "Salchicha tipo Viena",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -8583,7 +8716,7 @@
   {
    "nombre": "Soja",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8614,7 +8747,7 @@
   {
    "nombre": "Soja FT11",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8987,7 +9120,7 @@
   {
    "nombre": "Tapioca",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -9143,154 +9276,10 @@
   {
    "nombre": "Trigo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
-    {
-     "variedad": "galletitas de agua \"Express\"",
-     "kcalPor100g": 442,
-     "nutrientes": {
-      "Agua": 5.1,
-      "Proteínas": 13.5,
-      "Grasas": 15.5,
-      "Carbohidratos totales": 62.0,
-      "Cenizas": 3.9,
-      "Sodio": 323.0,
-      "Potasio": 99.0,
-      "Calcio": 44.0,
-      "Fósforo": 174.0,
-      "Hierro": 0.9
-     },
-     "argenfoods": {
-      "grupo": "Cereales",
-      "numero": 24
-     }
-    },
-    {
-     "variedad": "galletitas de agua \"Traviata\"",
-     "kcalPor100g": 437,
-     "nutrientes": {
-      "Agua": 3.7,
-      "Proteínas": 12.2,
-      "Grasas": 13.1,
-      "Carbohidratos totales": 67.6,
-      "Cenizas": 3.4,
-      "Sodio": 640.0,
-      "Potasio": 52.0,
-      "Calcio": 51.0,
-      "Fósforo": 117.0,
-      "Hierro": 3.7
-     },
-     "argenfoods": {
-      "grupo": "Cereales",
-      "numero": 25
-     }
-    },
-    {
-     "variedad": "galletitas de harina blanca",
-     "kcalPor100g": 410,
-     "nutrientes": {
-      "Agua": 6.0,
-      "Proteínas": 12.2,
-      "Grasas": 11.6,
-      "Carbohidratos": 64.2,
-      "Fibra": 4.7,
-      "Cenizas": 1.3,
-      "Sodio": 141.0,
-      "Potasio": 160.0,
-      "Calcio": 18.0,
-      "Fósforo": 59.0,
-      "Hierro": 1.7,
-      "Zinc": 2.2
-     },
-     "argenfoods": {
-      "grupo": "Cereales",
-      "numero": 26
-     }
-    },
-    {
-     "variedad": "galletitas de harina integral",
-     "kcalPor100g": 411,
-     "nutrientes": {
-      "Agua": 5.4,
-      "Proteínas": 10.6,
-      "Grasas": 15.8,
-      "Carbohidratos": 56.5,
-      "Fibra": 9.8,
-      "Cenizas": 1.9,
-      "Sodio": 141.0,
-      "Potasio": 182.0,
-      "Calcio": 19.0,
-      "Fósforo": 200.0,
-      "Hierro": 2.0,
-      "Zinc": 2.2
-     },
-     "argenfoods": {
-      "grupo": "Cereales",
-      "numero": 27
-     }
-    },
-    {
-     "variedad": "galletitas dulces \"Manón\"",
-     "kcalPor100g": 417,
-     "nutrientes": {
-      "Agua": 3.0,
-      "Proteínas": 8.5,
-      "Grasas": 10.1,
-      "Carbohidratos totales": 73.0,
-      "Cenizas": 5.4,
-      "Sodio": 233.0,
-      "Potasio": 41.0,
-      "Calcio": 42.0,
-      "Fósforo": 111.0,
-      "Hierro": 1.0
-     },
-     "argenfoods": {
-      "grupo": "Cereales",
-      "numero": 28
-     }
-    },
-    {
-     "variedad": "galletitas dulces \"Minue\"",
-     "kcalPor100g": 419,
-     "nutrientes": {
-      "Agua": 6.2,
-      "Proteínas": 8.2,
-      "Grasas": 13.1,
-      "Carbohidratos totales": 67.0,
-      "Cenizas": 5.5,
-      "Sodio": 209.0,
-      "Potasio": 97.0,
-      "Calcio": 40.0,
-      "Fósforo": 180.0,
-      "Hierro": 1.8
-     },
-     "argenfoods": {
-      "grupo": "Cereales",
-      "numero": 29
-     }
-    },
-    {
-     "variedad": "galletitas oblea \"Opera\"",
-     "kcalPor100g": 442,
-     "nutrientes": {
-      "Agua": 12.0,
-      "Proteínas": 4.9,
-      "Grasas": 21.1,
-      "Carbohidratos totales": 58.0,
-      "Cenizas": 4.0,
-      "Sodio": 208.0,
-      "Potasio": 43.0,
-      "Calcio": 46.0,
-      "Fósforo": 128.0,
-      "Hierro": 1.8
-     },
-     "argenfoods": {
-      "grupo": "Cereales",
-      "numero": 30
-     }
-    },
     {
      "variedad": "grano entero, crudo",
      "kcalPor100g": 347,
@@ -10926,9 +10915,38 @@
    ]
   },
   {
+   "nombre": "Yema de huevo",
+   "unidadMedida": "unidad",
+   "porcionReferencia": 15,
+   "esVegetariano": true,
+   "esVegano": false,
+   "variedades": [
+    {
+     "variedad": "Huevo de gallina, yema, cruda",
+     "kcalPor100g": 325,
+     "nutrientes": {
+      "Agua": 52.1,
+      "Proteínas": 16.6,
+      "Grasas": 28.7,
+      "Cenizas": 2.6,
+      "Colesterol": 1315.0,
+      "Sodio": 65.0,
+      "Potasio": 114.0,
+      "Calcio": 109.0,
+      "Fósforo": 510.0,
+      "Hierro": 5.9
+     },
+     "argenfoods": {
+      "grupo": "Huevo",
+      "numero": 346
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Yogur",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -11160,8 +11178,8 @@
   },
   {
    "nombre": "Zapallito",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 180,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -11208,7 +11226,7 @@
   {
    "nombre": "Zapallo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 150,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [

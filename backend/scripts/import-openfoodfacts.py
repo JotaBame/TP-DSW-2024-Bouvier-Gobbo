@@ -32,6 +32,7 @@ OUT_JSON = ROOT / 'src' / 'seeders' / 'data' / 'openfoodfacts.json'
 OUT_REPORT = ROOT / 'src' / 'seeders' / 'data' / 'openfoodfacts-informe.md'
 ARGENFOODS_JSON = ROOT / 'src' / 'seeders' / 'data' / 'argenfoods.json'
 DEMO_DATA = ROOT / 'src' / 'seeders' / 'datos-demo.ts'
+PORTIONS = Path(__file__).with_name('reference-portions.json')
 
 SOURCE = {
     'nombre': 'Open Food Facts',
@@ -236,7 +237,7 @@ TYPE_RULES = [
     ('Dulce de batata', None, 'vegano', 'sweet-potato-pastes', r'dulce de batata'),
     ('Dulce de membrillo', None, 'vegano', 'quince-pastes', r'dulce de membrillo|membrillo'),
     ('Miel', None, 'vegetariano', 'honeys', r'^miel\b'),
-    ('Edulcorante', 'Edulcorante', 'vegano', 'tabletop-sweeteners artificial-sugar-substitutes sweeteners', r'edulcorante|stevia|sucralosa|hileret|chuker|equalsweet'),
+    ('Edulcorante', 'Edulcorante líquido', 'vegano', 'tabletop-sweeteners artificial-sugar-substitutes sweeteners', r'edulcorante|stevia|sucralosa|hileret|chuker|equalsweet'),
     ('Azúcar', None, 'vegano', 'sugars', r'^azucar'),
     # Snacks, frutos secos y semillas
     ('Mantequilla de maní', None, 'vegano', 'peanut-butters pure-peanut-butters', r'(mantequilla|pasta|manteca|crema) de mani'),
@@ -259,7 +260,7 @@ TYPE_RULES = [
     ('Soja', None, 'vegano', 'soy-beans soybeans', r'^soja\b|porotos de soja'),
     ('Hummus', None, 'vegano', 'hummus', r'hummus'),
     ('Choclo', None, 'vegano', 'canned-sweet-corn sweet-corn', r'choclo'),
-    ('Tomate', None, 'vegano', 'tomato-purees canned-tomatoes tomato-pastes peeled-tomatoes', r'pure de tomate|tomates? (perita|triturad|pelad|en lata)'),
+    ('Tomate envasado', None, 'vegano', 'tomato-purees canned-tomatoes tomato-pastes peeled-tomatoes', r'pure de tomate|tomates? (perita|triturad|pelad|en lata)'),
     ('Salsa de tomate', None, 'vegano', 'tomato-sauces pasta-sauces', r'salsa (de tomate|pomarola|filetto|napolitana|lista)|pomarola|filetto'),
     ('Legumbres en conserva', None, 'vegano', 'canned-legumes legumes', r'legumbres'),
     ('Verduras en conserva', None, 'vegano', 'canned-vegetables canned-plant-based-foods', r'en conserva'),
@@ -393,22 +394,35 @@ def api_rows(path):
     return rows
 
 
+def load_portions():
+    """Unidad y porción por tipo (reference-portions.json), con la fuente de cada valor."""
+    return json.loads(PORTIONS.read_text(encoding='utf-8'))
+
+
+def base_type(type_name):
+    """El tipo sin "(no apto vegetarianos)" ni "(no apto veganos)": comparte unidad y porción con el original."""
+    return re.sub(r' \(no apto (vegetarianos|veganos)\)$', '', type_name)
+
+
 def existing_types():
-    """Tipos que ya cargan el catálogo demo y ARGENFOODS: nombre -> (unidad, vegetariano, vegano, variedades).
+    """Tipos que ya cargan el catálogo demo y ARGENFOODS: nombre -> (unidad, vegetariano, vegano, variedades, porción).
     El catálogo demo se carga primero, así que si los dos tienen un tipo con el mismo nombre queda el del demo."""
     types = {}
     units = {'GRAMO': 'g', 'MILILITRO': 'ml', 'UNIDAD': 'unidad'}
-    demo = re.findall(r"nombre: '([^']+)',\s*unidadMedida: (\w+),[^{]*?esVegetariano: (true|false),\s*esVegano: (true|false),\s*variedades: \[(.*?)\]",
+    demo = re.findall(r"nombre: '([^']+)',\s*unidadMedida: (\w+),([^{]*?)esVegetariano: (true|false),\s*esVegano: (true|false),\s*variedades: \[(.*?)\]",
                       DEMO_DATA.read_text(encoding='utf-8'), re.S)
     if len(demo) < 20:
         raise SystemExit(f'Solo se leyeron {len(demo)} tipos de {DEMO_DATA.name}: revisá la expresión de existing_types().')
-    for name, unit, vegetarian, vegan, varieties in demo:
-        types[name] = (units[unit], vegetarian == 'true', vegan == 'true', set(re.findall(r"variedad: '([^']+)'", varieties)))
+    for name, unit, between, vegetarian, vegan, varieties in demo:
+        portion = re.search(r'porcionReferencia: ([\d.]+)', between)
+        types[name] = (units[unit], vegetarian == 'true', vegan == 'true', set(re.findall(r"variedad: '([^']+)'", varieties)),
+                       float(portion.group(1)) if portion else 100)
     for t in json.loads(ARGENFOODS_JSON.read_text(encoding='utf-8'))['tiposAlimento']:
         if t['nombre'] in types and types[t['nombre']][0] != t['unidadMedida']:
             continue  # el seeder no carga este tipo de ARGENFOODS: queda el del demo
-        known = types.get(t['nombre'], (None, None, None, set()))[3]
-        types[t['nombre']] = (t['unidadMedida'], t['esVegetariano'], t['esVegano'], known | {v['variedad'] for v in t['variedades']})
+        known = types.get(t['nombre'], (None, None, None, set(), None))
+        portion = known[4] if known[4] is not None else t['porcionReferencia']  # si el demo ya lo tenía, queda el del demo
+        types[t['nombre']] = (t['unidadMedida'], t['esVegetariano'], t['esVegano'], known[3] | {v['variedad'] for v in t['variedades']}, portion)
     return types
 
 
@@ -575,6 +589,17 @@ def animal_origin(row, name):
     return None
 
 
+def type_portion(portions, type_name, product_unit):
+    """(unidad, porción) del tipo según reference-portions.json; si no está, la unidad de sus productos y 100."""
+    entry = portions.get(base_type(type_name))
+    if not entry:
+        return product_unit, 100
+    unit = entry['unidadMedida']
+    if unit != product_unit and not (unit == 'unidad' and product_unit == 'g'):
+        raise SystemExit(f'reference-portions.json mide "{type_name}" en {unit}, pero sus productos vienen en {product_unit}.')
+    return unit, entry['porcionReferencia']
+
+
 def build(rows):
     report = {'skipped': Counter(), 'skipped_nutrient': Counter(), 'skipped_nutrient_examples': [], 'duplicates': [],
               'moved': Counter(), 'kept': Counter(), 'used_nutrients': set(), 'from_api': 0}
@@ -609,13 +634,27 @@ def build(rows):
                          'nutrients': nutrients, 'origin': origin, 'rule': rule, 'type': type_name, 'how': how,
                          'animal': animal_origin(row, name), 'quantity': cell(row, 'quantity')})
 
+    # Algunas reglas usan el mismo nombre de tipo para g y ml (Gaseosa, Jugo...). Un tipo tiene una sola unidad: la de la
+    # mayoría de sus productos. Los otros (casi siempre bebidas cargadas cada 100 g) no se cargan, porque contar 100 g
+    # como 100 ml cambiaría sus números.
+    units = defaultdict(Counter)
+    for p in products:
+        units[p['type']][p['unit']] += 1
+    kept = []
+    for p in products:
+        if units[p['type']].most_common(1)[0][0] != p['unit']:
+            report['skipped'][f'Medido en {p["unit"]} en un tipo que se mide en {units[p["type"]].most_common(1)[0][0]}'] += 1
+        else:
+            kept.append(p)
+    products = kept
+
     # Vegano y vegetariano: cada tipo tiene las marcas de su regla (o las que ya tenía, si existía). Un producto cuyos
     # ingredientes no encajan con esas marcas va a un tipo aparte que dice para quién no es apto.
     flags = {}
     for p in products:
         if p['type'] in existing:
-            unit, vegetarian, vegan, _ = existing[p['type']]
-            if unit != p['unit']:
+            unit, vegetarian, vegan, _, _ = existing[p['type']]
+            if unit != p['unit'] and not (unit == 'unidad' and p['unit'] == 'g'):
                 raise SystemExit(f'El tipo "{p["type"]}" ya existe medido en {unit}; ponele otro nombre en TYPE_RULES para {p["unit"]}.')
         else:
             rule = TYPE_RULES[p['rule']][2] if p['rule'] is not None else ''
@@ -630,9 +669,10 @@ def build(rows):
     for p in products:
         by_type[p['type']].append(p)
 
+    portions = load_portions()['tipos']
     out_types = []
     for type_name, items in sorted(by_type.items()):
-        known = existing.get(type_name, (None, None, None, set()))[3]
+        known = existing.get(type_name, (None, None, None, set(), None))[3]
         seen = {}
         varieties = []
         # Primero los que traen más nutrientes: si hay dos iguales, queda el más completo.
@@ -655,7 +695,10 @@ def build(rows):
         if not varieties:
             continue
         vegetarian, vegan = flags[type_name]
-        out_types.append({'nombre': type_name, 'unidadMedida': items[0]['unit'], 'porcionReferencia': 100,
+        unit, portion = type_portion(portions, type_name, items[0]['unit'])
+        if type_name in existing:
+            unit, portion = existing[type_name][0], existing[type_name][4]  # el seeder deja el tipo como ya estaba
+        out_types.append({'nombre': type_name, 'unidadMedida': unit, 'porcionReferencia': portion,
                           'esVegetariano': vegetarian, 'esVegano': vegan,
                           'variedades': sorted(varieties, key=lambda v: norm(v['variedad']))})
     nutrients = [{'nombre': n, 'unidadMedida': u, 'tipo': k} for n, u, k, _ in NUTRIENTS.values() if n in report['used_nutrients']]
@@ -682,9 +725,17 @@ def write_report(data, report, total_rows, not_products, distinct, existing, api
               '"Ya existía" quiere decir que el tipo viene de ARGENFOODS o del catálogo demo y los productos se suman ahí.',
               'Los tipos "(no apto vegetarianos)" o "(no apto veganos)" juntan los productos cuyos ingredientes no encajan '
               'con las marcas del tipo del mismo nombre (por ejemplo, yogures con gelatina o carmín).', '',
-              '| Tipo | Unidad | Productos | Vegetariano | Vegano | Ya existía |', '|---|---|---|---|---|---|']
-    lines += [f'| {t["nombre"]} | {t["unidadMedida"]} | {len(t["variedades"])} | {"sí" if t["esVegetariano"] else "no"} | '
-              f'{"sí" if t["esVegano"] else "no"} | {"sí" if t["nombre"] in existing else ""} |' for t in data['tiposAlimento']]
+              'Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice la fuente de cada una; '
+              '"sin fuente" quiere decir que el tipo quedó en 100 g. En un tipo por unidad, la porción es lo que pesa una unidad.', '',
+              '| Tipo | Unidad | Porción | Fuente | Productos | Vegetariano | Vegano | Ya existía |', '|---|---|---|---|---|---|---|---|']
+    portions = load_portions()['tipos']
+    for t in data['tiposAlimento']:
+        entry = portions.get(base_type(t['nombre']))
+        source = f'{entry["fuente"]}: {entry["detalle"]}' if entry else 'sin fuente'
+        if t['nombre'] in existing:
+            source = 'la del tipo que ya existía'
+        lines.append(f'| {t["nombre"]} | {t["unidadMedida"]} | {t["porcionReferencia"]:g} | {source} | {len(t["variedades"])} | '
+                     f'{"sí" if t["esVegetariano"] else "no"} | {"sí" if t["esVegano"] else "no"} | {"sí" if t["nombre"] in existing else ""} |')
     lines += ['', f'## Valores de nutrientes que no se cargan ({sum(report["skipped_nutrient"].values())})', '',
               'El producto se carga igual, sin ese nutriente.', '', '| Motivo | Valores |', '|---|---|']
     lines += [f'| {reason} | {count} |' for reason, count in report['skipped_nutrient'].most_common()]

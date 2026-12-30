@@ -89,6 +89,8 @@ CREATE DATABASE bizz;
 
 ## Datos de alimentos
 
+**Unidad y porción de cada tipo:** salen de `backend/scripts/reference-portions.json`, que cita la fuente de cada valor: la tabla de porciones del Código Alimentario Argentino (cap. V, Res. GMC 47/03), los pesos por unidad de la Facultad de Medicina de la UBA y, donde no hay otra, la porción de los envases. Los tipos sin fuente quedan en 100 g y los informes de `backend/src/seeders/data/` los listan.
+
 Los productos envasados salen de **Open Food Facts** (https://world.openfoodfacts.org), una base colaborativa disponible bajo la [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/); cada dato, bajo la Database Contents License (DbCL). Los cargan voluntarios desde los envases, así que pueden faltar, estar incompletos o desactualizados. Se cargan solo los productos de Argentina con los valores del envase; qué quedó afuera y por qué está en `backend/src/seeders/data/openfoodfacts-informe.md`, y el JSON lo arma `backend/scripts/import-openfoodfacts.py`. Ese JSON es una base derivada de Open Food Facts, así que se comparte bajo la misma licencia (ODbL).
 
 Los alimentos genéricos salen de **ARGENFOODS, Tabla de Composición de Alimentos, © 2024, Universidad Nacional de Luján**: https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm (actualizada el 12/9/2024). Compilación: Sara J. Closa, M.C. de Landeta. Programador y diseño web: Mariano Santinelli.

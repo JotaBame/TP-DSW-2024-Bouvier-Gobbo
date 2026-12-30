@@ -338,7 +338,7 @@
   {
    "nombre": "Aceite de coco",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -453,7 +453,7 @@
   {
    "nombre": "Aceite de girasol",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -494,7 +494,7 @@
   {
    "nombre": "Aceite de girasol en ml",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1085,7 +1085,7 @@
   {
    "nombre": "Aceite de oliva en g",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1142,7 +1142,7 @@
   {
    "nombre": "Aceite mezcla",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1185,7 +1185,7 @@
   {
    "nombre": "Aceite mezcla en ml",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1319,7 +1319,7 @@
   {
    "nombre": "Aceituna negra",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1432,7 +1432,7 @@
   {
    "nombre": "Aceituna verde",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1639,7 +1639,7 @@
   {
    "nombre": "Aceitunas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1826,7 +1826,7 @@
   {
    "nombre": "Agua saborizada",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1933,24 +1933,6 @@
      }
     },
     {
-     "variedad": "Aquarius Sabor a Pomelo",
-     "kcalPor100g": 64,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 15.0,
-      "Azúcares": 15.0,
-      "Proteínas": 0.0,
-      "Sal": 0.055,
-      "Sodio": 22.0
-     },
-     "openfoodfacts": {
-      "codigo": "7790895009228",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Aquarius Uva",
      "kcalPor100g": 32,
      "nutrientes": {
@@ -2028,19 +2010,6 @@
      }
     },
     {
-     "variedad": "Levité Pera",
-     "kcalPor100g": 19,
-     "nutrientes": {
-      "Carbohidratos": 4.5,
-      "Azúcares": 4.5
-     },
-     "openfoodfacts": {
-      "codigo": "7798062540253",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Levite Pomelo",
      "kcalPor100g": 36,
      "nutrientes": {
@@ -2066,7 +2035,7 @@
   {
    "nombre": "Alfajor",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -4641,7 +4610,7 @@
   {
    "nombre": "Arroz",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5757,7 +5726,7 @@
   {
    "nombre": "Arroz (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -5848,7 +5817,7 @@
   {
    "nombre": "Arroz (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -5911,7 +5880,7 @@
   {
    "nombre": "Arveja",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -6200,7 +6169,7 @@
   {
    "nombre": "Atún",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6818,7 +6787,7 @@
   {
    "nombre": "Avena",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7413,7 +7382,7 @@
   {
    "nombre": "Avena (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -7465,7 +7434,7 @@
   {
    "nombre": "Azúcar",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 5,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7582,7 +7551,7 @@
   {
    "nombre": "Barra de cereal",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -8495,7 +8464,7 @@
   {
    "nombre": "Barra proteica",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 46,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -9314,154 +9283,11 @@
   },
   {
    "nombre": "Bebida",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
-    {
-     "variedad": "3D Ripped (Star Nutrition)",
-     "kcalPor100g": 314,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 28.571,
-      "Azúcares": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 50.0,
-      "Sal": 2.5,
-      "Sodio": 1000.0,
-      "Taurina": 1000.0
-     },
-     "openfoodfacts": {
-      "codigo": "0617395129690",
-      "valores": "porción de 7 g",
-      "tipoPor": "categoría"
-     }
-    },
-    {
-     "variedad": "Batido Durazno (Danone)",
-     "kcalPor100g": 55,
-     "nutrientes": {
-      "Grasas": 1.333,
-      "Grasas saturadas": 0.833,
-      "Grasas trans": 0.0,
-      "Carbohidratos": 6.083,
-      "Fibra": 0.0,
-      "Proteínas": 4.667,
-      "Sal": 0.163,
-      "Sodio": 65.0,
-      "Vitamina A": 131.667,
-      "Vitamina D": 0.917,
-      "Vitamina E": 2.0
-     },
-     "openfoodfacts": {
-      "codigo": "7791337002333",
-      "valores": "porción de 120 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Batido Mango y Maracuyá (Danone)",
-     "kcalPor100g": 69,
-     "nutrientes": {
-      "Grasas": 0.643,
-      "Grasas saturadas": 0.357,
-      "Grasas trans": 0.0,
-      "Carbohidratos": 10.714,
-      "Azúcares": 5.0,
-      "Glucosa": 3.286,
-      "Lactosa": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 5.071,
-      "Sal": 0.17,
-      "Sodio": 67.857,
-      "Calcio": 137.857
-     },
-     "openfoodfacts": {
-      "codigo": "7791337003996",
-      "valores": "porción de 140 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Batido Sabor Durazno (Danone)",
-     "kcalPor100g": 55,
-     "nutrientes": {
-      "Grasas": 1.357,
-      "Grasas saturadas": 0.786,
-      "Grasas monoinsaturadas": 0.429,
-      "Grasas poliinsaturadas": 0.043,
-      "Grasas trans": 0.0,
-      "Colesterol": 5.643,
-      "Carbohidratos": 6.071,
-      "Azúcares": 5.071,
-      "Lactosa": 5.071,
-      "Fibra": 0.0,
-      "Proteínas": 4.643,
-      "Sal": 0.163,
-      "Sodio": 65.0,
-      "Vitamina A": 133.571,
-      "Vitamina D": 1.0,
-      "Vitamina E": 2.071,
-      "Calcio": 149.286
-     },
-     "openfoodfacts": {
-      "codigo": "7791337003484",
-      "valores": "porción de 140 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Batido Sabor Frutos Rojos (Ser)",
-     "kcalPor100g": 76,
-     "nutrientes": {
-      "Grasas": 1.086,
-      "Grasas saturadas": 0.629,
-      "Grasas monoinsaturadas": 0.229,
-      "Grasas poliinsaturadas": 0.0,
-      "Colesterol": 4.114,
-      "Carbohidratos": 8.0,
-      "Azúcares": 8.0,
-      "Azúcares añadidos": 0.0,
-      "Proteínas": 8.571,
-      "Sodio": 80.571,
-      "Vitamina D": 0.571,
-      "Vitamina E": 1.143,
-      "Calcio": 213.143
-     },
-     "openfoodfacts": {
-      "codigo": "0791337009677",
-      "valores": "porción de 175 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Batido Sabor Vainilla Caramel (Ser PRO+)",
-     "kcalPor100g": 76,
-     "nutrientes": {
-      "Grasas": 1.086,
-      "Grasas saturadas": 0.629,
-      "Grasas monoinsaturadas": 0.229,
-      "Grasas poliinsaturadas": 0.0,
-      "Grasas trans": 0.0,
-      "Colesterol": 4.114,
-      "Carbohidratos": 8.0,
-      "Azúcares": 8.0,
-      "Azúcares añadidos": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 8.571,
-      "Sodio": 80.571,
-      "Vitamina D": 0.571,
-      "Vitamina E": 1.143,
-      "Calcio": 213.143
-     },
-     "openfoodfacts": {
-      "codigo": "7791337010772",
-      "valores": "porción de 175 g",
-      "tipoPor": "nombre"
-     }
-    },
     {
      "variedad": "Bebida a base de almendras sabor vainilla sin azúcar. (Silk)",
      "kcalPor100g": 22,
@@ -9533,48 +9359,6 @@
      "openfoodfacts": {
       "codigo": "8480017163462",
       "valores": "porción de 200 ml",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Bebida Isotonica HydroMax Sabor Manzana (Nutremax)",
-     "kcalPor100g": 376,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Carbohidratos": 93.939,
-      "Azúcares": 69.697,
-      "Azúcares añadidos": 69.697,
-      "Proteínas": 0.0,
-      "Sodio": 893.939,
-      "Vitamina E": 13.636,
-      "Vitamina C": 60.606,
-      "Potasio": 212.121
-     },
-     "openfoodfacts": {
-      "codigo": "0781159855757",
-      "valores": "porción de 33 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Bebida Láctea en Polvo Instantanéa (Macima)",
-     "kcalPor100g": 453,
-     "nutrientes": {
-      "Grasas": 18.2,
-      "Grasas saturadas": 11.4,
-      "Grasas monoinsaturadas": 5.6,
-      "Grasas poliinsaturadas": 1.3,
-      "Grasas trans": 0.5,
-      "Colesterol": 50.6,
-      "Carbohidratos": 57.0,
-      "Azúcares": 37.3,
-      "Proteínas": 15.3,
-      "Sodio": 361.0,
-      "Calcio": 598.0
-     },
-     "openfoodfacts": {
-      "codigo": "7807910008354",
-      "valores": "cada 100 g",
       "tipoPor": "nombre"
      }
     },
@@ -9753,27 +9537,6 @@
      }
     },
     {
-     "variedad": "Maple Free (mrs-taste)",
-     "kcalPor100g": 125,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Grasas trans": 0.0,
-      "Carbohidratos": 25.5,
-      "Azúcares": 0.0,
-      "Polioles": 15.0,
-      "Fibra": 27.5,
-      "Proteínas": 0.0,
-      "Sal": 0.0,
-      "Sodio": 0.0
-     },
-     "openfoodfacts": {
-      "codigo": "7896573360626",
-      "valores": "porción de 20 g",
-      "tipoPor": "categoría"
-     }
-    },
-    {
      "variedad": "Naranja Tentación 1L (Cepita)",
      "kcalPor100g": 107,
      "nutrientes": {
@@ -9805,22 +9568,6 @@
      "openfoodfacts": {
       "codigo": "7798113302052",
       "valores": "porción de 200 ml",
-      "tipoPor": "categoría"
-     }
-    },
-    {
-     "variedad": "Roma (Nespresso)",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas saturadas": 0.0,
-      "Azúcares": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sodio": 0.0
-     },
-     "openfoodfacts": {
-      "codigo": "7630585370620",
-      "valores": "cada 100 g",
       "tipoPor": "categoría"
      }
     },
@@ -9869,24 +9616,6 @@
      "openfoodfacts": {
       "codigo": "7790742872739",
       "valores": "porción de 200 ml",
-      "tipoPor": "categoría"
-     }
-    },
-    {
-     "variedad": "Serrano, amargo sin alcohol dietético (Alimentos Cormillot)",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 0.052
-     },
-     "openfoodfacts": {
-      "codigo": "7793046018018",
-      "valores": "cada 100 g",
       "tipoPor": "categoría"
      }
     },
@@ -9983,7 +9712,7 @@
   {
    "nombre": "Bebida energizante",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -10109,18 +9838,6 @@
      }
     },
     {
-     "variedad": "speed",
-     "kcalPor100g": 45,
-     "nutrientes": {
-      "Carbohidratos": 11.0
-     },
-     "openfoodfacts": {
-      "codigo": "7798119220299",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Speed 250 (Speed Unlimited)",
      "kcalPor100g": 45,
      "nutrientes": {
@@ -10209,7 +9926,7 @@
   {
    "nombre": "Bebida isotónica",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -10345,70 +10062,16 @@
       "valores": "porción de 200 ml",
       "tipoPor": "nombre"
      }
-    },
-    {
-     "variedad": "Poweraded Creatine Micronized (One Fit Nutrition)",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas trans": 0.0,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sodio": 0.0
-     },
-     "openfoodfacts": {
-      "codigo": "7798363501021",
-      "valores": "porción de 5 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Sports Drink/Bebida Isotonica (Mervick Lab)",
-     "kcalPor100g": 360,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 90.0,
-      "Azúcares": 75.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sodio": 675.0,
-      "Vitamina E": 7.5,
-      "Vitamina C": 67.5,
-      "Potasio": 180.0,
-      "Magnesio": 150.0
-     },
-     "openfoodfacts": {
-      "codigo": "7798115260725",
-      "valores": "porción de 50 g",
-      "tipoPor": "categoría"
-     }
     }
    ]
   },
   {
    "nombre": "Bebida vegetal",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
-    {
-     "variedad": "Ades Soja Naranja",
-     "kcalPor100g": 18,
-     "nutrientes": {
-      "Grasas": 0.25,
-      "Carbohidratos": 3.25,
-      "Proteínas": 0.6
-     },
-     "openfoodfacts": {
-      "codigo": "7790895643750",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
     {
      "variedad": "Ades Soja Sin Azúcares Añadidos",
      "kcalPor100g": 55,
@@ -10453,25 +10116,6 @@
      "openfoodfacts": {
       "codigo": "7501032399306",
       "valores": "cada 100 ml",
-      "tipoPor": "categoría"
-     }
-    },
-    {
-     "variedad": "Almond Milk (Green Food Makers)",
-     "kcalPor100g": 27,
-     "nutrientes": {
-      "Grasas": 4.0,
-      "Grasas saturadas": 0.8,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 3.2,
-      "Sal": 0.107,
-      "Sodio": 43.0
-     },
-     "openfoodfacts": {
-      "codigo": "0701822717779",
-      "valores": "cada 100 g",
       "tipoPor": "categoría"
      }
     },
@@ -10544,25 +10188,6 @@
       "codigo": "7792244911817",
       "valores": "porción de 200 ml",
       "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Beguda Vegetal Ametlla amb Calci (CASA AMETLLER S.L)",
-     "kcalPor100g": 22,
-     "nutrientes": {
-      "Grasas": 2.0,
-      "Grasas saturadas": 0.2,
-      "Carbohidratos": 0.3,
-      "Azúcares": 0.1,
-      "Fibra": 0.3,
-      "Proteínas": 0.5,
-      "Sal": 0.1,
-      "Sodio": 16.0
-     },
-     "openfoodfacts": {
-      "codigo": "8436583950739",
-      "valores": "cada 100 g",
-      "tipoPor": "categoría"
      }
     },
     {
@@ -10714,34 +10339,13 @@
       "valores": "porción de 200 ml",
       "tipoPor": "categoría"
      }
-    },
-    {
-     "variedad": "Silk Sin Azúcar Coco",
-     "kcalPor100g": 16,
-     "nutrientes": {
-      "Grasas": 1.85,
-      "Grasas saturadas": 1.65,
-      "Carbohidratos": 0.0,
-      "Proteínas": 0.0,
-      "Vitamina A": 60.0,
-      "Vitamina D": 0.5,
-      "Vitamina E": 1.0,
-      "Vitamina C": 15.0,
-      "Calcio": 176.0,
-      "Zinc": 0.7
-     },
-     "openfoodfacts": {
-      "codigo": "7791337007932",
-      "valores": "porción de 200 g",
-      "tipoPor": "categoría"
-     }
     }
    ]
   },
   {
    "nombre": "Bebida vegetal (no apto veganos)",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -10764,58 +10368,13 @@
       "valores": "porción de 200 ml",
       "tipoPor": "nombre"
      }
-    },
-    {
-     "variedad": "Leche de Mani y Almendras (Amande)",
-     "kcalPor100g": 63,
-     "nutrientes": {
-      "Grasas": 4.9,
-      "Grasas saturadas": 0.6,
-      "Carbohidratos": 2.3,
-      "Azúcares": 1.6,
-      "Fibra": 1.0,
-      "Proteínas": 2.3,
-      "Sodio": 42.0,
-      "Calcio": 240.0
-     },
-     "openfoodfacts": {
-      "codigo": "7790890101002",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Nutri-Express (Wahaha)",
-     "kcalPor100g": 45,
-     "nutrientes": {
-      "Grasas": 1.2,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 6.0,
-      "Azúcares": 2.5,
-      "Azúcares añadidos": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 1.0,
-      "Sal": 0.25,
-      "Sodio": 100.0,
-      "Vitamina E": 1.0,
-      "Potasio": 25.0,
-      "Calcio": 30.0,
-      "Fósforo": 25.0,
-      "Zinc": 0.54,
-      "Taurina": 15.0
-     },
-     "openfoodfacts": {
-      "codigo": "6902083891329",
-      "valores": "cada 100 g",
-      "tipoPor": "categoría"
-     }
     }
    ]
   },
   {
    "nombre": "Bizcochos",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -11260,7 +10819,7 @@
   {
    "nombre": "Budín y magdalenas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -11780,7 +11339,7 @@
   {
    "nombre": "Caballa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -11828,7 +11387,7 @@
   {
    "nombre": "Cacao en polvo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -12131,7 +11690,7 @@
   {
    "nombre": "Café",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 7,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -12405,7 +11964,7 @@
   {
    "nombre": "Café (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 7,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -12472,7 +12031,7 @@
   {
    "nombre": "Capuchino",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 14,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -12594,7 +12153,7 @@
   {
    "nombre": "Caramelos y golosinas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -13910,7 +13469,7 @@
   {
    "nombre": "Cereales de desayuno",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -15694,7 +15253,7 @@
   {
    "nombre": "Cereales de desayuno (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -15770,7 +15329,7 @@
   {
    "nombre": "Choclo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 130,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -16047,7 +15606,7 @@
   {
    "nombre": "Chocolate",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 25,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -19039,7 +18598,7 @@
   {
    "nombre": "Chocolate (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 25,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -19072,7 +18631,7 @@
   {
    "nombre": "Chorizo y morcilla",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -19138,7 +18697,7 @@
   {
    "nombre": "Comidas preparadas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -19481,7 +19040,7 @@
   {
    "nombre": "Crema de leche",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -19547,7 +19106,7 @@
   {
    "nombre": "Crema de leche fluida",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -19635,7 +19194,7 @@
   {
    "nombre": "Dulce de batata",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -19706,7 +19265,7 @@
   {
    "nombre": "Dulce de leche",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -20593,7 +20152,7 @@
   {
    "nombre": "Dulce de leche (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -20622,7 +20181,7 @@
   {
    "nombre": "Dulce de membrillo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -20664,7 +20223,7 @@
   },
   {
    "nombre": "Edulcorante",
-   "unidadMedida": "ml",
+   "unidadMedida": "g",
    "porcionReferencia": 100,
    "esVegetariano": true,
    "esVegano": true,
@@ -20706,36 +20265,6 @@
      }
     },
     {
-     "variedad": "Chuker, 250 cm3",
-     "kcalPor100g": 60,
-     "nutrientes": {
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Sal": 1.383,
-      "Sodio": 553.0
-     },
-     "openfoodfacts": {
-      "codigo": "7792850000066",
-      "valores": "cada 100 ml",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Clásico (Sucaryl)",
-     "kcalPor100g": 20,
-     "nutrientes": {
-      "Carbohidratos": 5.0,
-      "Glucosa": 5.0,
-      "Sal": 1.595,
-      "Sodio": 638.0
-     },
-     "openfoodfacts": {
-      "codigo": "7792129000346",
-      "valores": "cada 100 ml",
-      "tipoPor": "categoría"
-     }
-    },
-    {
      "variedad": "Edulcorante de mesa liquido (Kony Stevia)",
      "kcalPor100g": 0,
      "nutrientes": {
@@ -20770,6 +20299,115 @@
       "codigo": "7791720033463",
       "valores": "cada 100 g",
       "tipoPor": "nombre"
+     }
+    },
+    {
+     "variedad": "Hileret Stevia",
+     "kcalPor100g": 0,
+     "nutrientes": {
+      "Grasas": 0.0,
+      "Grasas saturadas": 0.0,
+      "Carbohidratos": 0.0,
+      "Azúcares": 0.0,
+      "Azúcares añadidos": 0.0,
+      "Fibra": 0.0,
+      "Proteínas": 0.0,
+      "Sal": 8.0,
+      "Sodio": 0.0
+     },
+     "openfoodfacts": {
+      "codigo": "7794940000796",
+      "valores": "cada 100 g",
+      "tipoPor": "nombre"
+     }
+    },
+    {
+     "variedad": "konystevia",
+     "kcalPor100g": 0,
+     "nutrientes": {
+      "Grasas": 0.0,
+      "Grasas saturadas": 0.0,
+      "Carbohidratos": 0.0,
+      "Azúcares": 0.0,
+      "Fibra": 0.0,
+      "Proteínas": 0.0,
+      "Sal": 0.0,
+      "Sodio": 0.0
+     },
+     "openfoodfacts": {
+      "codigo": "7798382830102",
+      "valores": "cada 100 g",
+      "tipoPor": "nombre"
+     }
+    },
+    {
+     "variedad": "Stevia (ledesma)",
+     "kcalPor100g": 0,
+     "nutrientes": {
+      "Grasas": 0.0,
+      "Grasas saturadas": 0.0,
+      "Carbohidratos": 0.0,
+      "Azúcares": 0.0,
+      "Fibra": 0.0,
+      "Proteínas": 0.0,
+      "Sal": 0.0
+     },
+     "openfoodfacts": {
+      "codigo": "7799086000242",
+      "valores": "cada 100 g",
+      "tipoPor": "nombre"
+     }
+    },
+    {
+     "variedad": "Sucralosa (sucaryl)",
+     "kcalPor100g": 354,
+     "nutrientes": {
+      "Carbohidratos": 88.6,
+      "Glucosa": 86.0
+     },
+     "openfoodfacts": {
+      "codigo": "7792129003521",
+      "valores": "cada 100 g",
+      "tipoPor": "nombre"
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Edulcorante líquido",
+   "unidadMedida": "ml",
+   "porcionReferencia": 100,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Chuker",
+     "kcalPor100g": 60,
+     "nutrientes": {
+      "Carbohidratos": 0.0,
+      "Azúcares": 0.0,
+      "Sal": 1.383,
+      "Sodio": 553.0
+     },
+     "openfoodfacts": {
+      "codigo": "7792850000066",
+      "valores": "cada 100 ml",
+      "tipoPor": "nombre"
+     }
+    },
+    {
+     "variedad": "Clásico (Sucaryl)",
+     "kcalPor100g": 20,
+     "nutrientes": {
+      "Carbohidratos": 5.0,
+      "Glucosa": 5.0,
+      "Sal": 1.595,
+      "Sodio": 638.0
+     },
+     "openfoodfacts": {
+      "codigo": "7792129000346",
+      "valores": "cada 100 ml",
+      "tipoPor": "categoría"
      }
     },
     {
@@ -20812,26 +20450,6 @@
      }
     },
     {
-     "variedad": "Hileret Stevia",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Azúcares añadidos": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 8.0,
-      "Sodio": 0.0
-     },
-     "openfoodfacts": {
-      "codigo": "7794940000796",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Jual Stevia",
      "kcalPor100g": 0,
      "nutrientes": {
@@ -20848,25 +20466,6 @@
       "codigo": "7798143230264",
       "valores": "porción de 5 ml",
       "tipoPor": "categoría"
-     }
-    },
-    {
-     "variedad": "konystevia",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 0.0,
-      "Sodio": 0.0
-     },
-     "openfoodfacts": {
-      "codigo": "7798382830102",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
      }
     },
     {
@@ -20907,24 +20506,6 @@
      }
     },
     {
-     "variedad": "Stevia (ledesma)",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 0.0
-     },
-     "openfoodfacts": {
-      "codigo": "7799086000242",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Sucralosa (Sucaryl)",
      "kcalPor100g": 60,
      "nutrientes": {
@@ -20935,19 +20516,6 @@
      "openfoodfacts": {
       "codigo": "7792129002203",
       "valores": "cada 100 ml",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Sucralosa (sucaryl)",
-     "kcalPor100g": 354,
-     "nutrientes": {
-      "Carbohidratos": 88.6,
-      "Glucosa": 86.0
-     },
-     "openfoodfacts": {
-      "codigo": "7792129003521",
-      "valores": "cada 100 g",
       "tipoPor": "nombre"
      }
     },
@@ -20996,7 +20564,7 @@
   {
    "nombre": "Fiambres",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -21334,7 +20902,7 @@
   {
    "nombre": "Fideos",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 80,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -23358,7 +22926,7 @@
   {
    "nombre": "Fideos (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 80,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -23692,7 +23260,7 @@
   {
    "nombre": "Frutas desecadas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -23815,7 +23383,7 @@
   {
    "nombre": "Frutas desecadas (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -23843,7 +23411,7 @@
   {
    "nombre": "Frutas en almíbar",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -24618,7 +24186,7 @@
   {
    "nombre": "Frutos secos",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -25083,7 +24651,7 @@
   {
    "nombre": "Frutos secos (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -25112,7 +24680,7 @@
   {
    "nombre": "Galletas de arroz",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -25702,7 +25270,7 @@
   {
    "nombre": "Galletas de arroz (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -25906,7 +25474,7 @@
   {
    "nombre": "Galletitas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -31471,7 +31039,7 @@
   {
    "nombre": "Garbanzo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -31664,7 +31232,7 @@
   {
    "nombre": "Gaseosa",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -31794,25 +31362,6 @@
      "openfoodfacts": {
       "codigo": "7790895000997",
       "valores": "porción de 200 ml",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "COCA COLA ZERO (Coca-Cola)",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 0.28,
-      "Sodio": 112.0
-     },
-     "openfoodfacts": {
-      "codigo": "7790895012259",
-      "valores": "cada 100 g",
       "tipoPor": "nombre"
      }
     },
@@ -31987,23 +31536,6 @@
      }
     },
     {
-     "variedad": "Coca-Cola Zero Azucar",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Proteínas": 0.0,
-      "Sodio": 35.0
-     },
-     "openfoodfacts": {
-      "codigo": "7801610350652",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Cool Blue (Gatorade)",
      "kcalPor100g": 24,
      "nutrientes": {
@@ -32085,24 +31617,6 @@
      }
     },
     {
-     "variedad": "Gaseosa (el-corte-ingles)",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 0.02,
-      "Sodio": 8.0
-     },
-     "openfoodfacts": {
-      "codigo": "8433329104456",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Gaseosa Sabor (Guarana)",
      "kcalPor100g": 24,
      "nutrientes": {
@@ -32117,19 +31631,6 @@
      "openfoodfacts": {
       "codigo": "7791720028469",
       "valores": "porción de 200 ml",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Gaseosa Secco lima",
-     "kcalPor100g": 44,
-     "nutrientes": {
-      "Carbohidratos": 11.0,
-      "Azúcares": 2.5
-     },
-     "openfoodfacts": {
-      "codigo": "7792758000236",
-      "valores": "cada 100 g",
       "tipoPor": "nombre"
      }
     },
@@ -32254,20 +31755,6 @@
      }
     },
     {
-     "variedad": "Mirinda mini orange",
-     "kcalPor100g": 53,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Carbohidratos": 14.0,
-      "Proteínas": 0.0
-     },
-     "openfoodfacts": {
-      "codigo": "0012000802751",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Paso de los toros 1.5l",
      "kcalPor100g": 44,
      "nutrientes": {
@@ -32323,38 +31810,6 @@
      }
     },
     {
-     "variedad": "Pepsi diet mini",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Carbohidratos": 0.0,
-      "Proteínas": 0.0
-     },
-     "openfoodfacts": {
-      "codigo": "0012000801891",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Pepsi Max Lemon",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sodio": 20.0
-     },
-     "openfoodfacts": {
-      "codigo": "5741000224786",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Pomelo Classic (Cunnington)",
      "kcalPor100g": 42,
      "nutrientes": {
@@ -32371,24 +31826,6 @@
      "openfoodfacts": {
       "codigo": "7790639003451",
       "valores": "porción de 200 ml",
-      "tipoPor": "categoría"
-     }
-    },
-    {
-     "variedad": "Pritty (-)",
-     "kcalPor100g": 97,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 23.0,
-      "Azúcares": 22.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 0.014
-     },
-     "openfoodfacts": {
-      "codigo": "7791913000746",
-      "valores": "cada 100 g",
       "tipoPor": "categoría"
      }
     },
@@ -32429,16 +31866,6 @@
      }
     },
     {
-     "variedad": "Soda (Cimes)",
-     "kcalPor100g": 0,
-     "nutrientes": {},
-     "openfoodfacts": {
-      "codigo": "7798067780029",
-      "valores": "cada 100 g",
-      "tipoPor": "categoría"
-     }
-    },
-    {
      "variedad": "Sprite (coca cola)",
      "kcalPor100g": 20,
      "nutrientes": {
@@ -32454,18 +31881,6 @@
      "openfoodfacts": {
       "codigo": "7790895000829",
       "valores": "porción de 200 ml",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Tónica (Paso de los toros)",
-     "kcalPor100g": 71,
-     "nutrientes": {
-      "Carbohidratos": 18.0
-     },
-     "openfoodfacts": {
-      "codigo": "7791813800774",
-      "valores": "cada 100 g",
       "tipoPor": "nombre"
      }
     },
@@ -32514,38 +31929,9 @@
    ]
   },
   {
-   "nombre": "Gaseosa (no apto veganos)",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
-   "esVegetariano": true,
-   "esVegano": false,
-   "variedades": [
-    {
-     "variedad": "Naranja banana (Arcor)",
-     "kcalPor100g": 352,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 90.0,
-      "Azúcares": 58.0,
-      "Azúcares añadidos": 58.0,
-      "Fibra": 0.0,
-      "Proteínas": 3.5,
-      "Sal": 0.194,
-      "Vitamina C": 367.0
-     },
-     "openfoodfacts": {
-      "codigo": "7790580141509",
-      "valores": "cada 100 g",
-      "tipoPor": "categoría"
-     }
-    }
-   ]
-  },
-  {
    "nombre": "Gelatina",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 120,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -32732,8 +32118,8 @@
   },
   {
    "nombre": "Hamburguesas",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 80,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -33034,7 +32420,7 @@
   {
    "nombre": "Harina",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -33471,7 +32857,7 @@
   {
    "nombre": "Helado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -33921,7 +33307,7 @@
   {
    "nombre": "Hongos",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -34001,8 +33387,8 @@
   },
   {
    "nombre": "Huevo de gallina",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -34089,7 +33475,7 @@
   {
    "nombre": "Hummus",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -34226,7 +33612,7 @@
   {
    "nombre": "Jamón cocido",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -34740,7 +34126,7 @@
   {
    "nombre": "Jamón crudo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -34785,27 +34171,10 @@
   {
    "nombre": "Jugo",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
-    {
-     "variedad": "100% Jugo Exprimido Multifruta Posta (Pura Frutta)",
-     "kcalPor100g": 48,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 10.0,
-      "Azúcares": 10.0,
-      "Proteínas": 0.13,
-      "Sodio": 4000.0
-     },
-     "openfoodfacts": {
-      "codigo": "7798259439506",
-      "valores": "cada 100 g",
-      "tipoPor": "categoría"
-     }
-    },
     {
      "variedad": "Baggio Fresh Liviano Naranja dulce",
      "kcalPor100g": 18,
@@ -34993,25 +34362,6 @@
      }
     },
     {
-     "variedad": "Cepita del Valle naranja, 300 ml",
-     "kcalPor100g": 156,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 38.0,
-      "Azúcares": 38.0,
-      "Azúcares añadidos": 38.0,
-      "Fibra": 2.0,
-      "Proteínas": 0.0,
-      "Sal": 0.0
-     },
-     "openfoodfacts": {
-      "codigo": "7790895641794",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Cepita del Valle, Naranja (Variedad) (Coca-Cola)",
      "kcalPor100g": 107,
      "nutrientes": {
@@ -35170,28 +34520,6 @@
       "codigo": "7798085681933",
       "valores": "cada 100 ml",
       "tipoPor": "categoría"
-     }
-    },
-    {
-     "variedad": "Jugo 100 % de limón (Minerva)",
-     "kcalPor100g": 48,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Grasas trans": 0.0,
-      "Carbohidratos": 12.0,
-      "Azúcares": 1.4,
-      "Azúcares añadidos": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 0.039,
-      "Sodio": 39.0,
-      "Vitamina C": 60.0
-     },
-     "openfoodfacts": {
-      "codigo": "7790070507341",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
      }
     },
     {
@@ -35577,26 +34905,6 @@
      }
     },
     {
-     "variedad": "Nada ma's que (Gergal)",
-     "kcalPor100g": 32,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 8.0,
-      "Azúcares": 8.0,
-      "Azúcares añadidos": 8.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 0.009,
-      "Sodio": 3.75
-     },
-     "openfoodfacts": {
-      "codigo": "7796435007129",
-      "valores": "cada 100 g",
-      "tipoPor": "categoría"
-     }
-    },
-    {
      "variedad": "Naranja (Cepita del Valle)",
      "kcalPor100g": 54,
      "nutrientes": {
@@ -35637,26 +34945,6 @@
      }
     },
     {
-     "variedad": "Pomelo con sabor a menta y jengibre (Citric)",
-     "kcalPor100g": 22,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 5.5,
-      "Azúcares": 4.6,
-      "Azúcares añadidos": 4.6,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 0.01,
-      "Vitamina C": 4.5
-     },
-     "openfoodfacts": {
-      "codigo": "7798085681216",
-      "valores": "cada 100 g",
-      "tipoPor": "categoría"
-     }
-    },
-    {
      "variedad": "Pura Frutta Manzana y Kiwi (pura-frutta)",
      "kcalPor100g": 47,
      "nutrientes": {
@@ -35672,24 +34960,6 @@
      "openfoodfacts": {
       "codigo": "7798259439223",
       "valores": "porción de 200 ml",
-      "tipoPor": "categoría"
-     }
-    },
-    {
-     "variedad": "Ramy",
-     "kcalPor100g": 50,
-     "nutrientes": {
-      "Grasas": 0.03,
-      "Grasas saturadas": 0.03,
-      "Carbohidratos": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.5,
-      "Sal": 0.08,
-      "Sodio": 32.0
-     },
-     "openfoodfacts": {
-      "codigo": "6134091916149",
-      "valores": "cada 100 g",
       "tipoPor": "categoría"
      }
     },
@@ -35852,7 +35122,7 @@
   {
    "nombre": "Leche",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -36312,7 +35582,7 @@
   {
    "nombre": "Leche (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -36346,7 +35616,7 @@
   {
    "nombre": "Leche chocolatada",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -36404,7 +35674,7 @@
   {
    "nombre": "Leche chocolatada fluida",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -36486,7 +35756,7 @@
   {
    "nombre": "Leche en polvo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 25,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -36894,7 +36164,7 @@
   {
    "nombre": "Leche fluida",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -37944,7 +37214,7 @@
   {
    "nombre": "Leche fluida (no apto vegetarianos)",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -37976,7 +37246,7 @@
   {
    "nombre": "Legumbres en conserva",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 130,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -38006,7 +37276,7 @@
   {
    "nombre": "Lenteja",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -38381,7 +37651,7 @@
   {
    "nombre": "Lenteja (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -38409,7 +37679,7 @@
   {
    "nombre": "Levadura",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 35,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -38497,7 +37767,7 @@
   {
    "nombre": "Levadura (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 35,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -38536,7 +37806,7 @@
   {
    "nombre": "Manteca",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 10,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -39336,7 +38606,7 @@
   {
    "nombre": "Mantequilla de maní (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -39367,7 +38637,7 @@
   {
    "nombre": "Maní",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -39569,7 +38839,7 @@
   {
    "nombre": "Maní (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -39615,7 +38885,7 @@
   {
    "nombre": "Margarina",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 10,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -39647,7 +38917,7 @@
   {
    "nombre": "Mayonesa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 12,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -40337,7 +39607,7 @@
   {
    "nombre": "Medallones vegetales",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 80,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -40812,7 +40082,7 @@
   {
    "nombre": "Medallones vegetales (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 80,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -40932,7 +40202,7 @@
   {
    "nombre": "Mermelada",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -41868,7 +41138,7 @@
   {
    "nombre": "Mermelada (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -41965,7 +41235,7 @@
   {
    "nombre": "Miel",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -42260,7 +41530,7 @@
   {
    "nombre": "Milanesas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 130,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -42666,7 +41936,7 @@
   {
    "nombre": "Mortadela",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -47970,7 +47240,7 @@
   {
    "nombre": "Pan",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -50256,7 +49526,7 @@
   {
    "nombre": "Pan rallado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -50403,7 +49673,7 @@
   {
    "nombre": "Papas congeladas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -50901,7 +50171,7 @@
   {
    "nombre": "Paté",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 10,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -51048,7 +50318,7 @@
   {
    "nombre": "Pescado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 70,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -51250,7 +50520,7 @@
   {
    "nombre": "Pizza y prepizza",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -51470,7 +50740,7 @@
   {
    "nombre": "Polenta",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -51754,7 +51024,7 @@
   {
    "nombre": "Poroto",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -52179,7 +51449,7 @@
   {
    "nombre": "Postre",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 120,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -52555,7 +51825,7 @@
   {
    "nombre": "Premezcla",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -52779,7 +52049,7 @@
   {
    "nombre": "Puré de frutas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -53000,7 +52270,7 @@
   {
    "nombre": "Queso",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -54861,7 +54131,7 @@
   {
    "nombre": "Queso (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -55022,7 +54292,7 @@
   {
    "nombre": "Queso crema",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -55702,7 +54972,7 @@
   {
    "nombre": "Queso crema (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -55814,7 +55084,7 @@
   {
    "nombre": "Quinua",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 45,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -55881,7 +55151,7 @@
   {
    "nombre": "Rebozados de pollo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 130,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -56191,7 +55461,7 @@
   {
    "nombre": "Ricota",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -56301,7 +55571,7 @@
   {
    "nombre": "Salame",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -56397,7 +55667,7 @@
   {
    "nombre": "Salchicha tipo Viena",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -56568,7 +55838,7 @@
   {
    "nombre": "Salmón",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -56615,7 +55885,7 @@
   {
    "nombre": "Salsa de tomate",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -56753,7 +56023,7 @@
   {
    "nombre": "Salsas y aderezos",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 12,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -57823,7 +57093,7 @@
   {
    "nombre": "Salsas y aderezos líquidos",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 12,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -57921,7 +57191,7 @@
   {
    "nombre": "Salvado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 10,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -58117,7 +57387,7 @@
   {
    "nombre": "Salvado (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 10,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -58144,7 +57414,7 @@
   {
    "nombre": "Sardinas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -58317,7 +57587,7 @@
   {
    "nombre": "Semillas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -58827,7 +58097,7 @@
   {
    "nombre": "Semillas (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 15,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -58861,7 +58131,7 @@
   {
    "nombre": "Snacks",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 25,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -61128,7 +60398,7 @@
   {
    "nombre": "Snacks (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 25,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -61392,7 +60662,7 @@
   {
    "nombre": "Soja",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -61705,7 +60975,7 @@
   {
    "nombre": "Suplemento proteico",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 31,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -62365,7 +61635,7 @@
   {
    "nombre": "Suplemento proteico (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 31,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -62399,7 +61669,7 @@
   {
    "nombre": "Tapas para empanadas y tartas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -62623,7 +61893,7 @@
   {
    "nombre": "Tofu",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 40,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -62783,9 +62053,9 @@
    ]
   },
   {
-   "nombre": "Tomate",
+   "nombre": "Tomate envasado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -63232,7 +62502,7 @@
   {
    "nombre": "Tortillas y wraps",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 55,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -63545,7 +62815,7 @@
   {
    "nombre": "Tostadas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -64912,7 +64182,7 @@
   {
    "nombre": "Verduras en conserva",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -65056,7 +64326,7 @@
   {
    "nombre": "Vinagre",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 10,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -65161,58 +64431,6 @@
      }
     },
     {
-     "variedad": "Pepinillos Agridulces en Vinagre (Herr Kukumber)",
-     "kcalPor100g": 12,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Carbohidratos": 1.2,
-      "Proteínas": 0.0,
-      "Sal": 0.885,
-      "Sodio": 354.0
-     },
-     "openfoodfacts": {
-      "codigo": "7792244002348",
-      "valores": "porción de 50 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Pepinos en vinagre (Carrefour)",
-     "kcalPor100g": 42,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 9.2,
-      "Azúcares": 6.2,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sal": 0.404
-     },
-     "openfoodfacts": {
-      "codigo": "7791720045794",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
-     "variedad": "Pickles mixtos en vinagre de alcohol (Nucete)",
-     "kcalPor100g": 0,
-     "nutrientes": {
-      "Grasas": 0.0,
-      "Grasas saturadas": 0.0,
-      "Carbohidratos": 0.0,
-      "Azúcares": 0.0,
-      "Fibra": 0.0,
-      "Proteínas": 0.0,
-      "Sodio": 1052.0
-     },
-     "openfoodfacts": {
-      "codigo": "7792070071754",
-      "valores": "cada 100 g",
-      "tipoPor": "nombre"
-     }
-    },
-    {
      "variedad": "Vinagre de Alcohol (Menoyo)",
      "kcalPor100g": 0,
      "nutrientes": {
@@ -65241,7 +64459,7 @@
   {
    "nombre": "Yerba mate",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -66094,7 +65312,7 @@
   {
    "nombre": "Yogur",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -68292,7 +67510,7 @@
   {
    "nombre": "Yogur (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -70381,7 +69599,7 @@
   {
    "nombre": "Yogur bebible",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -70517,7 +69735,7 @@
   {
    "nombre": "Yogur bebible (no apto vegetarianos)",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
