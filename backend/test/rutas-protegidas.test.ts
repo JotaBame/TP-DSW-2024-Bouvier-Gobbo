@@ -10,7 +10,7 @@ import { crearApp } from '../src/app.js';
 import { crearUsuario } from '../src/modules/usuario/usuario.service.js';
 import { NivelActividad, Sexo } from '../src/modules/usuario/usuario.entity.js';
 import { ComidaDieta } from '../src/modules/dieta/comida-dieta.entity.js';
-import { EstadoSeguimiento, SeguimientoDiario } from '../src/modules/seguimiento/seguimiento-diario.entity.js';
+import { EstadoSeguimiento, SeguimientoComida } from '../src/modules/seguimiento/seguimiento-comida.entity.js';
 import { borrarSeguimientosViejos } from '../src/modules/seguimiento/seguimiento.service.js';
 import { fechaHoraLocal, hoyIso, sumarDias } from '../src/shared/fechas.js';
 
@@ -190,7 +190,7 @@ describe('casos de uso: dieta y seguimiento', () => {
     const em = orm().em.fork();
     const cd = await em.findOneOrFail(ComidaDieta, { dieta: ids.dieta, diaSemana: (await import('../src/shared/fechas.js')).diaSemanaDe(sumarDias(hoy(), -3)) });
     // Simula que hace 3 días quedó un pendiente y que no abrió la app desde entonces.
-    em.create(SeguimientoDiario, { comidaDieta: cd, fechaHora: fechaHoraLocal(sumarDias(hoy(), -3), '08:00'), estado: EstadoSeguimiento.PENDIENTE });
+    em.create(SeguimientoComida, { comidaDieta: cd, fechaHora: fechaHoraLocal(sumarDias(hoy(), -3), '08:00'), diaSemana: cd.diaSemana, horario: '08:00', estado: EstadoSeguimiento.PENDIENTE });
     await em.flush();
 
     await request(app).get('/api/seguimiento').set(usuario).expect(200);
@@ -278,7 +278,7 @@ describe('casos de uso: dieta y seguimiento', () => {
   it('el servidor borra los seguimientos de más de 3 meses', async () => {
     const em = orm().em.fork();
     const cd = await em.findOneOrFail(ComidaDieta, { dieta: ids.dietaNueva }, { orderBy: { id: 'asc' } });
-    em.create(SeguimientoDiario, { comidaDieta: cd, fechaHora: fechaHoraLocal(sumarDias(hoy(), -100), '23:59'), estado: EstadoSeguimiento.CUMPLIDO });
+    em.create(SeguimientoComida, { comidaDieta: cd, fechaHora: fechaHoraLocal(sumarDias(hoy(), -100), '23:59'), diaSemana: cd.diaSemana, horario: '23:59', estado: EstadoSeguimiento.CUMPLIDO });
     await em.flush();
     expect(await borrarSeguimientosViejos(em)).toBe(1);
   });
@@ -655,5 +655,30 @@ describe('códigos para compartir que rearman la comida o la dieta', () => {
 
     await request(app).post('/api/comidas/copiar').set(otro).send({ codigo }).expect(400);
     await request(app).post('/api/dietas/copiar').set(otro).send({ codigo: codigo.slice(0, -5) }).expect(400);
+  });
+});
+
+describe('SeguimientoComida guarda su día y horario', () => {
+  it('si después se cambia el horario en la dieta, el seguimiento cumplido queda como fue', async () => {
+    const nuevo = await login('nuevo@test.com', 'Nuevo12345');
+    const dieta = await request(app)
+      .post('/api/dietas')
+      .set(nuevo)
+      .send({ pesoObjetivo: 60, objetivoDieta: 'Seguimiento', comidas: [{ comidaId: ids.comidaNuevo, diaSemana: 'todos', horario: '00:00' }] })
+      .expect(201);
+    await request(app).post(`/api/dietas/${dieta.body.datos.id}/seguir`).set(nuevo).expect(200);
+    const dia = await request(app).get('/api/seguimiento').set(nuevo).expect(200);
+    expect(dia.body.datos.comidas).toHaveLength(1);
+    expect(dia.body.datos.comidas[0].horario).toBe('00:00');
+    await request(app).put(`/api/seguimiento/${dia.body.datos.comidas[0].seguimientoId}`).set(nuevo).send({ consumida: true }).expect(200);
+
+    // Se mueve la comida de hoy a las 00:30: el cumplido de hoy sigue diciendo 00:00.
+    const actual = await request(app).get(`/api/dietas/${dieta.body.datos.id}`).set(nuevo).expect(200);
+    const comidas = actual.body.datos.semana.flatMap((d: { diaSemana: string; comidas: { id: number; comidaId: number }[] }) =>
+      d.comidas.map((c) => ({ id: c.id, comidaId: c.comidaId, diaSemana: d.diaSemana, horario: d.diaSemana === dia.body.datos.diaSemana ? '00:30' : '00:00' })),
+    );
+    await request(app).patch(`/api/dietas/${dieta.body.datos.id}`).set(nuevo).send({ comidas }).expect(200);
+    const despues = await request(app).get('/api/seguimiento').set(nuevo).expect(200);
+    expect(despues.body.datos.comidas.map((c: { horario: string; estado: string }) => [c.horario, c.estado])).toContainEqual(['00:00', 'cumplido']);
   });
 });

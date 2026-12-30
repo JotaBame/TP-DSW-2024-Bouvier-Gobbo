@@ -130,7 +130,8 @@ Fuente: Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. "A new 
 * Cuando el usuario usa la app, con la zona horaria de su navegador, se crean en pendiente las comidas de hoy de la dieta que sigue, y lo que quedó pendiente de días anteriores pasa a omitido.
 * El usuario marca una comida de hoy como consumida (cumplido) y la puede desmarcar.
 * El servidor borra una vez por día los seguimientos de más de 3 meses.
-* Las calorías y los nutrientes de cada día se calculan con las comidas como están ahora. Antes de un cambio que altera días ya consumidos (editar una comida o un alimento, sacar una comida de la dieta, borrar la dieta), la API pide confirmación.
+* Cada seguimiento (SeguimientoComida) guarda su día y horario: si después se cambia el horario en la dieta, el historial queda como fue.
+* Las calorías y los nutrientes de cada día se calculan con las comidas como están ahora. Antes de un cambio del usuario que altera días ya consumidos (editar una comida, sacar una comida de la dieta, borrar la dieta), la API pide confirmación. Si el admin cambia un alimento, no se le pide: se avisa a quienes lo tienen en una comida.
 
 ## Tests
 

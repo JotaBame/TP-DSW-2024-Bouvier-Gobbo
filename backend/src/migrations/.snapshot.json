@@ -12,8 +12,768 @@
           "nullable": false,
           "unique": false,
           "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "variedad": {
+          "name": "variedad",
+          "type": "varchar(100)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 100,
           "precision": null,
           "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "kcal_por100g": {
+          "name": "kcal_por100g",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "activo": {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 3,
+          "scale": 0,
+          "default": "true",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "boolean"
+        },
+        "tipo_alimento_id": {
+          "name": "tipo_alimento_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "name": "alimento",
+      "indexes": [
+        {
+          "columnNames": [
+            "tipo_alimento_id"
+          ],
+          "keyName": "alimento_tipo_alimento_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "PRIMARY",
+          "unique": true,
+          "primary": true,
+          "constraint": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "alimento_tipo_alimento_id_foreign": {
+          "columnNames": [
+            "tipo_alimento_id"
+          ],
+          "constraintName": "alimento_tipo_alimento_id_foreign",
+          "localTableName": "alimento",
+          "referencedTableName": "tipo_alimento",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {},
+      "comment": ""
+    },
+    {
+      "columns": {
+        "comida_id": {
+          "name": "comida_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "alimento_id": {
+          "name": "alimento_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "cantidad_alimento": {
+          "name": "cantidad_alimento",
+          "type": "decimal(8,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 8,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "alimento_modificado": {
+          "name": "alimento_modificado",
+          "type": "tinyint(1)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 3,
+          "scale": 0,
+          "default": "false",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "boolean"
+        }
+      },
+      "name": "alimento_comida",
+      "indexes": [
+        {
+          "columnNames": [
+            "alimento_id"
+          ],
+          "keyName": "alimento_comida_alimento_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        },
+        {
+          "columnNames": [
+            "comida_id"
+          ],
+          "keyName": "alimento_comida_comida_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        },
+        {
+          "columnNames": [
+            "comida_id",
+            "alimento_id"
+          ],
+          "keyName": "PRIMARY",
+          "unique": true,
+          "primary": true,
+          "constraint": true,
+          "composite": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "alimento_comida_alimento_id_foreign": {
+          "columnNames": [
+            "alimento_id"
+          ],
+          "constraintName": "alimento_comida_alimento_id_foreign",
+          "localTableName": "alimento_comida",
+          "referencedTableName": "alimento",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "restrict"
+        },
+        "alimento_comida_comida_id_foreign": {
+          "columnNames": [
+            "comida_id"
+          ],
+          "constraintName": "alimento_comida_comida_id_foreign",
+          "localTableName": "alimento_comida",
+          "referencedTableName": "comida",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {},
+      "comment": ""
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 100,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 65535,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "name": "comida",
+      "indexes": [
+        {
+          "columnNames": [
+            "usuario_id"
+          ],
+          "keyName": "comida_usuario_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "PRIMARY",
+          "unique": true,
+          "primary": true,
+          "constraint": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "comida_usuario_id_foreign": {
+          "columnNames": [
+            "usuario_id"
+          ],
+          "constraintName": "comida_usuario_id_foreign",
+          "localTableName": "comida",
+          "referencedTableName": "usuario",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {},
+      "comment": ""
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "dieta_id": {
+          "name": "dieta_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "comida_id": {
+          "name": "comida_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "dia_semana": {
+          "name": "dia_semana",
+          "type": "enum('domingo','lunes','martes','miercoles','jueves','viernes','sabado')",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 9,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "domingo",
+            "lunes",
+            "martes",
+            "miercoles",
+            "jueves",
+            "viernes",
+            "sabado"
+          ],
+          "mappedType": "enum"
+        },
+        "horario": {
+          "name": "horario",
+          "type": "varchar(5)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 5,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        }
+      },
+      "name": "comida_dieta",
+      "indexes": [
+        {
+          "columnNames": [
+            "comida_id"
+          ],
+          "keyName": "comida_dieta_comida_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        },
+        {
+          "columnNames": [
+            "dieta_id"
+          ],
+          "keyName": "comida_dieta_dieta_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "PRIMARY",
+          "unique": true,
+          "primary": true,
+          "constraint": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "comida_dieta_comida_id_foreign": {
+          "columnNames": [
+            "comida_id"
+          ],
+          "constraintName": "comida_dieta_comida_id_foreign",
+          "localTableName": "comida_dieta",
+          "referencedTableName": "comida",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "restrict"
+        },
+        "comida_dieta_dieta_id_foreign": {
+          "columnNames": [
+            "dieta_id"
+          ],
+          "constraintName": "comida_dieta_dieta_id_foreign",
+          "localTableName": "comida_dieta",
+          "referencedTableName": "dieta",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {},
+      "comment": ""
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "fecha_creacion": {
+          "name": "fecha_creacion",
+          "type": "date",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "date"
+        },
+        "peso_objetivo": {
+          "name": "peso_objetivo",
+          "type": "decimal(5,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 5,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        },
+        "objetivo_dieta": {
+          "name": "objetivo_dieta",
+          "type": "varchar(200)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 200,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "duracion_en_dias": {
+          "name": "duracion_en_dias",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "name": "dieta",
+      "indexes": [
+        {
+          "columnNames": [
+            "usuario_id"
+          ],
+          "keyName": "dieta_usuario_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "PRIMARY",
+          "unique": true,
+          "primary": true,
+          "constraint": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "dieta_usuario_id_foreign": {
+          "columnNames": [
+            "usuario_id"
+          ],
+          "constraintName": "dieta_usuario_id_foreign",
+          "localTableName": "dieta",
+          "referencedTableName": "usuario",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {},
+      "comment": ""
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "fecha": {
+          "name": "fecha",
+          "type": "date",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "date"
+        },
+        "peso": {
+          "name": "peso",
+          "type": "decimal(5,2)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 5,
+          "scale": 2,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        }
+      },
+      "name": "historial_peso_usuario",
+      "indexes": [
+        {
+          "columnNames": [
+            "usuario_id"
+          ],
+          "keyName": "historial_peso_usuario_usuario_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "PRIMARY",
+          "unique": true,
+          "primary": true,
+          "constraint": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "historial_peso_usuario_usuario_id_foreign": {
+          "columnNames": [
+            "usuario_id"
+          ],
+          "constraintName": "historial_peso_usuario_usuario_id_foreign",
+          "localTableName": "historial_peso_usuario",
+          "referencedTableName": "usuario",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {},
+      "comment": ""
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
           "default": null,
           "comment": null,
           "enumItems": [],
@@ -26,7 +786,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": 60,
           "precision": null,
           "scale": null,
@@ -59,7 +819,7 @@
           "primary": false,
           "nullable": false,
           "unique": false,
-          "length": null,
+          "length": 5,
           "precision": null,
           "scale": null,
           "default": null,
@@ -77,26 +837,140 @@
           "columnNames": [
             "nombre"
           ],
-          "composite": false,
           "keyName": "nutriente_nombre_unique",
-          "constraint": true,
+          "unique": true,
           "primary": false,
-          "unique": true
+          "constraint": true
         },
         {
-          "keyName": "PRIMARY",
           "columnNames": [
             "id"
           ],
-          "composite": false,
-          "constraint": true,
+          "keyName": "PRIMARY",
+          "unique": true,
           "primary": true,
-          "unique": true
+          "constraint": true
         }
       ],
       "checks": [],
       "foreignKeys": {},
-      "nativeEnums": {}
+      "nativeEnums": {},
+      "comment": ""
+    },
+    {
+      "columns": {
+        "alimento_id": {
+          "name": "alimento_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "nutriente_id": {
+          "name": "nutriente_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "cantidad_por100g": {
+          "name": "cantidad_por100g",
+          "type": "decimal(9,3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 9,
+          "scale": 3,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "decimal"
+        }
+      },
+      "name": "nutriente_alimento",
+      "indexes": [
+        {
+          "columnNames": [
+            "alimento_id"
+          ],
+          "keyName": "nutriente_alimento_alimento_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        },
+        {
+          "columnNames": [
+            "nutriente_id"
+          ],
+          "keyName": "nutriente_alimento_nutriente_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        },
+        {
+          "columnNames": [
+            "alimento_id",
+            "nutriente_id"
+          ],
+          "keyName": "PRIMARY",
+          "unique": true,
+          "primary": true,
+          "constraint": true,
+          "composite": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "nutriente_alimento_alimento_id_foreign": {
+          "columnNames": [
+            "alimento_id"
+          ],
+          "constraintName": "nutriente_alimento_alimento_id_foreign",
+          "localTableName": "nutriente_alimento",
+          "referencedTableName": "alimento",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        },
+        "nutriente_alimento_nutriente_id_foreign": {
+          "columnNames": [
+            "nutriente_id"
+          ],
+          "constraintName": "nutriente_alimento_nutriente_id_foreign",
+          "localTableName": "nutriente_alimento",
+          "referencedTableName": "nutriente",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "restrict"
+        }
+      },
+      "nativeEnums": {},
+      "comment": ""
     },
     {
       "columns": {
@@ -109,8 +983,170 @@
           "nullable": false,
           "unique": false,
           "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "comida_dieta_id": {
+          "name": "comida_dieta_id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "fecha_hora": {
+          "name": "fecha_hora",
+          "type": "datetime",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 0,
           "precision": null,
           "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "dia_semana": {
+          "name": "dia_semana",
+          "type": "enum('domingo','lunes','martes','miercoles','jueves','viernes','sabado')",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 9,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "domingo",
+            "lunes",
+            "martes",
+            "miercoles",
+            "jueves",
+            "viernes",
+            "sabado"
+          ],
+          "mappedType": "enum"
+        },
+        "horario": {
+          "name": "horario",
+          "type": "varchar(5)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 5,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "estado": {
+          "name": "estado",
+          "type": "enum('pendiente','cumplido','omitido')",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 9,
+          "precision": null,
+          "scale": null,
+          "default": "'pendiente'",
+          "comment": null,
+          "enumItems": [
+            "pendiente",
+            "cumplido",
+            "omitido"
+          ],
+          "mappedType": "enum"
+        }
+      },
+      "name": "seguimiento_comida",
+      "indexes": [
+        {
+          "columnNames": [
+            "id"
+          ],
+          "keyName": "PRIMARY",
+          "unique": true,
+          "primary": true,
+          "constraint": true
+        },
+        {
+          "columnNames": [
+            "comida_dieta_id",
+            "fecha_hora"
+          ],
+          "keyName": "seguimiento_comida_comida_dieta_id_fecha_hora_unique",
+          "unique": true,
+          "primary": false,
+          "constraint": true,
+          "composite": true
+        },
+        {
+          "columnNames": [
+            "comida_dieta_id"
+          ],
+          "keyName": "seguimiento_comida_comida_dieta_id_index",
+          "unique": false,
+          "primary": false,
+          "constraint": false
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "seguimiento_comida_comida_dieta_id_foreign": {
+          "columnNames": [
+            "comida_dieta_id"
+          ],
+          "constraintName": "seguimiento_comida_comida_dieta_id_foreign",
+          "localTableName": "seguimiento_comida",
+          "referencedTableName": "comida_dieta",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        }
+      },
+      "nativeEnums": {},
+      "comment": ""
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "unsigned": true,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 10,
+          "scale": 0,
           "default": null,
           "comment": null,
           "enumItems": [],
@@ -123,7 +1159,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": 100,
           "precision": null,
           "scale": null,
@@ -140,7 +1176,7 @@
           "primary": false,
           "nullable": false,
           "unique": false,
-          "length": null,
+          "length": 6,
           "precision": null,
           "scale": null,
           "default": null,
@@ -154,7 +1190,7 @@
         },
         "porcion_referencia": {
           "name": "porcion_referencia",
-          "type": "numeric(7,2)",
+          "type": "decimal(7,2)",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -176,9 +1212,9 @@
           "primary": false,
           "nullable": false,
           "unique": false,
-          "length": 1,
-          "precision": null,
-          "scale": null,
+          "length": null,
+          "precision": 3,
+          "scale": 0,
           "default": "false",
           "comment": null,
           "enumItems": [],
@@ -192,9 +1228,9 @@
           "primary": false,
           "nullable": false,
           "unique": false,
-          "length": 1,
-          "precision": null,
-          "scale": null,
+          "length": null,
+          "precision": 3,
+          "scale": 0,
           "default": "false",
           "comment": null,
           "enumItems": [],
@@ -208,9 +1244,9 @@
           "primary": false,
           "nullable": false,
           "unique": false,
-          "length": 1,
-          "precision": null,
-          "scale": null,
+          "length": null,
+          "precision": 3,
+          "scale": 0,
           "default": "true",
           "comment": null,
           "enumItems": [],
@@ -221,28 +1257,27 @@
       "indexes": [
         {
           "columnNames": [
-            "nombre"
-          ],
-          "composite": false,
-          "keyName": "tipo_alimento_nombre_unique",
-          "constraint": true,
-          "primary": false,
-          "unique": true
-        },
-        {
-          "keyName": "PRIMARY",
-          "columnNames": [
             "id"
           ],
-          "composite": false,
-          "constraint": true,
+          "keyName": "PRIMARY",
+          "unique": true,
           "primary": true,
-          "unique": true
+          "constraint": true
+        },
+        {
+          "columnNames": [
+            "nombre"
+          ],
+          "keyName": "tipo_alimento_nombre_unique",
+          "unique": true,
+          "primary": false,
+          "constraint": true
         }
       ],
       "checks": [],
       "foreignKeys": {},
-      "nativeEnums": {}
+      "nativeEnums": {},
+      "comment": ""
     },
     {
       "columns": {
@@ -255,248 +1290,8 @@
           "nullable": false,
           "unique": false,
           "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "tipo_alimento_id": {
-          "name": "tipo_alimento_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "variedad": {
-          "name": "variedad",
-          "type": "varchar(100)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 100,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "kcal_por100g": {
-          "name": "kcal_por100g",
-          "type": "int",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "activo": {
-          "name": "activo",
-          "type": "tinyint(1)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 1,
-          "precision": null,
-          "scale": null,
-          "default": "true",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "boolean"
-        }
-      },
-      "name": "alimento",
-      "indexes": [
-        {
-          "columnNames": [
-            "tipo_alimento_id"
-          ],
-          "composite": false,
-          "keyName": "alimento_tipo_alimento_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "PRIMARY",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "alimento_tipo_alimento_id_foreign": {
-          "constraintName": "alimento_tipo_alimento_id_foreign",
-          "columnNames": [
-            "tipo_alimento_id"
-          ],
-          "localTableName": "alimento",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "tipo_alimento",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "alimento_id": {
-          "name": "alimento_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "nutriente_id": {
-          "name": "nutriente_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "cantidad_por100g": {
-          "name": "cantidad_por100g",
-          "type": "numeric(9,3)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": 9,
-          "scale": 3,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "decimal"
-        }
-      },
-      "name": "nutriente_alimento",
-      "indexes": [
-        {
-          "columnNames": [
-            "alimento_id"
-          ],
-          "composite": false,
-          "keyName": "nutriente_alimento_alimento_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "columnNames": [
-            "nutriente_id"
-          ],
-          "composite": false,
-          "keyName": "nutriente_alimento_nutriente_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "PRIMARY",
-          "columnNames": [
-            "alimento_id",
-            "nutriente_id"
-          ],
-          "composite": true,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "nutriente_alimento_alimento_id_foreign": {
-          "constraintName": "nutriente_alimento_alimento_id_foreign",
-          "columnNames": [
-            "alimento_id"
-          ],
-          "localTableName": "nutriente_alimento",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "alimento",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        },
-        "nutriente_alimento_nutriente_id_foreign": {
-          "constraintName": "nutriente_alimento_nutriente_id_foreign",
-          "columnNames": [
-            "nutriente_id"
-          ],
-          "localTableName": "nutriente_alimento",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "nutriente",
-          "deleteRule": "restrict",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
+          "precision": 10,
+          "scale": 0,
           "default": null,
           "comment": null,
           "enumItems": [],
@@ -541,7 +1336,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": 160,
           "precision": null,
           "scale": null,
@@ -558,7 +1353,7 @@
           "primary": false,
           "nullable": false,
           "unique": false,
-          "length": null,
+          "length": 9,
           "precision": null,
           "scale": null,
           "default": null,
@@ -577,7 +1372,7 @@
           "primary": false,
           "nullable": false,
           "unique": false,
-          "length": null,
+          "length": 5,
           "precision": null,
           "scale": null,
           "default": null,
@@ -605,22 +1400,6 @@
           "enumItems": [],
           "mappedType": "string"
         },
-        "es_admin": {
-          "name": "es_admin",
-          "type": "tinyint(1)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 1,
-          "precision": null,
-          "scale": null,
-          "default": "false",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "boolean"
-        },
         "altura": {
           "name": "altura",
           "type": "int",
@@ -630,8 +1409,8 @@
           "nullable": false,
           "unique": false,
           "length": null,
-          "precision": null,
-          "scale": null,
+          "precision": 10,
+          "scale": 0,
           "default": null,
           "comment": null,
           "enumItems": [],
@@ -661,13 +1440,29 @@
           "primary": false,
           "nullable": false,
           "unique": false,
-          "length": null,
+          "length": 0,
           "precision": null,
           "scale": null,
           "default": null,
           "comment": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "es_admin": {
+          "name": "es_admin",
+          "type": "tinyint(1)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 3,
+          "scale": 0,
+          "default": "false",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "boolean"
         },
         "dieta_actual_id": {
           "name": "dieta_actual_id",
@@ -678,8 +1473,8 @@
           "nullable": true,
           "unique": false,
           "length": null,
-          "precision": null,
-          "scale": null,
+          "precision": 10,
+          "scale": 0,
           "default": null,
           "comment": null,
           "enumItems": [],
@@ -690,818 +1485,50 @@
       "indexes": [
         {
           "columnNames": [
-            "email"
+            "id"
           ],
-          "composite": false,
-          "keyName": "usuario_email_unique",
-          "constraint": true,
-          "primary": false,
-          "unique": true
+          "keyName": "PRIMARY",
+          "unique": true,
+          "primary": true,
+          "constraint": true
         },
         {
           "columnNames": [
             "dieta_actual_id"
           ],
-          "composite": false,
           "keyName": "usuario_dieta_actual_id_index",
-          "constraint": false,
+          "unique": false,
           "primary": false,
-          "unique": false
+          "constraint": false
         },
         {
-          "keyName": "PRIMARY",
           "columnNames": [
-            "id"
+            "email"
           ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
+          "keyName": "usuario_email_unique",
+          "unique": true,
+          "primary": false,
+          "constraint": true
         }
       ],
       "checks": [],
       "foreignKeys": {
         "usuario_dieta_actual_id_foreign": {
-          "constraintName": "usuario_dieta_actual_id_foreign",
           "columnNames": [
             "dieta_actual_id"
           ],
+          "constraintName": "usuario_dieta_actual_id_foreign",
           "localTableName": "usuario",
-          "referencedColumnNames": [
-            "id"
-          ],
           "referencedTableName": "dieta",
-          "deleteRule": "set null",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "usuario_id": {
-          "name": "usuario_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "fecha": {
-          "name": "fecha",
-          "type": "date",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "date"
-        },
-        "peso": {
-          "name": "peso",
-          "type": "numeric(5,2)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": 5,
-          "scale": 2,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "decimal"
-        }
-      },
-      "name": "historial_peso_usuario",
-      "indexes": [
-        {
-          "columnNames": [
-            "usuario_id"
-          ],
-          "composite": false,
-          "keyName": "historial_peso_usuario_usuario_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "PRIMARY",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "historial_peso_usuario_usuario_id_foreign": {
-          "constraintName": "historial_peso_usuario_usuario_id_foreign",
-          "columnNames": [
-            "usuario_id"
-          ],
-          "localTableName": "historial_peso_usuario",
           "referencedColumnNames": [
             "id"
           ],
-          "referencedTableName": "usuario",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
+          "updateRule": "cascade",
+          "deleteRule": "set null"
         }
       },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "fecha_creacion": {
-          "name": "fecha_creacion",
-          "type": "date",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "date"
-        },
-        "peso_objetivo": {
-          "name": "peso_objetivo",
-          "type": "numeric(5,2)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": 5,
-          "scale": 2,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "decimal"
-        },
-        "objetivo_dieta": {
-          "name": "objetivo_dieta",
-          "type": "varchar(200)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 200,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "duracion_en_dias": {
-          "name": "duracion_en_dias",
-          "type": "int",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": true,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "usuario_id": {
-          "name": "usuario_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        }
-      },
-      "name": "dieta",
-      "indexes": [
-        {
-          "columnNames": [
-            "usuario_id"
-          ],
-          "composite": false,
-          "keyName": "dieta_usuario_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "PRIMARY",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "dieta_usuario_id_foreign": {
-          "constraintName": "dieta_usuario_id_foreign",
-          "columnNames": [
-            "usuario_id"
-          ],
-          "localTableName": "dieta",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "usuario",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "nombre": {
-          "name": "nombre",
-          "type": "varchar(100)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 100,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
-        "descripcion": {
-          "name": "descripcion",
-          "type": "text",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "text"
-        },
-        "usuario_id": {
-          "name": "usuario_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        }
-      },
-      "name": "comida",
-      "indexes": [
-        {
-          "columnNames": [
-            "usuario_id"
-          ],
-          "composite": false,
-          "keyName": "comida_usuario_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "PRIMARY",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "comida_usuario_id_foreign": {
-          "constraintName": "comida_usuario_id_foreign",
-          "columnNames": [
-            "usuario_id"
-          ],
-          "localTableName": "comida",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "usuario",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "dieta_id": {
-          "name": "dieta_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "comida_id": {
-          "name": "comida_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "dia_semana": {
-          "name": "dia_semana",
-          "type": "enum('domingo','lunes','martes','miercoles','jueves','viernes','sabado')",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [
-            "domingo",
-            "lunes",
-            "martes",
-            "miercoles",
-            "jueves",
-            "viernes",
-            "sabado"
-          ],
-          "mappedType": "enum"
-        },
-        "horario": {
-          "name": "horario",
-          "type": "varchar(5)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 5,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        }
-      },
-      "name": "comida_dieta",
-      "indexes": [
-        {
-          "columnNames": [
-            "dieta_id"
-          ],
-          "composite": false,
-          "keyName": "comida_dieta_dieta_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "columnNames": [
-            "comida_id"
-          ],
-          "composite": false,
-          "keyName": "comida_dieta_comida_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "PRIMARY",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "comida_dieta_dieta_id_foreign": {
-          "constraintName": "comida_dieta_dieta_id_foreign",
-          "columnNames": [
-            "dieta_id"
-          ],
-          "localTableName": "comida_dieta",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "dieta",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        },
-        "comida_dieta_comida_id_foreign": {
-          "constraintName": "comida_dieta_comida_id_foreign",
-          "columnNames": [
-            "comida_id"
-          ],
-          "localTableName": "comida_dieta",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "comida",
-          "deleteRule": "restrict",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": true,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "comida_dieta_id": {
-          "name": "comida_dieta_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "fecha_hora": {
-          "name": "fecha_hora",
-          "type": "datetime",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "datetime"
-        },
-        "estado": {
-          "name": "estado",
-          "type": "enum('pendiente','cumplido','omitido')",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "'pendiente'",
-          "comment": null,
-          "enumItems": [
-            "pendiente",
-            "cumplido",
-            "omitido"
-          ],
-          "mappedType": "enum"
-        }
-      },
-      "name": "seguimiento_diario",
-      "indexes": [
-        {
-          "columnNames": [
-            "comida_dieta_id"
-          ],
-          "composite": false,
-          "keyName": "seguimiento_diario_comida_dieta_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "seguimiento_diario_comida_dieta_id_fecha_hora_unique",
-          "columnNames": [
-            "comida_dieta_id",
-            "fecha_hora"
-          ],
-          "composite": true,
-          "constraint": true,
-          "primary": false,
-          "unique": true
-        },
-        {
-          "keyName": "PRIMARY",
-          "columnNames": [
-            "id"
-          ],
-          "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "seguimiento_diario_comida_dieta_id_foreign": {
-          "constraintName": "seguimiento_diario_comida_dieta_id_foreign",
-          "columnNames": [
-            "comida_dieta_id"
-          ],
-          "localTableName": "seguimiento_diario",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "comida_dieta",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
-    },
-    {
-      "columns": {
-        "comida_id": {
-          "name": "comida_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "alimento_id": {
-          "name": "alimento_id",
-          "type": "int",
-          "unsigned": true,
-          "autoincrement": false,
-          "primary": true,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "integer"
-        },
-        "cantidad_alimento": {
-          "name": "cantidad_alimento",
-          "type": "numeric(8,2)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": 8,
-          "scale": 2,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "decimal"
-        },
-        "alimento_modificado": {
-          "name": "alimento_modificado",
-          "type": "tinyint(1)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 1,
-          "precision": null,
-          "scale": null,
-          "default": "false",
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "boolean"
-        }
-      },
-      "name": "alimento_comida",
-      "indexes": [
-        {
-          "columnNames": [
-            "comida_id"
-          ],
-          "composite": false,
-          "keyName": "alimento_comida_comida_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "columnNames": [
-            "alimento_id"
-          ],
-          "composite": false,
-          "keyName": "alimento_comida_alimento_id_index",
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "PRIMARY",
-          "columnNames": [
-            "comida_id",
-            "alimento_id"
-          ],
-          "composite": true,
-          "constraint": true,
-          "primary": true,
-          "unique": true
-        }
-      ],
-      "checks": [],
-      "foreignKeys": {
-        "alimento_comida_comida_id_foreign": {
-          "constraintName": "alimento_comida_comida_id_foreign",
-          "columnNames": [
-            "comida_id"
-          ],
-          "localTableName": "alimento_comida",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "comida",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
-        },
-        "alimento_comida_alimento_id_foreign": {
-          "constraintName": "alimento_comida_alimento_id_foreign",
-          "columnNames": [
-            "alimento_id"
-          ],
-          "localTableName": "alimento_comida",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "alimento",
-          "deleteRule": "restrict",
-          "updateRule": "cascade"
-        }
-      },
-      "nativeEnums": {}
+      "nativeEnums": {},
+      "comment": ""
     }
   ],
   "nativeEnums": {}
