@@ -11,6 +11,8 @@ Los CSV son las exportaciones de la búsqueda de productos de Argentina en el si
 Pueden repetir productos entre sí: cada código de barras se carga una vez.
 
 Solo se cargan los valores que figuran en el envase (los de 100 g, 100 ml o por porción pasados a 100).
+A los productos cuyo envase no trae las kcal se les estiman (ver estimate_missing) y se cargan sin nutrientes, con
+"(kcal estimadas)" en el nombre; los que no se pueden estimar con algún fundamento quedan afuera.
 Escribe el JSON que lee el FoodDataSeeder y un informe (openfoodfacts-informe.md) con lo que quedó afuera y por qué.
 Los tipos de alimento salen de las reglas de abajo (TYPE_RULES); para mover productos de tipo se cambian ahí.
 
@@ -55,6 +57,28 @@ SERVING_SIZE_TOLERANCE = 0.05  # la porción de la tabla y la que dice el envase
 SUBPART_TOLERANCE = 0.5     # azúcares, almidón, etc. no pueden pasar a los carbohidratos (ni las grasas saturadas a las grasas) por más que esto
 ALCOHOL_G_PER_ML = 0.789    # el alcohol viene en % vol: g cada 100 ml = % vol × densidad del alcohol
 MAX_VARIETY_LENGTH = 100
+ESTIMATED_SUFFIX = ' (kcal estimadas)'
+NO_KCAL_REASON = 'El envase no trae las kcal (o nadie las cargó)'
+# Estimación de kcal (estimate_missing): un grupo de productos con kcal del envase sirve de base si tiene al menos
+# min_products y sus kcal son parecidas: la distancia entre el cuartil 1 y el 3 no pasa de spread × mediana
+# (o de SPREAD_MIN_KCAL, para los de pocas kcal). Del más parecido al más general:
+ESTIMATE_LEVELS = [
+    # (método, clave del grupo, min_products, spread)
+    ('Mismo producto (misma marca y nombre) con kcal en otro código de barras', 'product', 1, 0.10),
+    ('Misma marca, mismo tipo y nombre que empieza igual', 'brand', 2, 0.10),
+    ('Mediana de los productos del mismo tipo cuyo nombre empieza con las mismas dos palabras', 'words2', 5, 0.20),
+    ('Mediana de los productos del mismo tipo cuyo nombre empieza con la misma palabra', 'words1', 5, 0.20),
+    ('Mediana de los productos del mismo tipo', 'type', 8, 0.20),
+]
+SPREAD_MIN_KCAL = 10
+# Tipos que juntan formas de venta con kcal muy distintas (café molido o instantáneo, aceto común o reducción,
+# edulcorante puro o con maltodextrina): solo se estiman con el mismo producto o con los macros del envase.
+NO_GROUP_ESTIMATE_TYPES = {'Café', 'Vinagre', 'Edulcorante', 'Edulcorante líquido'}
+# Variantes que cambian las kcal: un producto solo se compara con otros de la misma variante.
+VARIANTS = [('semidescremado', r'semi ?descremad\w*'), ('descremado', r'(?<!semi)(?<!semi )descremad\w*|0 ?% grasa|sin grasa'),
+            ('light', r'\b(light|lite|liviano|diet|zero|cero|sin azucar(es)?|0 ?% azucar|bajo en \w+|reducid\w* en \w+|sin calorias|stevia|edulcorad\w*)\b'),
+            ('integral', r'\bintegral\w*'), ('entero', r'\bentera?\b'), ('en polvo', r'\bpolvo\b'), ('sin TACC', r'sin tacc|sin gluten')]
+NAME_STOPWORDS = set('de del la las el los con y en al a sin sabor x para por tipo pack un una'.split())
 
 NAME_COLUMNS = ['product_name_es', 'generic_name_es', 'product_name_en', 'product_name_pt', 'product_name_it',
                 'product_name_gl', 'product_name_fr', 'product_name_ca', 'product_name_de']
@@ -491,6 +515,168 @@ def check_product(kcal, values):
     return None
 
 
+def label_macros(row):
+    """(unidad, kcal de proteínas, carbohidratos y grasas del envase con los factores 4/4/9, de dónde salen) para un
+    producto cuyo envase trae los tres pero no las kcal; None si no los trae o no son creíbles."""
+    for label_set in LABEL_SETS:
+        prefix = f'{INPUT_SET}{label_set}.nutrients.'
+        macros = {n: number(cell(row, f'{prefix}{n}.value')) for n in ('proteins', 'carbohydrates', 'fat')}
+        if all(v is not None for v in macros.values()) and all(cell(row, f'{prefix}{n}.unit') in ('g', '') for n in macros):
+            break
+    else:
+        return None
+    if label_set.endswith('serving'):
+        quantity = number(cell(row, f'{INPUT_SET}{label_set}.per_quantity'))
+        unit = cell(row, f'{INPUT_SET}{label_set}.per_unit')
+        if not quantity or unit not in ('g', 'ml') or quantity < MIN_SERVING:
+            return None
+        factor = 100 / quantity
+    else:
+        unit, factor = ('g' if label_set.endswith('100g') else 'ml'), 1
+    macros = {n: v * factor for n, v in macros.items()}
+    if any(v > 100 for v in macros.values()) or sum(macros.values()) > MAX_MACROS_SUM:
+        return None
+    kcal = 4 * macros['proteins'] + 4 * macros['carbohydrates'] + 9 * macros['fat']
+    return unit, kcal, (f'proteínas {macros["proteins"]:.1f} g, carbohidratos {macros["carbohydrates"]:.1f} g y grasas '
+                        f'{macros["fat"]:.1f} g cada 100 {unit} del envase, con los factores 4/4/9')
+
+
+def quantity_unit(row):
+    """'g' o 'ml' según el contenido del envase ("500 ml", "1 kg"), o None si no lo dice."""
+    text = cell(row, 'quantity').lower()
+    if re.search(r'\d\s*(ml|cc|cm3|cl|l|lt|lts|litros?)\b', text):
+        return 'ml'
+    if re.search(r'\d\s*(g|gr|grs|kg|gramos)\b', text):
+        return 'g'
+    return None
+
+
+def name_words(name, brand=''):
+    """Palabras del nombre sin cantidades, sin la marca y sin palabras de relleno, en orden."""
+    text = re.sub(r'\d+([.,]\d+)?\s*(g|gr|grs|kg|ml|cc|cm3|l|lt|lts|un|u|unid\w*|%)?\b', ' ', norm(name))
+    brand_words = set(norm(brand).split())
+    return [w for w in re.findall(r'[a-z]+', text) if w not in NAME_STOPWORDS and w not in brand_words and len(w) > 1]
+
+
+def estimate_keys(p):
+    """Clave de cada nivel de ESTIMATE_LEVELS para el producto p (None si el nivel no le corresponde)."""
+    base = (p['type'], p['unit'], p['variants'])
+    words = tuple(p['words'])
+    generic = p['type'] in FALLBACK_TYPES.values()
+    if base_type(p['type']) in NO_GROUP_ESTIMATE_TYPES:
+        return {'product': base + (p['brand'], frozenset(words)) if p['brand'] else None,
+                'brand': None, 'words2': None, 'words1': None, 'type': None}
+    return {
+        'product': base + (p['brand'], frozenset(words)) if p['brand'] else None,
+        'brand': base + (p['brand'], words[:2]) if p['brand'] else None,
+        'words2': base + (words[:2],) if len(words) >= 2 else None,
+        'words1': base + (words[:1],) if words and not generic else None,
+        # Solo si el nombre dice el tipo ("Alfajor ...", "Fideos ..."): un producto que cayó en el tipo por su categoría
+        # puede ser otra cosa (una creatina entre los suplementos de proteína).
+        'type': base if not generic and p['how'] == 'nombre' else None,
+    }
+
+
+def group_median(values):
+    """Mediana de un grupo si sus kcal son parecidas (ver ESTIMATE_LEVELS); si no, None."""
+    values = sorted(values)
+    n = len(values)
+    median = values[n // 2] if n % 2 else (values[n // 2 - 1] + values[n // 2]) / 2
+    return median, values[(3 * n) // 4] - values[n // 4]
+
+
+def estimate_kcal(p, index, leave_out=None):
+    """(kcal, método, cuántos productos) con el primer nivel que sirve, o None. leave_out: kcal de p, que se saca de
+    su grupo para medir el error de la estimación con los productos que sí tienen kcal."""
+    keys = estimate_keys(p)
+    for method, level, min_products, spread in ESTIMATE_LEVELS:
+        if keys[level] is None:
+            continue
+        values = list(index[level].get(keys[level], ()))
+        if leave_out is not None:
+            values.remove(leave_out)
+        if len(values) < min_products:
+            continue
+        median, iqr = group_median(values)
+        limit = spread * median if level not in ('product', 'brand') else spread * median + 5
+        if iqr <= max(limit, SPREAD_MIN_KCAL if level not in ('product', 'brand') else 0) and (
+                level not in ('product', 'brand') or max(values) - min(values) <= limit):
+            return median, method, len(values)
+    return None
+
+
+def estimate_missing(products, missing, report):
+    """Les pone kcal estimadas a los productos sin kcal (missing) a partir de los que sí las traen (products).
+    Primero, con proteínas, carbohidratos y grasas del propio envase; si no, con un grupo de productos parecidos con
+    kcal del envase (ESTIMATE_LEVELS). Mide el error comparando, en los productos con kcal, la estimación (sin
+    contarse a sí mismos) con lo que dice su envase. Devuelve los productos estimados."""
+    for p in products:
+        p['brand'] = norm(p['brand_text'])
+        p['words'] = name_words(p['name'], p['brand_text'])
+        p['variants'] = frozenset(k for k, pattern in VARIANTS if re.search(pattern, norm(p['name'])))
+    index = {level: defaultdict(list) for _, level, _, _ in ESTIMATE_LEVELS}
+    for p in products:
+        for level, key in estimate_keys(p).items():
+            if key is not None:
+                index[level][key].append(p['kcal'])
+
+    errors = defaultdict(list)
+    for p in products:
+        result = estimate_kcal(p, index, leave_out=p['kcal'])
+        if result and p['kcal'] >= 20:
+            errors[result[1]].append(abs(result[0] - p['kcal']) / p['kcal'])
+    report['estimate_errors'] = errors
+
+    units = defaultdict(Counter)
+    for p in products:
+        units[p['type']][p['unit']] += 1
+    estimated = []
+    for m in missing:
+        row, name = m['row'], m['name']
+        macros = label_macros(row)
+        unit = macros[0] if macros else quantity_unit(row)
+        type_name = None
+        if unit:
+            type_name = assign_type(row, name, unit)[1]
+        else:
+            # Sin unidad en el envase: la del tipo que le toca, según cómo se miden los productos de ese tipo.
+            options = [(units[t][u], t, u) for t, u in ((assign_type(row, name, 'g')[1], 'g'), (assign_type(row, name, 'ml')[1], 'ml')) if t]
+            if options and max(options)[0] > 0:
+                _, type_name, unit = max(options)
+        if not type_name:
+            report['skipped']['Sin kcal: no se sabe si se mide en g o en ml'] += 1
+            continue
+        p = {'code': m['code'], 'name': name, 'brand_text': m['brand_text'], 'unit': unit, 'type': type_name,
+             'how': assign_type(row, name, unit)[2],
+             'words': name_words(name, m['brand_text']), 'brand': norm(m['brand_text']),
+             'variants': frozenset(k for k, pattern in VARIANTS if re.search(pattern, norm(name)))}
+        if macros:
+            kcal, method, origin = macros[1], 'Proteínas, carbohidratos y grasas del envase (4/4/9)', macros[2]
+        else:
+            result = estimate_kcal(p, index)
+            if not result:
+                report['skipped']['Sin kcal: no tiene un tipo claro (quedaría en Otros)' if type_name in FALLBACK_TYPES.values()
+                                  else 'Sin kcal: no hay productos parecidos con kcal parecidas entre sí para estimarla'] += 1
+                continue
+            kcal, method, count = result
+            origin = f'{method.lower()}: {count} producto{"s" if count > 1 else ""} con kcal del envase'
+        if kcal > MAX_KCAL:
+            report['skipped'][f'Sin kcal: la estimación pasa de {MAX_KCAL} kcal'] += 1
+            continue
+        report['estimated'][method] += 1
+        rule, _, how = assign_type(row, name, unit)
+        estimated.append({**p, 'kcal': round(kcal), 'nutrients': {}, 'estimate': origin, 'origin': 'el envase no trae las kcal',
+                          'rule': rule, 'how': how, 'animal': animal_origin(row, name), 'quantity': cell(row, 'quantity'),
+                          'variety': estimated_variety(variety_name(row, name))})
+    return estimated
+
+
+def estimated_variety(variety):
+    if len(variety) + len(ESTIMATED_SUFFIX) > MAX_VARIETY_LENGTH:
+        variety = variety[:MAX_VARIETY_LENGTH - len(ESTIMATED_SUFFIX) - 1].rsplit(' ', 1)[0] + '…'
+    return variety + ESTIMATED_SUFFIX
+
+
 def convert_nutrients(values, unit, report, label):
     """Nutrientes en la unidad de la base. Los valores que no se pueden pasar con seguridad quedan afuera y se cuentan."""
     out = {}
@@ -602,22 +788,26 @@ def type_portion(portions, type_name, product_unit):
 
 def build(rows):
     report = {'skipped': Counter(), 'skipped_nutrient': Counter(), 'skipped_nutrient_examples': [], 'duplicates': [],
-              'moved': Counter(), 'kept': Counter(), 'used_nutrients': set(), 'from_api': 0}
+              'moved': Counter(), 'kept': Counter(), 'used_nutrients': set(), 'from_api': 0, 'estimated': Counter()}
     existing = existing_types()
-    products = []
+    products, missing = [], []
     for code, row in rows.items():
         name = product_name(row)
         parsed, reason = label_values(row)
-        if not parsed:
+        if not parsed and reason != NO_KCAL_REASON:
             report['skipped'][reason] += 1
             continue
         if not name:
             report['skipped']['Sin nombre en español ni en otro idioma con letras latinas'] += 1
             continue
-        unit, kcal, values, origin = parsed
         if re.search(NON_FOOD, norm(name)) or set(categories(row)) & NON_FOOD_TAGS:
             report['skipped']['No es un alimento'] += 1
             continue
+        if not parsed:
+            missing.append({'code': code, 'row': row, 'name': name,
+                            'brand_text': cell(row, 'brands').split(',')[0].strip()})
+            continue
+        unit, kcal, values, origin = parsed
         reason = check_product(kcal, values)
         if reason:
             report['skipped'][reason] += 1
@@ -631,6 +821,7 @@ def build(rows):
             report['skipped']['Alimento sólido medido en ml (dato mal cargado)'] += 1
             continue
         products.append({'code': code, 'name': name, 'variety': variety_name(row, name), 'unit': unit, 'kcal': round(kcal),
+                         'brand_text': cell(row, 'brands').split(',')[0].strip(),
                          'nutrients': nutrients, 'origin': origin, 'rule': rule, 'type': type_name, 'how': how,
                          'animal': animal_origin(row, name), 'quantity': cell(row, 'quantity')})
 
@@ -647,6 +838,11 @@ def build(rows):
         else:
             kept.append(p)
     products = kept
+    for p in estimate_missing(products, missing, report):
+        if units[p['type']] and units[p['type']].most_common(1)[0][0] != p['unit']:
+            report['skipped'][f'Sin kcal: medido en {p["unit"]} en un tipo que se mide en {units[p["type"]].most_common(1)[0][0]}'] += 1
+        else:
+            products.append(p)
 
     # Vegano y vegetariano: cada tipo tiene las marcas de su regla (o las que ya tenía, si existía). Un producto cuyos
     # ingredientes no encajan con esas marcas va a un tipo aparte que dice para quién no es apto.
@@ -690,8 +886,11 @@ def build(rows):
                 variety = with_size
             seen[variety] = values
             report['used_nutrients'].update(p['nutrients'])
-            varieties.append({'variedad': variety, 'kcalPor100g': p['kcal'], 'nutrientes': p['nutrients'],
-                              'openfoodfacts': {'codigo': p['code'], 'valores': p['origin'], 'tipoPor': p['how']}})
+            entry = {'variedad': variety, 'kcalPor100g': p['kcal'], 'nutrientes': p['nutrients'],
+                     'openfoodfacts': {'codigo': p['code'], 'valores': p['origin'], 'tipoPor': p['how']}}
+            if 'estimate' in p:
+                entry['kcalEstimadas'] = p['estimate']
+            varieties.append(entry)
         if not varieties:
             continue
         vegetarian, vegan = flags[type_name]
@@ -717,6 +916,27 @@ def write_report(data, report, total_rows, not_products, distinct, existing, api
     if api_used:
         lines += [f'{api_used} productos que el CSV traía sin kcal se completaron con la API de Open Food Facts; '
                   f'{report["from_api"]} pasaron los controles y se cargan.', '']
+    estimated = sum(report['estimated'].values())
+    if estimated:
+        errors = sorted(e for values in report['estimate_errors'].values() for e in values)
+        n = len(errors)
+        lines += [f'## Productos con kcal estimadas ({estimated})', '',
+                  'El envase no trae las kcal. Se cargan con "(kcal estimadas)" en el nombre, sin nutrientes, y en el JSON '
+                  'cada uno dice de dónde sale su estimación (`kcalEstimadas`). Cuando la estimación es la mediana de un '
+                  'grupo, es de productos con kcal del envase y de la misma variante (light, descremado, integral, etc.).', '',
+                  '| Método | Productos |', '|---|---|']
+        lines += [f'| {method} | {count} |' for method, count in report['estimated'].most_common()]
+        lines += ['', f'Cuánto erra: a cada uno de los {n} productos con kcal del envase (de 20 kcal o más) que entran en algún '
+                  'grupo se le estimaron las kcal como si no las tuviera, sin contarlo en su grupo, y se comparó con su envase. '
+                  f'La mitad erra menos de {100 * errors[n // 2]:.0f} %; {100 * sum(e <= 0.1 for e in errors) / n:.0f} % erra 10 % o menos '
+                  f'y {100 * sum(e <= 0.2 for e in errors) / n:.0f} % erra 20 % o menos. Varios de los errores grandes son envases mal '
+                  'cargados en Open Food Facts (por ejemplo, un dulce de leche con 64 kcal cada 100 g, que es el valor de una porción).', '',
+                  '| Método | Productos medidos | Error mediano | Erran 20 % o menos |', '|---|---|---|---|']
+        for method, values in sorted(report['estimate_errors'].items(), key=lambda item: -len(item[1])):
+            values = sorted(values)
+            lines.append(f'| {method} | {len(values)} | {100 * values[len(values) // 2]:.0f} % | '
+                         f'{100 * sum(e <= 0.2 for e in values) / len(values):.0f} % |')
+        lines.append('')
     lines += [f'## Productos que no se cargan ({skipped + len(report["duplicates"])})', '',
              '| Motivo | Productos |', '|---|---|']
     lines += [f'| {reason} | {count} |' for reason, count in report['skipped'].most_common()]
