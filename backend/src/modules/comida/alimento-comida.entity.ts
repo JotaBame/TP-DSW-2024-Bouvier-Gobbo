@@ -1,4 +1,4 @@
-import { Entity, ManyToOne, Property, type Rel } from '@mikro-orm/core';
+import { Entity, ManyToOne, type Opt, Property, type Rel } from '@mikro-orm/core';
 import { Comida } from './comida.entity.js';
 import { Alimento } from '../alimento/alimento.entity.js';
 
@@ -17,4 +17,11 @@ export class AlimentoComida {
    */
   @Property({ type: 'decimal', precision: 8, scale: 2, runtimeType: 'number' })
   cantidadAlimento!: number;
+
+  /**
+   * El admin cambió el valor nutricional del alimento (o la unidad o porción de su tipo) y el usuario todavía no lo vio.
+   * Se marca al cambiar el alimento y se limpia cuando el usuario abre la comida.
+   */
+  @Property({ default: false })
+  alimentoModificado: Opt<boolean> = false;
 }

@@ -17,7 +17,7 @@ export const horaHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'La hora t
 export const schemaConfirmar = z.object({ confirmar: z.stringbool().optional() });
 export type Confirmar = z.infer<typeof schemaConfirmar>;
 
-/** Código para compartir una comida o dieta: 8 letras y números. */
+/** Código para compartir una comida o dieta: lleva adentro la comida o la dieta entera (ver codigo-compartir.ts). */
 export const schemaCodigo = z.object({
-  codigo: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{8}$/, 'El código tiene 8 letras y números'),
+  codigo: z.string().trim().min(1, 'Falta el código').max(20000, 'El código es demasiado largo'),
 });

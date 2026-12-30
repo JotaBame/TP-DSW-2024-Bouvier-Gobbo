@@ -111,9 +111,10 @@ describe('kcalDiarias (Mifflin-St Jeor)', () => {
 });
 
 describe('compararConKcalDiarias', () => {
-  it('avisa si el día se aleja más de 5%', () => {
-    expect(compararConKcalDiarias(2100, 2000)).toEqual({ diferencia: 100, porcentajeDiferencia: 5, fueraDeMargen: false });
-    expect(compararConKcalDiarias(2101, 2000).fueraDeMargen).toBe(true);
+  it('avisa si el día se aleja más de 2%', () => {
+    expect(compararConKcalDiarias(2040, 2000)).toEqual({ diferencia: 40, porcentajeDiferencia: 2, fueraDeMargen: false });
+    expect(compararConKcalDiarias(2041, 2000).fueraDeMargen).toBe(true);
+    expect(compararConKcalDiarias(1960, 2000).fueraDeMargen).toBe(false);
     expect(compararConKcalDiarias(1800, 2000)).toEqual({ diferencia: -200, porcentajeDiferencia: -10, fueraDeMargen: true });
   });
 });

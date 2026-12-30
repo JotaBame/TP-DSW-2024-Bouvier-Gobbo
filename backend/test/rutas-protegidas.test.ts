@@ -118,7 +118,7 @@ describe('caso de uso: usuario arma comida', () => {
     // 50 g de avena (195) + 2 huevos de 50 g (144)
     expect(comida.body.datos.calorias).toBe(339);
     expect(comida.body.datos.alimentos.map((a: { calorias: number }) => a.calorias)).toEqual([195, 144]);
-    expect(comida.body.datos.codigoCompartir).toMatch(/^[A-Z0-9]{8}$/);
+    expect(comida.body.datos.codigoCompartir).toMatch(/^C1\.[A-Za-z0-9_-]+$/);
     ids.desayuno = comida.body.datos.id;
     ids.codigoDesayuno = comida.body.datos.codigoCompartir;
 
@@ -128,10 +128,12 @@ describe('caso de uso: usuario arma comida', () => {
 
   it('otro usuario la copia con su código y le queda como propia', async () => {
     const otro = await login('otro@test.com', 'Otro123456');
-    const copia = await request(app).post('/api/comidas/copiar').set(otro).send({ codigo: String(ids.codigoDesayuno).toLowerCase() }).expect(201);
+    const copia = await request(app).post('/api/comidas/copiar').set(otro).send({ codigo: ids.codigoDesayuno }).expect(201);
     expect(copia.body.datos).toMatchObject({ nombre: 'Desayuno', calorias: 339 });
-    expect(copia.body.datos.codigoCompartir).not.toBe(ids.codigoDesayuno);
-    await request(app).post('/api/comidas/copiar').set(otro).send({ codigo: 'ZZZZZZZZ' }).expect(404);
+    expect(copia.body.datos.id).not.toBe(ids.desayuno);
+    // Misma comida, mismo contenido: el código es el mismo.
+    expect(copia.body.datos.codigoCompartir).toBe(ids.codigoDesayuno);
+    await request(app).post('/api/comidas/copiar').set(otro).send({ codigo: 'ZZZZZZZZ' }).expect(400);
   });
 
   it('no deja poner más de 100 unidades de un alimento por unidad', async () => {
@@ -351,8 +353,8 @@ describe('filtro de alimentos por nutriente', () => {
     const auth = await login('admin@test.com', 'Admin12345');
     const nutriente = await request(app).post('/api/nutrientes').set(auth).send({ nombre: 'Hierro', unidadMedida: 'mg', tipo: 'micro' }).expect(201);
     const hierro = nutriente.body.datos.id;
-    const lentejas = await request(app).post('/api/tipos-alimento').set(auth).send({ nombre: 'Lentejas', unidadMedida: 'g', esVegetariano: true, esVegano: true }).expect(201);
-    const carne = await request(app).post('/api/tipos-alimento').set(auth).send({ nombre: 'Hígado', unidadMedida: 'g', esVegetariano: false, esVegano: false }).expect(201);
+    const lentejas = await request(app).post('/api/tipos-alimento').set(auth).send({ nombre: 'Prueba lentejas', unidadMedida: 'g', esVegetariano: true, esVegano: true }).expect(201);
+    const carne = await request(app).post('/api/tipos-alimento').set(auth).send({ nombre: 'Prueba hígado', unidadMedida: 'g', esVegetariano: false, esVegano: false }).expect(201);
     const cargar = (tipoAlimentoId: number, variedad: string, cantidad: number) =>
       request(app)
         .post('/api/alimentos')
@@ -367,12 +369,15 @@ describe('filtro de alimentos por nutriente', () => {
     Object.assign(ids, { cocidas, secas, sinDato, vacuno });
 
     const nombres = (res: request.Response) => res.body.datos.map((a: { nombre: string; variedad: string }) => `${a.nombre} ${a.variedad}`);
-    const todos = await request(app).get(`/api/alimentos?nutriente=${hierro}`).expect(200);
-    expect(nombres(todos)).toEqual(['Lentejas Secas', 'Hígado Vacuno', 'Lentejas Cocidas']);
-    const veganos = await request(app).get(`/api/alimentos?nutriente=${hierro}&vegano=true`).expect(200);
-    expect(nombres(veganos)).toEqual(['Lentejas Secas', 'Lentejas Cocidas']);
+    // Sin texto de búsqueda no se lista nada.
+    const sinBusqueda = await request(app).get(`/api/alimentos?nutriente=${hierro}`).expect(200);
+    expect(sinBusqueda.body).toEqual({ datos: [], hayMas: false });
+    const todos = await request(app).get(`/api/alimentos?nutriente=${hierro}&nombre=prueba`).expect(200);
+    expect(nombres(todos)).toEqual(['Prueba lentejas Secas', 'Prueba hígado Vacuno', 'Prueba lentejas Cocidas']);
+    const veganos = await request(app).get(`/api/alimentos?nutriente=${hierro}&vegano=true&nombre=prueba`).expect(200);
+    expect(nombres(veganos)).toEqual(['Prueba lentejas Secas', 'Prueba lentejas Cocidas']);
     const porNombre = await request(app).get(`/api/alimentos?nutriente=${hierro}&nombre=coc`).expect(200);
-    expect(nombres(porNombre)).toEqual(['Lentejas Cocidas']);
+    expect(nombres(porNombre)).toEqual(['Prueba lentejas Cocidas']);
   });
 
   it('ordena las comidas por cuánto tienen del nutriente cada 100 g de comida y deja afuera las que no tienen', async () => {
@@ -430,5 +435,225 @@ describe('zona horaria del cliente', () => {
     const atras = await crear('Pacific/Pago_Pago');
     expect(adelante.body.datos.fechaCreacion).toBe(hoyIso('Pacific/Kiritimati'));
     expect(atras.body.datos.fechaCreacion).toBe(hoyIso('Pacific/Pago_Pago'));
+  });
+});
+
+describe('usuario nuevo para lo que sigue', () => {
+  it('se registra y arma una comida', async () => {
+    await request(app).post('/api/auth/registro').send({ ...persona, email: 'nuevo@test.com', contraseña: 'Nuevo12345' }).expect(201);
+    const nuevo = await login('nuevo@test.com', 'Nuevo12345');
+    const comida = await request(app)
+      .post('/api/comidas')
+      .set(nuevo)
+      .send({ nombre: 'Avena con huevo', descripcion: '', alimentos: [{ alimentoId: ids.avena, cantidadAlimento: 50 }, { alimentoId: ids.huevo, cantidadAlimento: 1 }] })
+      .expect(201);
+    ids.comidaNuevo = comida.body.datos.id;
+  });
+});
+
+describe('búsqueda de alimentos y "activo" solo para el admin', () => {
+  it('si el texto coincide con una variedad sale su tipo, y quien no es admin no ve las dadas de baja ni "activo"', async () => {
+    const admin = await login('admin@test.com', 'Admin12345');
+    const usuario = await login('nuevo@test.com', 'Nuevo12345');
+    const tipo = await request(app).post('/api/tipos-alimento').set(admin).send({ nombre: 'Yerba', unidadMedida: 'g', esVegetariano: true, esVegano: true }).expect(201);
+    const variedad = (nombre: string) =>
+      request(app).post('/api/alimentos').set(admin).send({ tipoAlimentoId: tipo.body.datos.id, variedad: nombre, kcalPor100g: 10, nutrientes: [] }).expect(201);
+    await variedad('Mate cocido');
+    const conPalo = (await variedad('Con palo')).body.datos.id;
+    // Una comida la usa, así que borrarla la da de baja.
+    await request(app).post('/api/comidas').set(usuario).send({ nombre: 'Mate', descripcion: '', alimentos: [{ alimentoId: conPalo, cantidadAlimento: 50 }] }).expect(201);
+    await request(app).delete(`/api/alimentos/${conPalo}`).set(admin).expect(200);
+
+    const nombresTipos = (res: request.Response) => res.body.datos.map((t: { nombre: string }) => t.nombre);
+    expect(nombresTipos(await request(app).get('/api/tipos-alimento?nombre=cocido').expect(200))).toEqual(['Yerba']);
+    expect(nombresTipos(await request(app).get('/api/tipos-alimento?nombre=palo').expect(200))).toEqual([]);
+    expect(nombresTipos(await request(app).get('/api/tipos-alimento?nombre=palo&incluirInactivos=true').set(admin).expect(200))).toEqual(['Yerba']);
+
+    const detalle = await request(app).get(`/api/tipos-alimento/${tipo.body.datos.id}`).set(usuario).expect(200);
+    expect(detalle.body.datos).not.toHaveProperty('activo');
+    expect(detalle.body.datos.alimentos).toEqual([expect.not.objectContaining({ activo: expect.anything() })]);
+    expect(detalle.body.datos.alimentos.map((a: { variedad: string }) => a.variedad)).toEqual(['Mate cocido']);
+    const detalleAdmin = await request(app).get(`/api/tipos-alimento/${tipo.body.datos.id}`).set(admin).expect(200);
+    expect(detalleAdmin.body.datos.alimentos.map((a: { variedad: string; activo: boolean }) => [a.variedad, a.activo])).toEqual([
+      ['Con palo', false],
+      ['Mate cocido', true],
+    ]);
+
+    const listado = await request(app).get('/api/alimentos?nombre=yerba').expect(200);
+    expect(listado.body.datos).toHaveLength(1);
+    expect(listado.body.datos[0]).not.toHaveProperty('activo');
+    const ficha = await request(app).get(`/api/alimentos/${listado.body.datos[0].id}`).expect(200);
+    expect(ficha.body.datos).not.toHaveProperty('activo');
+
+    // Dentro de su propia comida el usuario sigue viendo que el alimento ya no está.
+    const comidas = await request(app).get('/api/comidas?nombre=Mate').set(usuario).expect(200);
+    expect(comidas.body.datos[0].tieneAlimentosDadosDeBaja).toBe(true);
+
+    // La ficha de un alimento o tipo dado de baja la ve solo el admin.
+    await request(app).get(`/api/alimentos/${conPalo}`).set(usuario).expect(404);
+    await request(app).get(`/api/alimentos/${conPalo}`).set(admin).expect(200);
+    await request(app).delete(`/api/tipos-alimento/${tipo.body.datos.id}`).set(admin).expect(200);
+    await request(app).get(`/api/tipos-alimento/${tipo.body.datos.id}`).expect(404);
+    await request(app).get(`/api/tipos-alimento/${tipo.body.datos.id}`).set(admin).expect(200);
+  });
+
+  it('sin al menos 2 letras o un tipo no lista nada, y devuelve hasta 50 avisando si hay más', async () => {
+    const admin = await login('admin@test.com', 'Admin12345');
+    expect((await request(app).get('/api/alimentos?nombre=y').expect(200)).body).toEqual({ datos: [], hayMas: false });
+    const tipo = await request(app).post('/api/tipos-alimento').set(admin).send({ nombre: 'Galletita', unidadMedida: 'g', esVegetariano: true, esVegano: false }).expect(201);
+    for (let i = 1; i <= 51; i++) {
+      await request(app)
+        .post('/api/alimentos')
+        .set(admin)
+        .send({ tipoAlimentoId: tipo.body.datos.id, variedad: `Marca ${String(i).padStart(2, '0')}`, kcalPor100g: 450, nutrientes: [] })
+        .expect(201);
+    }
+    const porTipo = await request(app).get(`/api/alimentos?tipoAlimento=${tipo.body.datos.id}`).expect(200);
+    expect(porTipo.body.datos).toHaveLength(50);
+    expect(porTipo.body.hayMas).toBe(true);
+    const acotado = await request(app).get('/api/alimentos?nombre=marca 5').expect(200);
+    expect(acotado.body.datos.map((a: { variedad: string }) => a.variedad)).toEqual(['Marca 50', 'Marca 51']);
+    expect(acotado.body.hayMas).toBe(false);
+  });
+
+  it('el admin cambia un alimento ya usado sin confirmación, y se avisa a quien lo tiene en una comida hasta que la abre', async () => {
+    const admin = await login('admin@test.com', 'Admin12345');
+    const nuevo = await login('nuevo@test.com', 'Nuevo12345');
+    const sinAvisos = { alimentosModificados: 0, comidas: [] };
+    expect((await request(app).get('/api/comidas/avisos').set(nuevo).expect(200)).body.datos).toEqual(sinAvisos);
+
+    // Guardarlo sin cambiar su valor nutricional no avisa.
+    const actual = await request(app).get(`/api/alimentos/${ids.avena}`).set(admin).expect(200);
+    await request(app).patch(`/api/alimentos/${ids.avena}`).set(admin).send({ kcalPor100g: actual.body.datos.kcalPor100g, nutrientes: [] }).expect(200);
+    expect((await request(app).get('/api/comidas/avisos').set(nuevo).expect(200)).body.datos).toEqual(sinAvisos);
+
+    await request(app).patch(`/api/alimentos/${ids.avena}`).set(admin).send({ kcalPor100g: 380 }).expect(200);
+    const avisos = await request(app).get('/api/comidas/avisos').set(nuevo).expect(200);
+    expect(avisos.body.datos).toEqual({ alimentosModificados: 1, comidas: [{ id: ids.comidaNuevo, nombre: 'Avena con huevo' }] });
+    const listado = await request(app).get('/api/comidas').set(nuevo).expect(200);
+    expect(listado.body.datos.find((c: { id: number }) => c.id === ids.comidaNuevo).tieneAlimentosModificados).toBe(true);
+
+    // Al abrirla ve cuál cambió, y el aviso se limpia.
+    const abierta = await request(app).get(`/api/comidas/${ids.comidaNuevo}`).set(nuevo).expect(200);
+    expect(abierta.body.datos.alimentos.map((a: { alimentoId: number; alimentoModificado: boolean }) => [a.alimentoId, a.alimentoModificado])).toEqual(
+      expect.arrayContaining([
+        [ids.avena, true],
+        [ids.huevo, false],
+      ]),
+    );
+    expect((await request(app).get('/api/comidas/avisos').set(nuevo).expect(200)).body.datos).toEqual(sinAvisos);
+
+    // Cambiar la porción de un tipo también avisa.
+    await request(app).patch(`/api/tipos-alimento/${ids.tipoAvena}`).set(admin).send({ porcionReferencia: 40 }).expect(200);
+    expect((await request(app).get('/api/comidas/avisos').set(nuevo).expect(200)).body.datos.alimentosModificados).toBe(1);
+  });
+});
+
+describe('armado de dieta y dietas de cada usuario para el admin', () => {
+  it('sin objetivo se llama "Dieta N" y no deja dos comidas a la misma hora el mismo día', async () => {
+    const usuario = await login('nuevo@test.com', 'Nuevo12345');
+    const base = { pesoObjetivo: 60, comidas: [{ comidaId: ids.comidaNuevo, diaSemana: 'lunes', horario: '09:00' }] };
+    const primera = await request(app).post('/api/dietas').set(usuario).send(base).expect(201);
+    expect(primera.body.datos.objetivoDieta).toBe('Dieta 1');
+    const segunda = await request(app).post('/api/dietas').set(usuario).send({ ...base, objetivoDieta: '  ' }).expect(201);
+    expect(segunda.body.datos.objetivoDieta).toBe('Dieta 2');
+    // Si se le saca el nombre a una dieta genérica, lo conserva.
+    const sinNombre = await request(app).patch(`/api/dietas/${primera.body.datos.id}`).set(usuario).send({ objetivoDieta: '' }).expect(200);
+    expect(sinNombre.body.datos.objetivoDieta).toBe('Dieta 1');
+
+    const choque = await request(app)
+      .post('/api/dietas')
+      .set(usuario)
+      .send({
+        pesoObjetivo: 60,
+        comidas: [
+          { comidaId: ids.comidaNuevo, diaSemana: 'miercoles', horario: '08:00' },
+          { comidaId: ids.comidaNuevo, diaSemana: 'todos', horario: '08:00' },
+        ],
+      })
+      .expect(400);
+    expect(choque.body.mensaje).toContain('miércoles a las 08:00');
+    ids.dietaGenerica = primera.body.datos.id;
+  });
+
+  it('el admin ve las dietas de cada usuario, y un usuario común no', async () => {
+    const usuario = await login('nuevo@test.com', 'Nuevo12345');
+    const admin = await login('admin@test.com', 'Admin12345');
+    const perfil = await request(app).get('/api/usuarios/perfil').set(usuario).expect(200);
+    const idUsuario = perfil.body.datos.id;
+
+    await request(app).get(`/api/usuarios/${idUsuario}/dietas`).set(usuario).expect(403);
+    const dietas = await request(app).get(`/api/usuarios/${idUsuario}/dietas`).set(admin).expect(200);
+    expect(dietas.body.datos.map((d: { objetivoDieta: string }) => d.objetivoDieta)).toEqual(expect.arrayContaining(['Dieta 1', 'Dieta 2']));
+
+    const dieta = await request(app).get(`/api/usuarios/${idUsuario}/dietas/${ids.dietaGenerica}`).set(admin).expect(200);
+    expect(dieta.body.datos.objetivoDieta).toBe('Dieta 1');
+    expect(dieta.body.datos.semana).toHaveLength(7);
+
+    const otro = await request(app).get('/api/usuarios/perfil').set(await login('otro@test.com', 'Otro123456')).expect(200);
+    await request(app).get(`/api/usuarios/${otro.body.datos.id}/dietas/${ids.dietaGenerica}`).set(admin).expect(404);
+    await request(app).get('/api/usuarios/999999/dietas').set(admin).expect(404);
+  });
+});
+
+describe('códigos para compartir que rearman la comida o la dieta', () => {
+  it('una comida se importa aunque la original se haya borrado, y un alimento borrado queda afuera con aviso', async () => {
+    const admin = await login('admin@test.com', 'Admin12345');
+    const nuevo = await login('nuevo@test.com', 'Nuevo12345');
+    const tipo = await request(app).post('/api/tipos-alimento').set(admin).send({ nombre: 'Manzana', unidadMedida: 'g', esVegetariano: true, esVegano: true }).expect(201);
+    const roja = await request(app).post('/api/alimentos').set(admin).send({ tipoAlimentoId: tipo.body.datos.id, variedad: 'Roja', kcalPor100g: 52, nutrientes: [] }).expect(201);
+    const comida = await request(app)
+      .post('/api/comidas')
+      .set(nuevo)
+      .send({ nombre: 'Merienda', descripcion: 'Con manzana', alimentos: [{ alimentoId: ids.avena, cantidadAlimento: 30 }, { alimentoId: roja.body.datos.id, cantidadAlimento: 150 }] })
+      .expect(201);
+    const codigo = comida.body.datos.codigoCompartir;
+
+    // Se borra la comida, y después el admin borra la manzana (ya nadie la usa, así que se borra del todo).
+    await request(app).delete(`/api/comidas/${comida.body.datos.id}`).set(nuevo).expect(204);
+    await request(app).delete(`/api/alimentos/${roja.body.datos.id}`).set(admin).expect(204);
+
+    const otro = await login('otro@test.com', 'Otro123456');
+    const copia = await request(app).post('/api/comidas/copiar').set(otro).send({ codigo }).expect(201);
+    expect(copia.body.datos).toMatchObject({ nombre: 'Merienda', descripcion: 'Con manzana' });
+    expect(copia.body.datos.alimentos.map((a: { alimentoId: number }) => a.alimentoId)).toEqual([ids.avena]);
+    expect(copia.body.mensaje).toBe('1 alimento ya no existe y no se copió.');
+  });
+
+  it('una dieta se importa con sus comidas, días y horarios, y un código roto o de otra cosa no sirve', async () => {
+    const nuevo = await login('nuevo@test.com', 'Nuevo12345');
+    const original = await request(app)
+      .post('/api/dietas')
+      .set(nuevo)
+      .send({
+        pesoObjetivo: 62,
+        objetivoDieta: 'Para compartir',
+        duracionEnDias: 15,
+        comidas: [
+          { comidaId: ids.comidaNuevo, diaSemana: 'lunes', horario: '08:00' },
+          { comidaId: ids.comidaNuevo, diaSemana: 'jueves', horario: '20:30' },
+        ],
+      })
+      .expect(201);
+    const codigo = original.body.datos.codigoCompartir;
+    expect(codigo).toMatch(/^D1\./);
+    await request(app).delete(`/api/dietas/${original.body.datos.id}`).set(nuevo).expect(204);
+
+    const otro = await login('otro@test.com', 'Otro123456');
+    const copia = await request(app).post('/api/dietas/copiar').set(otro).send({ codigo }).expect(201);
+    expect(copia.body.datos).toMatchObject({ objetivoDieta: 'Para compartir', pesoObjetivo: 62, duracionEnDias: 15, cantidadComidas: 2 });
+    const conComidas = copia.body.datos.semana
+      .filter((d: { comidas: unknown[] }) => d.comidas.length)
+      .map((d: { diaSemana: string; comidas: { horario: string; comidaId: number }[] }) => [d.diaSemana, d.comidas[0].horario]);
+    expect(conComidas).toEqual([
+      ['lunes', '08:00'],
+      ['jueves', '20:30'],
+    ]);
+    // Una sola comida, usada dos veces.
+    const idsComidas = new Set(copia.body.datos.semana.flatMap((d: { comidas: { comidaId: number }[] }) => d.comidas.map((c) => c.comidaId)));
+    expect(idsComidas.size).toBe(1);
+
+    await request(app).post('/api/comidas/copiar').set(otro).send({ codigo }).expect(400);
+    await request(app).post('/api/dietas/copiar').set(otro).send({ codigo: codigo.slice(0, -5) }).expect(400);
   });
 });

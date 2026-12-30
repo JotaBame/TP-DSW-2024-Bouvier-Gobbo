@@ -927,22 +927,6 @@
           "enumItems": [],
           "mappedType": "integer"
         },
-        "codigo_compartir": {
-          "name": "codigo_compartir",
-          "type": "varchar(8)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 8,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
         "usuario_id": {
           "name": "usuario_id",
           "type": "int",
@@ -962,16 +946,6 @@
       },
       "name": "dieta",
       "indexes": [
-        {
-          "columnNames": [
-            "codigo_compartir"
-          ],
-          "composite": false,
-          "keyName": "dieta_codigo_compartir_unique",
-          "constraint": true,
-          "primary": false,
-          "unique": true
-        },
         {
           "columnNames": [
             "usuario_id"
@@ -1061,22 +1035,6 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "codigo_compartir": {
-          "name": "codigo_compartir",
-          "type": "varchar(8)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 8,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
-        },
         "usuario_id": {
           "name": "usuario_id",
           "type": "int",
@@ -1096,16 +1054,6 @@
       },
       "name": "comida",
       "indexes": [
-        {
-          "columnNames": [
-            "codigo_compartir"
-          ],
-          "composite": false,
-          "keyName": "comida_codigo_compartir_unique",
-          "constraint": true,
-          "primary": false,
-          "unique": true
-        },
         {
           "columnNames": [
             "usuario_id"
@@ -1472,6 +1420,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "decimal"
+        },
+        "alimento_modificado": {
+          "name": "alimento_modificado",
+          "type": "tinyint(1)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 1,
+          "precision": null,
+          "scale": null,
+          "default": "false",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "boolean"
         }
       },
       "name": "alimento_comida",
