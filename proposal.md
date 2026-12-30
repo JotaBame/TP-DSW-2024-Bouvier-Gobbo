@@ -49,7 +49,7 @@ Atributos derivados:
 Fuera de alcance: funcionalidades de red social (publicar dietas y comidas para otros usuarios, buscar las de otros, likes, comentarios y guardar recetas de otros).
 
 Reglas de Negocio:
-* El tamaño default de la porcion de un alimento es 100g.
+* Cada tipo de alimento tiene su unidad de medida y una porción de referencia realista, que es el tamaño default de la porción. Los que se comen por unidad, como el huevo, se cargan por cantidad de unidades.
 * Cada comida mostrara su total de nutrientes y calorias; y tambien mostrara cuanto aporta cada alimento que la compone.
 * Cada alimento posee variedades como pueden ser Bananas bolivianas y ecuatorianas o marcas de Aceite de Oliva.
 * El usuario recibe notificaciones de la pagina cuando es hora de un alimento.
