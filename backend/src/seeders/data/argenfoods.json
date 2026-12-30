@@ -208,7 +208,7 @@
   {
    "nombre": "Abadejo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -357,7 +357,7 @@
   {
    "nombre": "Aceite de oliva",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -440,7 +440,7 @@
   {
    "nombre": "Aceituna de monte",
    "unidadMedida": "g",
-   "porcionReferencia": 50,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -502,7 +502,7 @@
   {
    "nombre": "Acelga",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -559,7 +559,7 @@
   {
    "nombre": "Achicoria",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -609,7 +609,7 @@
   {
    "nombre": "Achira",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -638,7 +638,7 @@
   {
    "nombre": "Ajo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 4,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -666,7 +666,7 @@
   {
    "nombre": "Alcaucil",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -696,7 +696,7 @@
   {
    "nombre": "Alfalfa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -806,7 +806,7 @@
   {
    "nombre": "Amarillo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -957,7 +957,7 @@
   {
    "nombre": "Ananá",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 112,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1023,7 +1023,7 @@
   {
    "nombre": "Ancho",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -1047,7 +1047,7 @@
   {
    "nombre": "Anchoa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -1079,7 +1079,7 @@
   {
    "nombre": "Anchoita",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -1103,7 +1103,7 @@
   {
    "nombre": "Armado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -1564,7 +1564,7 @@
   {
    "nombre": "Banana",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 130,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1597,7 +1597,7 @@
   {
    "nombre": "Batata",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 180,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1702,7 +1702,7 @@
   {
    "nombre": "Berro (hojas y tallo)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1735,7 +1735,7 @@
   {
    "nombre": "Besugo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -1819,7 +1819,7 @@
   {
    "nombre": "Boga",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -1972,7 +1972,7 @@
   {
    "nombre": "Bonito",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -1995,7 +1995,7 @@
   {
    "nombre": "Brócoli",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2023,7 +2023,7 @@
   {
    "nombre": "Brótola",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -2094,7 +2094,7 @@
   {
    "nombre": "Calamar",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -2131,7 +2131,7 @@
   {
    "nombre": "Camarón",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -2155,7 +2155,7 @@
   {
    "nombre": "Cardo (penca y hojas)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2217,7 +2217,7 @@
   {
    "nombre": "Castañeta",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -2410,7 +2410,7 @@
   {
    "nombre": "Centolla",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -2449,7 +2449,7 @@
   {
    "nombre": "Cerdo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 114,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -2689,7 +2689,7 @@
   {
    "nombre": "Cereza",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2722,7 +2722,7 @@
   {
    "nombre": "Chaucha",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2936,7 +2936,7 @@
   {
    "nombre": "Coliflor",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2969,7 +2969,7 @@
   {
    "nombre": "Congrio",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -2993,7 +2993,7 @@
   {
    "nombre": "Cordero",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 114,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -3161,7 +3161,7 @@
   {
    "nombre": "Cornalito",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -3190,7 +3190,7 @@
   {
    "nombre": "Corvina blanca",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -3218,7 +3218,7 @@
   {
    "nombre": "Corvina negra",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -3275,7 +3275,7 @@
   {
    "nombre": "Diente de león",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -3304,7 +3304,7 @@
   {
    "nombre": "Doca",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -3333,7 +3333,7 @@
   {
    "nombre": "Dorado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -3602,7 +3602,7 @@
   {
    "nombre": "Escarola crespa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -3635,7 +3635,7 @@
   {
    "nombre": "Esparrago",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -3668,7 +3668,7 @@
   {
    "nombre": "Espinaca",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -3743,7 +3743,7 @@
   {
    "nombre": "Frutilla",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 147,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4018,7 +4018,7 @@
   {
    "nombre": "Gatuso",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -4042,7 +4042,7 @@
   {
    "nombre": "Granada",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4115,7 +4115,7 @@
   {
    "nombre": "Guaraniná",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4177,7 +4177,7 @@
   {
    "nombre": "Higo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4210,7 +4210,7 @@
   {
    "nombre": "Hinojo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4238,7 +4238,7 @@
   {
    "nombre": "Huevo de codorniz",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -4368,7 +4368,7 @@
   {
    "nombre": "Jurel",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -4392,7 +4392,7 @@
   {
    "nombre": "Kaki",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4420,7 +4420,7 @@
   {
    "nombre": "Kinoto",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4447,7 +4447,7 @@
   {
    "nombre": "Langostino",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -4701,7 +4701,7 @@
   {
    "nombre": "Leche humana",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -4754,7 +4754,7 @@
   {
    "nombre": "Lengua de vaca",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4783,7 +4783,7 @@
   {
    "nombre": "Lenguado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -4842,8 +4842,8 @@
   },
   {
    "nombre": "Limón",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 58,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -4875,7 +4875,7 @@
   {
    "nombre": "Lisa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -5231,8 +5231,8 @@
   },
   {
    "nombre": "Manzana",
-   "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5393,7 +5393,7 @@
   {
    "nombre": "Mastuerzo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5422,7 +5422,7 @@
   {
    "nombre": "Mastuerzo (hoja y pecíolo)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5489,7 +5489,7 @@
   {
    "nombre": "Mburucuyá",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5538,7 +5538,7 @@
   {
    "nombre": "Mejillón",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -5597,7 +5597,7 @@
   {
    "nombre": "Melón",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 134,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5630,7 +5630,7 @@
   {
    "nombre": "Membrillo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5663,7 +5663,7 @@
   {
    "nombre": "Merluza",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -5757,7 +5757,7 @@
   {
    "nombre": "Mero",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -5781,7 +5781,7 @@
   {
    "nombre": "Moncholo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -5904,7 +5904,7 @@
   {
    "nombre": "Mora",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -5979,7 +5979,7 @@
   {
    "nombre": "Nabo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -6061,7 +6061,7 @@
   {
    "nombre": "Palometa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6085,7 +6085,7 @@
   {
    "nombre": "Palta",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 50,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -6448,7 +6448,7 @@
   {
    "nombre": "Pargo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6500,7 +6500,7 @@
   {
    "nombre": "Patí",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6721,7 +6721,7 @@
   {
    "nombre": "Pejerrey agua dulce",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6749,7 +6749,7 @@
   {
    "nombre": "Pejerrey mar",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6807,7 +6807,7 @@
   {
    "nombre": "Pera",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 166,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -6859,7 +6859,7 @@
   {
    "nombre": "Perejil",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 4,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -6887,7 +6887,7 @@
   {
    "nombre": "Pescadilla",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6920,7 +6920,7 @@
   {
    "nombre": "Pez Gallo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6943,7 +6943,7 @@
   {
    "nombre": "Pez palo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -6991,7 +6991,7 @@
   {
    "nombre": "Piñon de araucaria",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 30,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -7046,7 +7046,7 @@
   {
    "nombre": "Pollo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 114,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -7549,7 +7549,7 @@
   {
    "nombre": "Puerro (bulbo, tallo y hojas)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8234,7 +8234,7 @@
   {
    "nombre": "Rabanito",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8261,7 +8261,7 @@
   {
    "nombre": "Radicheta",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8292,7 +8292,7 @@
   {
    "nombre": "Rana",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -8366,7 +8366,7 @@
   {
    "nombre": "Repollito Bruselas",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8391,7 +8391,7 @@
   {
    "nombre": "Repollo blanco",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8493,7 +8493,7 @@
   {
    "nombre": "Rubio",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -8633,7 +8633,7 @@
   {
    "nombre": "Salsifí",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8661,7 +8661,7 @@
   {
    "nombre": "Sandía",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 280,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -8693,7 +8693,7 @@
   {
    "nombre": "Sardina fueguina",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -8774,7 +8774,7 @@
   {
    "nombre": "Surubí",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -8953,7 +8953,7 @@
   {
    "nombre": "Sábalo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -9157,7 +9157,7 @@
   {
    "nombre": "Tararira",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -9181,7 +9181,7 @@
   {
    "nombre": "Testolin",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -9205,7 +9205,7 @@
   {
    "nombre": "Tomate",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 150,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -9447,7 +9447,7 @@
   {
    "nombre": "Ubajay",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -9476,7 +9476,7 @@
   {
    "nombre": "Vacuno",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 114,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -10840,7 +10840,7 @@
   {
    "nombre": "Verdolaga",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -10888,7 +10888,7 @@
   {
    "nombre": "Vizcacha",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 110,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -11075,7 +11075,7 @@
   {
    "nombre": "Yuyo colorado",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 85,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -11226,7 +11226,7 @@
   {
    "nombre": "Zapallo",
    "unidadMedida": "g",
-   "porcionReferencia": 150,
+   "porcionReferencia": 100,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -11278,7 +11278,7 @@
   {
    "nombre": "Ñandapirí",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [

@@ -5,7 +5,7 @@
 // y los nutrientes de las variedades que dicen "(... de USDA)": la tabla trae un valor imposible y se usa el de USDA.
 // Open Food Facts (productos envasados de Argentina): data/openfoodfacts.json, lo arma backend/scripts/import-openfoodfacts.py
 // a partir de las exportaciones del sitio; solo se cargan los valores del envase (ver data/openfoodfacts-informe.md).
-// Se puede correr varias veces: lo que ya existe no se duplica.
+// Se puede correr varias veces: lo que ya existe no se duplica, y los tipos ya cargados toman la unidad y la porción nuevas.
 import { readFileSync } from 'node:fs';
 import type { EntityManager } from '@mikro-orm/core';
 import { Seeder } from '@mikro-orm/seeder';
@@ -13,9 +13,14 @@ import { Nutriente, TipoNutriente } from '../modules/nutriente/nutriente.entity.
 import { TipoAlimento, UnidadAlimento } from '../modules/tipo-alimento/tipo-alimento.entity.js';
 import { Alimento } from '../modules/alimento/alimento.entity.js';
 import { NutrienteAlimento } from '../modules/alimento/nutriente-alimento.entity.js';
+import { TIPOS_ALIMENTO } from './datos-demo.js';
+import { actualizarMedida } from './actualizar-medida.js';
 
 /** Fuentes que se cargan, en este orden. */
 const ARCHIVOS_DATOS = ['argenfoods.json', 'openfoodfacts.json'];
+
+/** Los tipos del catálogo demo mandan: su unidad y su porción las pone CatalogoSeeder. */
+const TIPOS_DEMO = new Set(TIPOS_ALIMENTO.map((t) => t.nombre));
 
 interface DatosFuente {
   /** Cita de la fuente. Cada fuente trae sus propios campos; el seeder solo usa el nombre. */
@@ -58,7 +63,13 @@ export class FoodDataSeeder extends Seeder {
 
     for (const { variedades, ...datosTipo } of datos.tiposAlimento) {
       const existente = await em.findOne(TipoAlimento, { nombre: datosTipo.nombre }, { populate: ['alimentos'] });
-      if (existente && existente.unidadMedida !== datosTipo.unidadMedida) {
+      // Un tipo que cargó una corrida anterior toma la unidad y la porción nuevas (ver actualizarMedida).
+      const mismaUnidad = existente
+        ? !TIPOS_DEMO.has(existente.nombre)
+          ? await actualizarMedida(em, existente, datosTipo.unidadMedida, datosTipo.porcionReferencia)
+          : existente.unidadMedida === datosTipo.unidadMedida
+        : true;
+      if (existente && !mismaUnidad) {
         // Por ejemplo, un tipo demo medido en ml: los valores de la tabla son cada 100 g y no se mezclan.
         console.warn(`No se cargó "${datosTipo.nombre}" de ${datos.fuente.nombre}: ese tipo ya existe medido en ${existente.unidadMedida}.`);
         continue;

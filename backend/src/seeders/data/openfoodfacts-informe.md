@@ -33,14 +33,14 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Aceite de coco | g | 13 | CAA: Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g | 6 | sí | sí |  |
 | Aceite de girasol | g | 13 | la del tipo que ya existía | 2 | sí | sí | sí |
 | Aceite de girasol en ml | ml | 13 | CAA: Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g | 6 | sí | sí |  |
-| Aceite de oliva | ml | 100 | la del tipo que ya existía | 23 | sí | sí | sí |
+| Aceite de oliva | ml | 13 | la del tipo que ya existía | 23 | sí | sí | sí |
 | Aceite de oliva en g | g | 13 | CAA: Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g | 3 | sí | sí |  |
 | Aceite mezcla | g | 13 | la del tipo que ya existía | 2 | sí | sí | sí |
 | Aceite mezcla en ml | ml | 13 | CAA: Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g | 6 | sí | sí |  |
 | Aceituna negra | g | 20 | CAA: Aceituna: 20 g | 5 | sí | sí |  |
 | Aceituna verde | g | 20 | la del tipo que ya existía | 10 | sí | sí | sí |
 | Aceitunas | g | 20 | CAA: Aceituna: 20 g | 6 | sí | sí |  |
-| Agua | ml | 100 | sin fuente | 3 | sí | sí |  |
+| Agua | ml | 200 | CAA: Bebidas sin alcohol: 200 ml (1 vaso) | 3 | sí | sí |  |
 | Agua saborizada | ml | 200 | CAA: Jugos y bebidas sin alcohol: 200 ml (1 vaso) | 10 | sí | sí |  |
 | Alfajor | g | 40 | CAA: Brownies y alfajores: 40 g | 123 | no | no |  |
 | Arroz | g | 50 | la del tipo que ya existía | 57 | sí | sí | sí |
@@ -85,13 +85,13 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Fiambres | g | 40 | CAA: Embutidos y fiambres: 40 g | 16 | no | no |  |
 | Fideos | g | 80 | la del tipo que ya existía | 102 | sí | no | sí |
 | Fideos (no apto vegetarianos) | g | 80 | CAA: Fideos y pastas secas: 80 g | 2 | no | no |  |
-| Fideos instantáneos | g | 100 | sin fuente | 14 | no | no |  |
+| Fideos instantáneos | g | 84 | envases: Mediana de 14 envases: 84 g | 14 | no | no |  |
 | Frutas desecadas | g | 50 | CAA: Frutas deshidratadas: 50 g | 6 | sí | sí |  |
 | Frutas desecadas (no apto veganos) | g | 50 | CAA: Frutas deshidratadas: 50 g | 1 | sí | no |  |
 | Frutas en almíbar | g | 140 | CAA: Frutas en conserva: 140 g | 14 | sí | sí |  |
-| Frutos rojos | g | 100 | sin fuente | 20 | sí | sí |  |
-| Frutos rojos (no apto veganos) | g | 100 | sin fuente | 2 | sí | no |  |
-| Frutos rojos (no apto vegetarianos) | g | 100 | sin fuente | 2 | no | no |  |
+| Frutos rojos | g | 140 | FDA: Frutas frescas o congeladas: 140 g | 20 | sí | sí |  |
+| Frutos rojos (no apto veganos) | g | 140 | FDA: Frutas frescas o congeladas: 140 g | 2 | sí | no |  |
+| Frutos rojos (no apto vegetarianos) | g | 140 | FDA: Frutas frescas o congeladas: 140 g | 2 | no | no |  |
 | Frutos secos | g | 15 | CAA: Semillas oleaginosas: 15 g (1 cucharada) | 24 | sí | sí |  |
 | Frutos secos (no apto veganos) | g | 15 | CAA: Semillas oleaginosas: 15 g (1 cucharada) | 1 | sí | no |  |
 | Galletas de arroz | g | 30 | CAA: Galletitas saladas o dulces: 30 g | 28 | sí | sí |  |
@@ -109,8 +109,8 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Jamón cocido | g | 40 | la del tipo que ya existía | 26 | no | no | sí |
 | Jamón crudo | g | 40 | CAA: Embutidos y fiambres: 40 g | 2 | no | no |  |
 | Jugo | ml | 200 | CAA: Jugos y bebidas sin alcohol: 200 ml (1 vaso) | 42 | sí | sí |  |
-| Jugo en polvo | g | 100 | sin fuente | 3 | sí | sí |  |
-| Jugo en polvo (no apto veganos) | g | 100 | sin fuente | 1 | sí | no |  |
+| Jugo en polvo | g | 3 | UBA: Jugo en polvo (Tang): 3 g | 3 | sí | sí |  |
+| Jugo en polvo (no apto veganos) | g | 3 | UBA: Jugo en polvo (Tang): 3 g | 1 | sí | no |  |
 | Leche | g | 200 | CAA: Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso) | 24 | sí | no |  |
 | Leche (no apto vegetarianos) | g | 200 | CAA: Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso) | 1 | no | no |  |
 | Leche chocolatada | g | 200 | CAA: Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso) | 3 | sí | no |  |
@@ -124,7 +124,7 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Levadura | g | 35 | envases: Mediana de 5 envases: 35 g | 4 | sí | sí |  |
 | Levadura (no apto veganos) | g | 35 | envases: Mediana de 5 envases: 35 g | 1 | sí | no |  |
 | Manteca | g | 10 | la del tipo que ya existía | 16 | sí | no | sí |
-| Mantequilla de maní | g | 100 | la del tipo que ya existía | 22 | sí | sí | sí |
+| Mantequilla de maní | g | 20 | la del tipo que ya existía | 22 | sí | sí | sí |
 | Mantequilla de maní (no apto veganos) | g | 20 | CAA: Pasta de maní: 20 g | 1 | sí | no |  |
 | Maní | g | 15 | la del tipo que ya existía | 10 | sí | sí | sí |
 | Maní (no apto veganos) | g | 15 | CAA: Semillas oleaginosas: 15 g (1 cucharada) | 2 | sí | no |  |
@@ -147,7 +147,7 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Pescado | g | 70 | envases: Mediana de 8 envases: 70 g | 11 | no | no |  |
 | Pizza y prepizza | g | 40 | CAA: Masa para pizza: 40 g | 10 | no | no |  |
 | Polenta | g | 50 | CAA: Harinas de cereales: 50 g | 5 | sí | sí |  |
-| Pollo | g | 100 | la del tipo que ya existía | 8 | no | no | sí |
+| Pollo | g | 114 | la del tipo que ya existía | 8 | no | no | sí |
 | Poroto | g | 60 | la del tipo que ya existía | 22 | sí | sí | sí |
 | Postre | g | 120 | CAA: Postres lácteos: 120 g (1 unidad) | 19 | no | no |  |
 | Premezcla | g | 40 | envases: Mediana de 11 envases: 40 g | 11 | no | no |  |
@@ -177,7 +177,7 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Snacks | g | 25 | CAA: Productos para copetín: 25 g | 116 | sí | no |  |
 | Snacks (no apto vegetarianos) | g | 25 | CAA: Productos para copetín: 25 g | 13 | no | no |  |
 | Soja | g | 60 | la del tipo que ya existía | 3 | sí | sí | sí |
-| Sopa | g | 100 | sin fuente | 12 | no | no |  |
+| Sopa | g | 19 | envases: Mediana de 9 envases: 19 g | 12 | no | no |  |
 | Suplemento proteico | g | 31 | envases: Mediana de 33 envases: 31 g | 35 | sí | no |  |
 | Suplemento proteico (no apto vegetarianos) | g | 31 | envases: Mediana de 33 envases: 31 g | 2 | no | no |  |
 | Tapas para empanadas y tartas | g | 30 | CAA: Masa para empanadas y tartas: 30 g | 12 | no | no |  |

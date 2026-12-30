@@ -632,7 +632,7 @@
   {
    "nombre": "Aceite de oliva",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 13.0,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -1765,7 +1765,7 @@
   {
    "nombre": "Agua",
    "unidadMedida": "ml",
-   "porcionReferencia": 100,
+   "porcionReferencia": 200,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -22972,7 +22972,7 @@
   {
    "nombre": "Fideos instantáneos",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 84,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -23684,7 +23684,7 @@
   {
    "nombre": "Frutos rojos",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -24082,7 +24082,7 @@
   {
    "nombre": "Frutos rojos (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -24134,7 +24134,7 @@
   {
    "nombre": "Frutos rojos (no apto vegetarianos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 140,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -35001,7 +35001,7 @@
   {
    "nombre": "Jugo en polvo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 3,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -35075,7 +35075,7 @@
   {
    "nombre": "Jugo en polvo (no apto veganos)",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 3,
    "esVegetariano": true,
    "esVegano": false,
    "variedades": [
@@ -38103,7 +38103,7 @@
   {
    "nombre": "Mantequilla de maní",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 20.0,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -50847,7 +50847,7 @@
   {
    "nombre": "Pollo",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 114,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [
@@ -60727,7 +60727,7 @@
   {
    "nombre": "Sopa",
    "unidadMedida": "g",
-   "porcionReferencia": 100,
+   "porcionReferencia": 19,
    "esVegetariano": false,
    "esVegano": false,
    "variedades": [

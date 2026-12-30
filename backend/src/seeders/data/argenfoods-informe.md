@@ -9,95 +9,95 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 
 | Tipo | Unidad | Porción | Fuente | Vegetariano | Vegano |
 |---|---|---|---|---|---|
-| Abadejo | g | 100 | sin fuente | no | no |
+| Abadejo | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Aceite de canola | g | 13 | CAA: Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g | sí | sí |
 | Aceite de girasol | g | 13 | CAA: Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g | sí | sí |
 | Aceite de maíz | g | 13 | CAA: Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g | sí | sí |
-| Aceite de oliva | g | 100 | sin fuente | sí | sí |
+| Aceite de oliva | g | 13 | CAA: Aceites vegetales: 13 ml (1 cucharada) | sí | sí |
 | Aceite de uva | g | 13 | CAA: Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g | sí | sí |
 | Aceite mezcla | g | 13 | CAA: Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g | sí | sí |
-| Aceituna de monte | g | 50 | CAA: Vegetales en conserva (hongos, palmitos, etc.): 50 g | sí | sí |
+| Aceituna de monte | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
 | Aceituna verde | g | 20 | CAA: Aceituna: 20 g | sí | sí |
-| Acelga | g | 100 | sin fuente | sí | sí |
-| Achicoria | g | 100 | sin fuente | sí | sí |
-| Achira | g | 100 | sin fuente | sí | sí |
-| Ajo | g | 100 | sin fuente | sí | sí |
-| Alcaucil | g | 100 | sin fuente | sí | sí |
-| Alfalfa | g | 100 | sin fuente | sí | sí |
+| Acelga | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Achicoria | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Achira | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Ajo | g | 4 | FDA: Verduras para dar sabor (como el perejil): 4 g | sí | sí |
+| Alcaucil | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Alfalfa | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Amaranto | g | 45 | CAA: Cereales integrales crudos: 45 g | sí | sí |
-| Amarillo | g | 100 | sin fuente | no | no |
-| Ananá | g | 100 | sin fuente | sí | sí |
+| Amarillo | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Ananá | g | 112 | FDA frutas: 2 rodajas: 112 g | sí | sí |
 | Ananá enlatado | g | 140 | CAA: Frutas en conserva: 140 g | sí | sí |
-| Ancho | g | 100 | sin fuente | no | no |
-| Anchoa | g | 100 | sin fuente | no | no |
-| Anchoita | g | 100 | sin fuente | no | no |
-| Armado | g | 100 | sin fuente | no | no |
+| Ancho | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Anchoa | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Anchoita | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Armado | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Arroz | g | 50 | CAA: Arroz crudo: 50 g (1/4 de taza) | sí | sí |
 | Arveja | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
 | Avellana | g | 15 | CAA: Semillas oleaginosas: 15 g (1 cucharada) | sí | sí |
 | Avena | g | 30 | CAA: Avena arrollada: 30 g (2 cucharadas) | sí | sí |
-| Banana | g | 100 | sin fuente | sí | sí |
-| Batata | g | 100 | sin fuente | sí | sí |
+| Banana | g | 130 | UBA: Banana mediana, 130 g | sí | sí |
+| Batata | g | 180 | UBA: Batata mediana, 180 g | sí | sí |
 | Berenjena | unidad | 250 | UBA: Berenjena mediana, 250 g | sí | sí |
-| Berro (hojas y tallo) | g | 100 | sin fuente | sí | sí |
-| Besugo | g | 100 | sin fuente | no | no |
+| Berro (hojas y tallo) | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Besugo | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Bizcochos | g | 30 | CAA: Galletitas saladas o dulces: 30 g | no | no |
-| Boga | g | 100 | sin fuente | no | no |
-| Bonito | g | 100 | sin fuente | no | no |
-| Brócoli | g | 100 | sin fuente | sí | sí |
-| Brótola | g | 100 | sin fuente | no | no |
+| Boga | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Bonito | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Brócoli | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Brótola | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Caballa | g | 60 | CAA: Atún, sardina, caballa y otros pescados (en conserva): 60 g | no | no |
-| Calamar | g | 100 | sin fuente | no | no |
-| Camarón | g | 100 | sin fuente | no | no |
-| Cardo (penca y hojas) | g | 100 | sin fuente | sí | sí |
+| Calamar | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Camarón | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Cardo (penca y hojas) | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Castaña de Pará | g | 15 | CAA: Semillas oleaginosas: 15 g (1 cucharada) | sí | sí |
-| Castañeta | g | 100 | sin fuente | no | no |
+| Castañeta | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Cebada | g | 45 | CAA: Cereales integrales crudos: 45 g | sí | sí |
 | Cebolla blanca | unidad | 120 | UBA: Cebolla mediana, 120 g | sí | sí |
 | Centeno | g | 50 | CAA: Harinas de cereales: 50 g | sí | sí |
-| Centolla | g | 100 | sin fuente | no | no |
-| Cerdo | g | 100 | sin fuente | no | no |
-| Cereza | g | 100 | sin fuente | sí | sí |
-| Chaucha | g | 100 | sin fuente | sí | sí |
+| Centolla | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Cerdo | g | 114 | USDA: Cortes de carne o ave, crudos: 114 g | no | no |
+| Cereza | g | 140 | FDA frutas: 21 cerezas: 140 g | sí | sí |
+| Chaucha | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Chocolatín | g | 25 | CAA: Chocolates y bombones: 25 g | sí | no |
 | Ciruela | g | 60 | UBA: Ciruela mediana, 60 g | sí | sí |
 | Clara de huevo | unidad | 35 | UBA: Clara: 1 unidad, 35 g | sí | no |
 | Coco | g | 100 | sin fuente | sí | sí |
-| Coliflor | g | 100 | sin fuente | sí | sí |
-| Congrio | g | 100 | sin fuente | no | no |
-| Cordero | g | 100 | sin fuente | no | no |
-| Cornalito | g | 100 | sin fuente | no | no |
-| Corvina blanca | g | 100 | sin fuente | no | no |
-| Corvina negra | g | 100 | sin fuente | no | no |
+| Coliflor | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Congrio | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Cordero | g | 114 | USDA: Cortes de carne o ave, crudos: 114 g | no | no |
+| Cornalito | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Corvina blanca | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Corvina negra | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Damasco | unidad | 30 | UBA: Damasco mediano, 30 g | sí | sí |
-| Diente de león | g | 100 | sin fuente | sí | sí |
-| Doca | g | 100 | sin fuente | sí | sí |
-| Dorado | g | 100 | sin fuente | no | no |
+| Diente de león | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Doca | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
+| Dorado | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Dulce de batata | g | 40 | CAA: Dulces de corte: 40 g (1 rebanada) | sí | sí |
 | Dulce de leche | g | 20 | CAA: Dulces en pasta, incluido el de leche: 20 g (1 cucharada) | sí | no |
 | Durazno | g | 150 | UBA: Durazno mediano, 150 g | sí | sí |
-| Escarola crespa | g | 100 | sin fuente | sí | sí |
-| Esparrago | g | 100 | sin fuente | sí | sí |
-| Espinaca | g | 100 | sin fuente | sí | sí |
+| Escarola crespa | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Esparrago | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Espinaca | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Fideos | g | 80 | CAA: Fideos y pastas secas: 80 g | sí | no |
-| Frutilla | g | 100 | sin fuente | sí | sí |
+| Frutilla | g | 147 | FDA frutas: 8 frutillas medianas: 147 g | sí | sí |
 | Galletitas | g | 30 | CAA: Galletitas saladas o dulces: 30 g | no | no |
 | Garbanzo | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
-| Gatuso | g | 100 | sin fuente | no | no |
-| Granada | g | 100 | sin fuente | sí | sí |
+| Gatuso | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Granada | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
 | Grasa de cerdo | g | 10 | CAA: Manteca, margarina y grasas: 10 g (1 cucharada) | no | no |
 | Grasa vacuna | g | 10 | CAA: Manteca, margarina y grasas: 10 g (1 cucharada) | no | no |
-| Guaraniná | g | 100 | sin fuente | sí | sí |
+| Guaraniná | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
 | Habas | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
-| Higo | g | 100 | sin fuente | sí | sí |
-| Hinojo | g | 100 | sin fuente | sí | sí |
-| Huevo de codorniz | g | 100 | sin fuente | sí | no |
+| Higo | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
+| Hinojo | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Huevo de codorniz | g | 50 | FDA: Huevos de cualquier tamaño: 50 g | sí | no |
 | Huevo de gallina | unidad | 50 | UBA: Huevo entero: 1 unidad, 50 g | sí | no |
 | Jamón cocido | g | 40 | CAA: Embutidos y fiambres: 40 g | no | no |
-| Jurel | g | 100 | sin fuente | no | no |
-| Kaki | g | 100 | sin fuente | sí | sí |
-| Kinoto | g | 100 | sin fuente | sí | sí |
-| Langostino | g | 100 | sin fuente | no | no |
+| Jurel | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Kaki | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
+| Kinoto | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
+| Langostino | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Leche condensada | g | 20 | CAA: Leche condensada y jarabes: 20 g | sí | no |
 | Leche de burra | g | 200 | CAA: Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso) | sí | no |
 | Leche de cabra | g | 200 | CAA: Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso) | sí | no |
@@ -105,54 +105,54 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Leche de vaca | g | 200 | CAA: Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso) | sí | no |
 | Leche de vaca parcialm. descremada | g | 200 | CAA: Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso) | sí | no |
 | Leche en polvo | g | 25 | envases: Mediana de 16 envases: 25 g | sí | no |
-| Leche humana | g | 100 | sin fuente | sí | no |
-| Lengua de vaca | g | 100 | sin fuente | sí | sí |
-| Lenguado | g | 100 | sin fuente | no | no |
+| Leche humana | g | 200 | CAA: Leche fluida, todos los tipos: 200 ml (1 vaso) | sí | no |
+| Lengua de vaca | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Lenguado | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Lenteja | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
-| Limón | g | 100 | sin fuente | sí | sí |
-| Lisa | g | 100 | sin fuente | no | no |
+| Limón | unidad | 58 | FDA frutas: Limón mediano: 58 g | sí | sí |
+| Lisa | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Lomo ahumado de cerdo | g | 40 | CAA: Embutidos y fiambres: 40 g | no | no |
 | Lupino andino | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
 | Maiz | g | 50 | CAA: Maíz blanco, locro (crudo): 50 g | sí | sí |
 | Maiz amarillo | g | 50 | CAA: Maíz blanco, locro (crudo): 50 g | sí | sí |
 | Manteca | g | 10 | CAA: Manteca, margarina y grasas: 10 g (1 cucharada) | sí | no |
-| Manzana | g | 100 | sin fuente | sí | sí |
+| Manzana | unidad | 200 | UBA: Manzana mediana, 200 g | sí | sí |
 | Maní | g | 15 | CAA: Semillas oleaginosas: 15 g (1 cucharada) | sí | sí |
 | Margarina | g | 10 | CAA: Manteca, margarina y grasas: 10 g (1 cucharada) | sí | no |
-| Mastuerzo | g | 100 | sin fuente | sí | sí |
-| Mastuerzo (hoja y pecíolo) | g | 100 | sin fuente | sí | sí |
+| Mastuerzo | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Mastuerzo (hoja y pecíolo) | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Mayonesa | g | 12 | CAA: Mayonesa: 12 g (1 cucharada) | sí | no |
-| Mburucuyá | g | 100 | sin fuente | sí | sí |
-| Mejillón | g | 100 | sin fuente | no | no |
-| Melón | g | 100 | sin fuente | sí | sí |
-| Membrillo | g | 100 | sin fuente | sí | sí |
-| Merluza | g | 100 | sin fuente | no | no |
+| Mburucuyá | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
+| Mejillón | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Melón | g | 134 | FDA frutas: 1/4 de melón mediano: 134 g | sí | sí |
+| Membrillo | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
+| Merluza | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Mermelada | g | 20 | CAA: Mermeladas y jaleas: 20 g (1 cucharada) | sí | sí |
-| Mero | g | 100 | sin fuente | no | no |
-| Moncholo | g | 100 | sin fuente | no | no |
-| Mora | g | 100 | sin fuente | sí | sí |
+| Mero | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Moncholo | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Mora | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
 | Mortadela | g | 40 | CAA: Embutidos y fiambres: 40 g | no | no |
-| Nabo | g | 100 | sin fuente | sí | sí |
+| Nabo | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Nuez | g | 15 | CAA: Semillas oleaginosas: 15 g (1 cucharada) | sí | sí |
-| Palometa | g | 100 | sin fuente | no | no |
-| Palta | g | 100 | sin fuente | sí | sí |
+| Palometa | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Palta | g | 50 | FDA: Palta (como ingrediente): 50 g | sí | sí |
 | Pan | g | 50 | CAA: Panes envasados: 50 g | no | no |
 | Papa | g | 200 | UBA: Papa mediana, 200 g | sí | sí |
-| Pargo | g | 100 | sin fuente | no | no |
+| Pargo | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Pastrón | g | 40 | CAA: Embutidos y fiambres: 40 g | no | no |
-| Patí | g | 100 | sin fuente | no | no |
-| Pejerrey agua dulce | g | 100 | sin fuente | no | no |
-| Pejerrey mar | g | 100 | sin fuente | no | no |
+| Patí | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Pejerrey agua dulce | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Pejerrey mar | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Pepino | unidad | 150 | UBA: Pepino mediano, 150 g | sí | sí |
-| Pera | g | 100 | sin fuente | sí | sí |
-| Perejil | g | 100 | sin fuente | sí | sí |
-| Pescadilla | g | 100 | sin fuente | no | no |
-| Pez Gallo | g | 100 | sin fuente | no | no |
-| Pez palo | g | 100 | sin fuente | no | no |
+| Pera | g | 166 | FDA frutas: 1 pera mediana: 166 g | sí | sí |
+| Perejil | g | 4 | FDA: Verduras para dar sabor (como el perejil): 4 g | sí | sí |
+| Pescadilla | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Pez Gallo | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Pez palo | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Pistacho | g | 15 | CAA: Semillas oleaginosas: 15 g (1 cucharada) | sí | sí |
-| Piñon de araucaria | g | 100 | sin fuente | sí | sí |
+| Piñon de araucaria | g | 30 | FDA: Frutos secos y semillas: 30 g | sí | sí |
 | Polen | g | 100 | sin fuente | sí | no |
-| Pollo | g | 100 | sin fuente | no | no |
+| Pollo | g | 114 | USDA: Cortes de carne o ave, crudos: 114 g | no | no |
 | Pomelo | unidad | 230 | UBA: Pomelo mediano, 230 g | sí | sí |
 | Poroto | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
 | Poroto Alubia | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
@@ -165,43 +165,43 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Poroto Oval | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
 | Poroto Pallares | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
 | Poroto Small Red | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
-| Puerro (bulbo, tallo y hojas) | g | 100 | sin fuente | sí | sí |
+| Puerro (bulbo, tallo y hojas) | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Queso | g | 30 | CAA: Quesos (otros), untables y ricota: 30 g | sí | no |
 | Queso crema | g | 30 | CAA: Quesos (otros), untables y ricota: 30 g | sí | no |
 | Quinua | g | 45 | CAA: Cereales integrales crudos: 45 g | sí | sí |
-| Rabanito | g | 100 | sin fuente | sí | sí |
-| Radicheta | g | 100 | sin fuente | sí | sí |
-| Rana | g | 100 | sin fuente | no | no |
+| Rabanito | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Radicheta | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Rana | g | 110 | FDA: Carne de caza, cruda (misma cantidad que pescados): 110 g | no | no |
 | Remolacha | unidad | 80 | UBA: Remolacha mediana, 80 g | sí | sí |
-| Repollito Bruselas | g | 100 | sin fuente | sí | sí |
-| Repollo blanco | g | 100 | sin fuente | sí | sí |
+| Repollito Bruselas | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Repollo blanco | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Ricota | g | 30 | CAA: Quesos (otros), untables y ricota: 30 g | sí | no |
-| Rubio | g | 100 | sin fuente | no | no |
+| Rubio | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Salame | g | 40 | CAA: Embutidos y fiambres: 40 g | no | no |
 | Salchicha tipo Viena | g | 50 | CAA: Chorizos y salchichas: 50 g | no | no |
-| Salsifí | g | 100 | sin fuente | sí | sí |
-| Sandía | g | 100 | sin fuente | sí | sí |
-| Sardina fueguina | g | 100 | sin fuente | no | no |
+| Salsifí | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Sandía | g | 280 | FDA frutas: 1/18 de sandía mediana: 280 g | sí | sí |
+| Sardina fueguina | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Soja | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
 | Soja FT11 | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
-| Surubí | g | 100 | sin fuente | no | no |
-| Sábalo | g | 100 | sin fuente | no | no |
+| Surubí | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Sábalo | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Tapioca | g | 30 | CAA: Tapioca: 30 g (2 cucharadas) | sí | sí |
-| Tararira | g | 100 | sin fuente | no | no |
-| Testolin | g | 100 | sin fuente | no | no |
-| Tomate | g | 100 | sin fuente | sí | sí |
+| Tararira | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Testolin | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
+| Tomate | g | 150 | UBA: Tomate redondo mediano, 150 g | sí | sí |
 | Trigo | g | 50 | CAA: Harinas de cereales: 50 g | sí | sí |
-| Ubajay | g | 100 | sin fuente | sí | sí |
-| Vacuno | g | 100 | sin fuente | no | no |
-| Verdolaga | g | 100 | sin fuente | sí | sí |
-| Vizcacha | g | 100 | sin fuente | no | no |
+| Ubajay | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
+| Vacuno | g | 114 | USDA: Cortes de carne o ave, crudos: 114 g | no | no |
+| Verdolaga | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
+| Vizcacha | g | 110 | FDA: Carne de caza, cruda (misma cantidad que pescados): 110 g | no | no |
 | Yema de huevo | unidad | 15 | UBA: Yema: 1 unidad, 15 g | sí | no |
 | Yogur | g | 200 | CAA: Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso) | sí | no |
-| Yuyo colorado | g | 100 | sin fuente | sí | sí |
+| Yuyo colorado | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Zanahoria | g | 100 | UBA: Zanahoria mediana, 100 g | sí | sí |
 | Zapallito | unidad | 180 | UBA: Zapallito mediano, 180 g | sí | sí |
-| Zapallo | g | 150 | UBA: Calabaza: 1 rodaja grande, 150 g | sí | sí |
-| Ñandapirí | g | 100 | sin fuente | sí | sí |
+| Zapallo | g | 100 | UBA: Calabaza: 1 rodaja mediana, 100 g | sí | sí |
+| Ñandapirí | g | 140 | FDA: Frutas frescas o congeladas: 140 g | sí | sí |
 
 ## Agua + proteínas + grasas + carbohidratos + cenizas no suman 100 g (se cargan tal cual) (7)
 
