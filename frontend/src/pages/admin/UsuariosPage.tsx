@@ -9,7 +9,7 @@ import { useCarga, mensajeDeError } from '../../hooks/useCarga';
 import { useAvisos } from '../../components/ui/Avisos';
 import { Boton } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
-import { Campo, Casilla, Selector } from '../../components/ui/Campo';
+import { Campo, CampoContraseña, Casilla, Selector } from '../../components/ui/Campo';
 import { Dialogo } from '../../components/ui/Dialogo';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { CamposPersonales, datosDesdeForm, FORM_PERSONAL_VACIO } from '../../components/CamposPersonales';
@@ -112,7 +112,7 @@ export function UsuariosPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Campo etiqueta="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={errores.email} />
-              <Campo etiqueta="Contraseña" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={contraseña} onChange={(e) => setContraseña(e.target.value)} error={errores.contraseña} ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número." />
+              <CampoContraseña etiqueta="Contraseña" autoComplete="new-password" required minLength={8} maxLength={72} value={contraseña} onChange={(e) => setContraseña(e.target.value)} error={errores.contraseña} ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número." />
             </div>
             <Casilla etiqueta="Es administrador (además de poder usar la app)" checked={esAdmin} onChange={(e) => setEsAdmin(e.target.checked)} />
             <CamposPersonales valores={personales} onCambio={setPersonales} errores={errores} />

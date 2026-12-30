@@ -1,6 +1,7 @@
 // Historial: los días anteriores (hasta 3 meses, lo que guarda el sistema), con lo que se
 // marcó en cada comida, las calorías y los nutrientes de ese día.
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { ChevronLeft, ChevronRight, CircleCheck, CircleDashed, CircleX, History } from 'lucide-react';
 import { seguimientoServicio } from '../../api/servicios';
 import { useCarga } from '../../hooks/useCarga';
@@ -78,7 +79,9 @@ export function HistorialPage() {
                   <div key={c.seguimientoId} className="flex items-center gap-4 px-5 py-3">
                     <p className="w-12 shrink-0 font-medium tabular-nums text-slate-900">{c.horario}</p>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-slate-900">{c.nombre}</p>
+                      <Link to={`/comidas/${c.comidaId}`} className="block truncate text-slate-900 hover:text-marca-700 hover:underline">
+                        {c.nombre}
+                      </Link>
                       <p className="text-xs text-slate-500">{formatearKcal(c.calorias)}</p>
                     </div>
                     <span className={`flex items-center gap-1.5 text-sm ${estado.clase}`}>

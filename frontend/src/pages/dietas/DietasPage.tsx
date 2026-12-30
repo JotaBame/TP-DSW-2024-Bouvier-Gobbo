@@ -67,7 +67,7 @@ export function DietasPage() {
               que="dieta"
               copiar={async (codigo) => (await dietasServicio.copiar(codigo)).id}
               alCopiar={(id) => {
-                avisar('exito', 'Dieta copiada con sus comidas.');
+                avisar('exito', 'Dieta importada con sus comidas.');
                 navegar(`/dietas/${id}`);
               }}
             />

@@ -59,13 +59,23 @@ interface Props {
   sinPeso?: boolean;
 }
 
+/** Arma la fecha mientras se escribe: solo números, con las barras puestas solas ("16102003" → "16/10/2003"). */
+export function conBarras(texto: string): string {
+  const numeros = texto.replace(/\D/g, '').slice(0, 8);
+  if (numeros.length <= 2) return numeros;
+  if (numeros.length <= 4) return `${numeros.slice(0, 2)}/${numeros.slice(2)}`;
+  return `${numeros.slice(0, 2)}/${numeros.slice(2, 4)}/${numeros.slice(4)}`;
+}
+
 export function CamposPersonales({ valores, onCambio, errores = {}, sinPeso = false }: Props) {
   const cambiar = (campo: keyof FormPersonal) => (e: { target: { value: string } }) => onCambio({ ...valores, [campo]: e.target.value });
+  // Seis columnas: nombre y apellido, sexo y fecha de a dos; peso, altura y actividad de a tres.
+  const ancho = sinPeso ? 'sm:col-span-3' : 'sm:col-span-2';
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Campo etiqueta="Nombres" required value={valores.nombres} onChange={cambiar('nombres')} error={errores.nombres} autoComplete="given-name" />
-      <Campo etiqueta="Apellido" required value={valores.apellido} onChange={cambiar('apellido')} error={errores.apellido} autoComplete="family-name" />
-      <Selector etiqueta="Sexo" required value={valores.sexo} onChange={cambiar('sexo')} error={errores.sexo}>
+    <div className="grid gap-4 sm:grid-cols-6">
+      <Campo etiqueta="Nombres" required value={valores.nombres} onChange={cambiar('nombres')} error={errores.nombres} autoComplete="given-name" className="sm:col-span-3" />
+      <Campo etiqueta="Apellido" required value={valores.apellido} onChange={cambiar('apellido')} error={errores.apellido} autoComplete="family-name" className="sm:col-span-3" />
+      <Selector etiqueta="Sexo" required value={valores.sexo} onChange={cambiar('sexo')} error={errores.sexo} className="sm:col-span-3">
         <option value="" disabled>
           Elegí una opción
         </option>
@@ -75,12 +85,27 @@ export function CamposPersonales({ valores, onCambio, errores = {}, sinPeso = fa
           </option>
         ))}
       </Selector>
-      <Campo etiqueta="Fecha de nacimiento" placeholder="DD/MM/AAAA" inputMode="numeric" autoComplete="bday" required pattern="\d{1,2}/\d{1,2}/\d{4}" title="DD/MM/AAAA" value={valores.fechaNacimiento} onChange={cambiar('fechaNacimiento')} error={errores.fechaNacimiento} />
-      {!sinPeso && <Campo etiqueta="Peso (kg)" type="number" inputMode="decimal" step="0.1" min={PESO_MINIMO} max={PESO_MAXIMO} required value={valores.peso} onChange={cambiar('peso')} error={errores.peso} />}
-      <Campo etiqueta="Altura (cm)" type="number" inputMode="numeric" step="1" min="50" required value={valores.altura} onChange={cambiar('altura')} error={errores.altura} className={sinPeso ? 'sm:col-span-2' : undefined} />
-      <Selector etiqueta="Actividad física" required value={valores.nivelActividad} onChange={cambiar('nivelActividad')} error={errores.nivelActividad} className="sm:col-span-2">
+      <Campo
+        etiqueta="Fecha de nacimiento"
+        aclaracion="(Día/Mes/Año)"
+        inputMode="numeric"
+        autoComplete="bday"
+        required
+        pattern="\d{1,2}/\d{1,2}/\d{4}"
+        title="Día/Mes/Año"
+        maxLength={10}
+        value={valores.fechaNacimiento}
+        onChange={(e) => onCambio({ ...valores, fechaNacimiento: conBarras(e.target.value) })}
+        error={errores.fechaNacimiento}
+        className="sm:col-span-3"
+      />
+      {!sinPeso && (
+        <Campo etiqueta="Peso" sufijo="kg" type="number" inputMode="decimal" step="0.1" min={PESO_MINIMO} max={PESO_MAXIMO} required value={valores.peso} onChange={cambiar('peso')} error={errores.peso} className={ancho} />
+      )}
+      <Campo etiqueta="Altura" sufijo="cm" type="number" inputMode="numeric" step="1" min="50" required value={valores.altura} onChange={cambiar('altura')} error={errores.altura} className={ancho} />
+      <Selector etiqueta="Actividad física" required value={valores.nivelActividad} onChange={cambiar('nivelActividad')} error={errores.nivelActividad} className={ancho}>
         <option value="" disabled>
-          Elegí una opción
+          Elegí
         </option>
         {Object.entries(NOMBRE_ACTIVIDAD).map(([valor, texto]) => (
           <option key={valor} value={valor}>

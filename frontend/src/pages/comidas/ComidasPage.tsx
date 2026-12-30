@@ -34,14 +34,14 @@ export function ComidasPage() {
     <>
       <EncabezadoPagina
         titulo="Mis comidas"
-        descripcion="Tus recetas, armadas con los alimentos. Cada una suma sus calorías y nutrientes."
+        descripcion="Tus recetas, armadas con alimentos."
         acciones={
           <>
             <CopiarPorCodigo
               que="comida"
               copiar={async (codigo) => (await comidasServicio.copiar(codigo)).id}
               alCopiar={(id) => {
-                avisar('exito', 'Comida copiada.');
+                avisar('exito', 'Comida importada.');
                 navegar(`/comidas/${id}`);
               }}
             />
@@ -51,15 +51,23 @@ export function ComidasPage() {
           </>
         }
       />
-      <FiltrosNutricionales valores={filtro} onCambio={setFiltro} placeholder="Nombre de la comida" />
+      {/* Sin ninguna comida no hay nada que buscar: los filtros aparecen cuando hay al menos una. */}
+      {(hayFiltros || (datos?.length ?? 0) > 0) && <FiltrosNutricionales valores={filtro} onCambio={setFiltro} placeholder="Nombre de la comida" />}
 
       {error && <MensajeError mensaje={error} onReintentar={recargar} />}
       {cargando && !datos && <Cargando />}
-      {datos && datos.length === 0 && (
+      {datos && datos.length === 0 && hayFiltros && (
+        <EstadoVacio icono={<UtensilsCrossed className="size-6" />} titulo="Ninguna comida cumple los filtros" texto="Probá sacando algún filtro." />
+      )}
+      {datos && datos.length === 0 && !hayFiltros && (
         <EstadoVacio
           icono={<UtensilsCrossed className="size-6" />}
-          titulo={hayFiltros ? 'Ninguna comida cumple los filtros' : 'Todavía no armaste comidas'}
-          texto={hayFiltros ? 'Probá sacando algún filtro.' : 'Una comida junta alimentos con sus cantidades y calcula las calorías.'}
+          titulo="Todavía no armaste comidas"
+          accion={
+            <Link to="/comidas/nueva" className="font-medium text-marca-600 underline-offset-4 hover:text-marca-700 hover:underline">
+              Armá tu primera comida
+            </Link>
+          }
         />
       )}
       {datos && datos.length > 0 && (

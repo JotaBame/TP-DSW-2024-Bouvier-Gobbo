@@ -203,7 +203,7 @@ export interface DiaDeDieta {
   /** Calorías del día menos las kcalDiarias. */
   diferencia: number;
   porcentajeDiferencia: number;
-  /** Se aleja más de un 5% de las kcalDiarias. */
+  /** Se aleja más del margen (2%) de las kcalDiarias. */
   fueraDeMargen: boolean;
 }
 
@@ -211,7 +211,7 @@ export interface Dieta extends DietaResumen {
   /** /kcalDiarias: lo que necesita el usuario por día para esta dieta. */
   kcalDiarias: number;
   semana: DiaDeDieta[];
-  /** En palabras, los días que se alejan más de un 5%. Avisar no impide guardarla. */
+  /** En palabras, los días que se alejan más del margen (2%). Avisar no impide guardarla. */
   avisos: string[];
 }
 

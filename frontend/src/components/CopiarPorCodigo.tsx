@@ -1,6 +1,6 @@
-// Botón y diálogo para copiar como propia una comida o dieta de otro usuario con su código.
+// Botón y diálogo para importar una comida o dieta de otro usuario con su código: queda como propia.
 import { useState, type FormEvent } from 'react';
-import { ClipboardPaste } from 'lucide-react';
+import { Import } from 'lucide-react';
 import { mensajeDeError } from '../hooks/useCarga';
 import { Boton } from './ui/Boton';
 import { Campo } from './ui/Campo';
@@ -40,13 +40,13 @@ export function CopiarPorCodigo({ que, copiar, alCopiar }: Props) {
 
   return (
     <>
-      <Boton variante="secundario" icono={<ClipboardPaste className="size-4" />} onClick={() => setAbierto(true)}>
-        Copiar código de {que}
+      <Boton variante="secundario" icono={<Import className="size-4" />} onClick={() => setAbierto(true)}>
+        Importar {que}
       </Boton>
       <Dialogo
         abierto={abierto}
-        titulo={`Copiar una ${que} con su código`}
-        textoConfirmar="Copiar"
+        titulo={`Importar una ${que}`}
+        textoConfirmar="Importar"
         cargando={copiando}
         onConfirmar={() => void enviar()}
         onCancelar={() => {
@@ -57,8 +57,8 @@ export function CopiarPorCodigo({ que, copiar, alCopiar }: Props) {
         <form onSubmit={enviar} className="space-y-3">
           <p>
             {que === 'dieta'
-              ? 'Se copia como tuya, con todas sus comidas. Después la podés cambiar sin tocar la original.'
-              : 'Se copia como tuya. Después la podés cambiar sin tocar la original.'}
+              ? 'Pegá el código y la dieta queda como tuya, con todas sus comidas. Después la podés cambiar sin tocar la original.'
+              : 'Pegá el código y la comida queda como tuya. Después la podés cambiar sin tocar la original.'}
           </p>
           <Campo
             etiqueta="Código"

@@ -1,5 +1,6 @@
 // Caso de uso "Usuario consulta dieta semanal": la semana de la dieta que sigue, día por día,
 // con las calorías de cada día comparadas con las que necesita. Hoy queda marcado.
+import { Link } from 'react-router';
 import { CalendarPlus, CalendarRange, Pencil, TriangleAlert } from 'lucide-react';
 import { dietasServicio } from '../../api/servicios';
 import { useCarga } from '../../hooks/useCarga';
@@ -75,7 +76,9 @@ export function CalendarioPage() {
                   <li key={c.id} className="rounded-lg bg-slate-50 p-2">
                     <p className="text-xs font-medium tabular-nums text-slate-500">{c.horario}</p>
                     <p className="text-sm leading-tight font-medium text-slate-800">
-                      {c.nombre}
+                      <Link to={`/comidas/${c.comidaId}`} className="hover:text-marca-700 hover:underline">
+                        {c.nombre}
+                      </Link>
                       {c.tieneAlimentosDadosDeBaja && <TriangleAlert className="ml-1 inline size-3.5 text-amber-600" aria-label="Tiene un alimento que ya no está" />}
                     </p>
                     <p className="text-xs text-slate-500">{formatearKcal(c.calorias)}</p>
