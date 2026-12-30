@@ -17,7 +17,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 
 ## Requisitos
 
-* Node.js 22 o más nuevo.
+* Node.js 22.22.2 o más nuevo dentro de la 22, 24.15.0 o más nuevo dentro de la 24, o 26 en adelante (`node -v` lo muestra). Con uno más viejo los tests del front no arrancan.
 * pnpm 10 (`corepack enable` lo instala).
 * MySQL 8.
 

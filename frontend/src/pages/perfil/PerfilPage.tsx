@@ -8,7 +8,7 @@ import { useCarga, mensajeDeError } from '../../hooks/useCarga';
 import { useAvisos } from '../../components/ui/Avisos';
 import { Boton } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
-import { Campo } from '../../components/ui/Campo';
+import { Campo, CampoContraseña } from '../../components/ui/Campo';
 import { EncabezadoPagina, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { CamposPersonales, datosDesdeForm, FORM_PERSONAL_VACIO, formDesdeDatos, PESO_MAXIMO, PESO_MINIMO } from '../../components/CamposPersonales';
 import { GraficoPeso } from '../../components/graficos/GraficoPeso';
@@ -177,8 +177,8 @@ export function PerfilPage() {
               <h2 className="flex items-center gap-2 font-medium text-slate-900">
                 <KeyRound className="size-4" /> Cambiar contraseña
               </h2>
-              <Campo etiqueta="Contraseña actual" type="password" autoComplete="current-password" required value={actual} onChange={(e) => setActual(e.target.value)} error={erroresClave.contraseñaActual} />
-              <Campo etiqueta="Contraseña nueva" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={nueva} onChange={(e) => setNueva(e.target.value)} error={erroresClave.contraseñaNueva} ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número. Distinta de la actual." />
+              <CampoContraseña etiqueta="Contraseña actual" autoComplete="current-password" required value={actual} onChange={(e) => setActual(e.target.value)} error={erroresClave.contraseñaActual} />
+              <CampoContraseña etiqueta="Contraseña nueva" autoComplete="new-password" required minLength={8} maxLength={72} value={nueva} onChange={(e) => setNueva(e.target.value)} error={erroresClave.contraseñaNueva} ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número. Distinta de la actual." />
               <Boton type="submit" variante="secundario" cargando={cambiando} className="w-full">
                 Cambiar contraseña
               </Boton>

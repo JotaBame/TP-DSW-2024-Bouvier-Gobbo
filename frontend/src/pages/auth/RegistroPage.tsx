@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { useSesion } from '../../auth/SesionContext';
 import { Boton } from '../../components/ui/Boton';
-import { Campo } from '../../components/ui/Campo';
+import { Campo, CampoContraseña } from '../../components/ui/Campo';
 import { MensajeError } from '../../components/ui/Tarjeta';
 import { CamposPersonales, FORM_PERSONAL_VACIO, datosDesdeForm } from '../../components/CamposPersonales';
 import { mensajeDeError } from '../../hooks/useCarga';
@@ -52,20 +52,17 @@ export function RegistroPage() {
     >
       <form onSubmit={enviar} className="space-y-5">
         {error && <MensajeError mensaje={error} />}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Campo etiqueta="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={errores.email} />
-          <Campo
-            etiqueta="Contraseña"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            value={contraseña}
-            onChange={(e) => setContraseña(e.target.value)}
-            error={errores.contraseña}
-            ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número."
-          />
-        </div>
+        <Campo etiqueta="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={errores.email} />
+        <CampoContraseña
+          etiqueta="Contraseña"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          value={contraseña}
+          onChange={(e) => setContraseña(e.target.value)}
+          error={errores.contraseña}
+          ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número."
+        />
         <CamposPersonales valores={personales} onCambio={setPersonales} errores={errores} />
         <Boton type="submit" cargando={enviando} className="w-full">
           Crear cuenta

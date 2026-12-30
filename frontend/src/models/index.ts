@@ -69,14 +69,16 @@ export interface TipoAlimentoResumen {
   porcionReferencia: number;
   esVegetariano: boolean;
   esVegano: boolean;
-  activo: boolean;
+  /** Solo le llega al admin. A los demás no les llegan los dados de baja. */
+  activo?: boolean;
 }
 
 export interface VariedadDeTipo {
   id: number;
   variedad: string;
   kcalPor100g: number;
-  activo: boolean;
+  /** Solo le llega al admin. A los demás no les llegan las variedades dadas de baja. */
+  activo?: boolean;
 }
 
 export interface TipoAlimento extends TipoAlimentoResumen {
@@ -105,8 +107,8 @@ export interface AlimentoResumen {
   kcalPorPorcion: number;
   esVegetariano: boolean;
   esVegano: boolean;
-  /** false si el admin lo dio de baja (a él o a su tipo): se le sugiere al usuario cambiarlo. */
-  activo: boolean;
+  /** Solo le llega al admin: false si lo dio de baja (a él o a su tipo). */
+  activo?: boolean;
 }
 
 export interface NutrienteDeAlimento extends Nutriente {
@@ -136,6 +138,8 @@ export interface ComidaResumen {
   cantidadAlimentos: number;
   calorias: number;
   tieneAlimentosDadosDeBaja: boolean;
+  /** El admin cambió el valor nutricional de algún alimento desde la última vez que la abrió. */
+  tieneAlimentosModificados: boolean;
 }
 
 /** Cuánto aporta un alimento a la comida. */
@@ -149,7 +153,10 @@ export interface AlimentoDeComida {
   cantidadAlimento: number;
   calorias: number;
   nutrientes: { id: number; nombre: string; unidadMedida: string; cantidad: number }[];
+  /** false si el admin lo dio de baja: se le sugiere al usuario cambiarlo. */
   activo: boolean;
+  /** El admin cambió su valor nutricional desde la última vez que se abrió la comida. */
+  alimentoModificado: boolean;
   esVegano: boolean;
   esVegetariano: boolean;
 }
@@ -203,7 +210,7 @@ export interface DiaDeDieta {
   /** Calorías del día menos las kcalDiarias. */
   diferencia: number;
   porcentajeDiferencia: number;
-  /** Se aleja más de un 5% de las kcalDiarias. */
+  /** Se aleja más del margen (2%) de las kcalDiarias. */
   fueraDeMargen: boolean;
 }
 
@@ -211,7 +218,7 @@ export interface Dieta extends DietaResumen {
   /** /kcalDiarias: lo que necesita el usuario por día para esta dieta. */
   kcalDiarias: number;
   semana: DiaDeDieta[];
-  /** En palabras, los días que se alejan más de un 5%. Avisar no impide guardarla. */
+  /** En palabras, los días que se alejan más del margen (2%). Avisar no impide guardarla. */
   avisos: string[];
 }
 
@@ -255,4 +262,10 @@ export interface ResumenDelDia {
   dieta: { id: number; objetivoDieta: string } | null;
   kcalDiarias: number | null;
   porcentajeDeKcalDiarias: number;
+}
+
+/** Aviso de alimentos que el admin cambió, en comidas del usuario que todavía no abrió. */
+export interface AvisoAlimentosModificados {
+  alimentosModificados: number;
+  comidas: { id: number; nombre: string }[];
 }

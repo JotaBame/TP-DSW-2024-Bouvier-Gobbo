@@ -1,12 +1,11 @@
 // Un tipo de alimento con sus variedades: calorías y nutrientes cada 100 g (o ml) y por porción.
 // Se ve sin cuenta. Los admins editan acá el tipo y cada variedad, las dan de baja o las borran.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, Leaf, Pencil, Plus, RotateCcw, Sprout, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, ChevronDown, Leaf, Pencil, Plus, RotateCcw, Search, Sprout, Trash2 } from 'lucide-react';
 import { alimentosServicio, tiposAlimentoServicio } from '../../api/servicios';
 import { useSesion } from '../../auth/SesionContext';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
-import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { FormTipoAlimento } from '../../components/alimentos/FormTipoAlimento';
 import { FormVariedad, type ValoresVariedad } from '../../components/alimentos/FormVariedad';
 import { useAvisos } from '../../components/ui/Avisos';
@@ -16,6 +15,7 @@ import { Dialogo } from '../../components/ui/Dialogo';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { erroresPorCampo } from '../../lib/errores';
 import { formatearNumero, NOMBRE_UNIDAD, textoBase, textoPorcion } from '../../lib/formato';
+import { conMayuscula, normalizar } from '../../lib/texto';
 import type { Alimento, DatosTipoAlimento, TipoAlimento } from '../../models';
 
 /** Qué variedad se está editando: una existente (por id) o una nueva. */
@@ -37,23 +37,25 @@ export function TipoAlimentoPage() {
   const esAdmin = usuario?.esAdmin ?? false;
   const avisar = useAvisos();
   const { datos, error, cargando, recargar } = useCarga(() => cargar(id), [id]);
-  const { conConfirmacion, dialogoConfirmacion } = useConfirmacion();
   const [edicion, setEdicion] = useState<Edicion>(null);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
   const [aBorrar, setABorrar] = useState<ABorrar>(null);
+  const [buscarVariedad, setBuscarVariedad] = useState('');
 
   if (cargando && !datos) return <Cargando />;
   if (error) return <MensajeError mensaje={error} onReintentar={recargar} />;
   const { tipo, variedades: todas } = datos!;
-  const variedades = esAdmin ? todas : todas.filter((v) => v.activo);
+  // A quien no es admin el backend ya le manda solo las variedades activas.
+  const visibles = todas;
+  const variedades = visibles.filter((v) => normalizar(v.variedad).includes(normalizar(buscarVariedad)));
 
-  async function guardar(accion: (confirmar: boolean) => Promise<unknown>, exito: string) {
+  // Solo el admin guarda. No se le pide confirmación: a quienes tienen el alimento en una comida les llega un aviso.
+  async function guardar(accion: () => Promise<unknown>, exito: string) {
     setGuardando(true);
     setErrores({});
     try {
-      const resultado = await conConfirmacion(accion);
-      if (resultado.cancelado) return;
+      await accion();
       avisar('exito', exito);
       setEdicion(null);
       await recargar();
@@ -65,12 +67,12 @@ export function TipoAlimentoPage() {
     }
   }
 
-  const guardarTipo = (d: DatosTipoAlimento) => guardar((confirmar) => tiposAlimentoServicio.modificar(tipo.id, d, confirmar), 'Alimento guardado.');
+  const guardarTipo = (d: DatosTipoAlimento) => guardar(() => tiposAlimentoServicio.modificar(tipo.id, d), 'Alimento guardado.');
   const guardarVariedad = (v: ValoresVariedad, idVariedad?: number) =>
     guardar(
-      (confirmar) =>
+      () =>
         idVariedad
-          ? alimentosServicio.modificar(idVariedad, { tipoAlimentoId: tipo.id, ...v }, confirmar)
+          ? alimentosServicio.modificar(idVariedad, { tipoAlimentoId: tipo.id, ...v })
           : alimentosServicio.crear({ tipoAlimentoId: tipo.id, ...v }),
       'Variedad guardada.',
     );
@@ -113,8 +115,11 @@ export function TipoAlimentoPage() {
 
   return (
     <>
-      <Link to="/alimentos" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">
-        <ArrowLeft className="size-4" /> Alimentos
+      <Link
+        to="/alimentos"
+        className="mb-6 flex w-full items-center gap-2 rounded-xl bg-gris/20 px-4 py-3 text-sm font-medium text-slate-700 ring-1 ring-gris/40 transition hover:bg-gris/35 hover:text-slate-900"
+      >
+        <ArrowLeft className="size-4" /> Volver a Alimentos
       </Link>
 
       {edicion?.tipo === 'alimento' ? (
@@ -125,9 +130,8 @@ export function TipoAlimentoPage() {
       ) : (
         <EncabezadoPagina
           titulo={tipo.nombre}
-          descripcion={
-            <span className="flex flex-wrap items-center gap-2">
-              Se mide en {NOMBRE_UNIDAD[tipo.unidadMedida]} · porción de referencia: {textoPorcion(tipo.unidadMedida, tipo.porcionReferencia)}
+          alLado={
+            <>
               {tipo.esVegano ? (
                 <Insignia tono="verde">
                   <Sprout className="mr-1 size-3" /> Vegano
@@ -137,13 +141,14 @@ export function TipoAlimentoPage() {
                   <Leaf className="mr-1 size-3" /> Vegetariano
                 </Insignia>
               ) : null}
-              {!tipo.activo && <Insignia tono="rojo">Dado de baja</Insignia>}
-            </span>
+              {tipo.activo === false && <Insignia tono="rojo">Dado de baja</Insignia>}
+            </>
           }
+          descripcion={`Medido en ${NOMBRE_UNIDAD[tipo.unidadMedida]} · porción de referencia: ${textoPorcion(tipo.unidadMedida, tipo.porcionReferencia)}`}
           acciones={
             esAdmin && (
               <>
-                {tipo.activo ? (
+                {tipo.activo !== false ? (
                   <>
                     <Boton variante="secundario" icono={<Pencil className="size-4" />} onClick={() => setEdicion({ tipo: 'alimento' })}>
                       Editar
@@ -163,9 +168,22 @@ export function TipoAlimentoPage() {
         />
       )}
 
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="font-medium text-slate-900">Variedades</h2>
-        {esAdmin && tipo.activo && edicion?.tipo !== 'nueva' && (
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-medium text-slate-900">Variedades {visibles.length > 1 && <span className="font-normal text-slate-500">({visibles.length})</span>}</h2>
+        {visibles.length > 1 && (
+          <div className="relative min-w-56 flex-1 sm:max-w-sm">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              aria-label="Buscar variedad"
+              placeholder="Buscar variedad..."
+              value={buscarVariedad}
+              onChange={(e) => setBuscarVariedad(e.target.value)}
+              className="block w-full rounded-xl border-0 bg-white py-2 pr-3 pl-9 text-sm shadow-sm ring-1 ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-marca-500 focus:outline-none"
+            />
+          </div>
+        )}
+        {esAdmin && tipo.activo !== false && edicion?.tipo !== 'nueva' && (
           <Boton tamanio="sm" icono={<Plus className="size-4" />} onClick={() => { setErrores({}); setEdicion({ tipo: 'nueva' }); }}>
             Agregar variedad
           </Boton>
@@ -178,10 +196,12 @@ export function TipoAlimentoPage() {
         </div>
       )}
 
-      {variedades.length === 0 && edicion?.tipo !== 'nueva' ? (
+      {visibles.length === 0 && edicion?.tipo !== 'nueva' ? (
         <EstadoVacio icono={<Leaf className="size-6" />} titulo="Todavía no tiene variedades" texto={esAdmin ? 'Agregale la primera.' : undefined} />
+      ) : variedades.length === 0 && edicion?.tipo !== 'nueva' ? (
+        <EstadoVacio icono={<Search className="size-6" />} titulo="Ninguna variedad coincide" texto="Probá con otra búsqueda." />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           {variedades.map((v) =>
             edicion?.tipo === 'variedad' && edicion.id === v.id ? (
               <FormVariedad
@@ -221,10 +241,11 @@ export function TipoAlimentoPage() {
           ? 'Si alguna comida la usa, se da de baja en vez de borrarse, y esas comidas avisan que conviene cambiarla.'
           : 'Se borra con todas sus variedades. Si alguna comida usa una de ellas, se da de baja en vez de borrarse.'}
       </Dialogo>
-      {dialogoConfirmacion}
     </>
   );
 }
+
+type Columna = 'nombre' | 'cantidad';
 
 function TarjetaVariedad({
   tipo,
@@ -243,22 +264,35 @@ function TarjetaVariedad({
 }) {
   const base = textoBase(tipo.unidadMedida);
   const porcion = textoPorcion(tipo.unidadMedida, tipo.porcionReferencia);
+  // Orden de la tabla: click en una columna ordena por ella; otro click invierte el sentido.
+  const [orden, setOrden] = useState<{ columna: Columna; ascendente: boolean }>({ columna: 'nombre', ascendente: true });
+  const nutrientes = useMemo(() => {
+    const sentido = orden.ascendente ? 1 : -1;
+    return [...v.nutrientes].sort((a, b) =>
+      orden.columna === 'nombre' ? a.nombre.localeCompare(b.nombre, 'es') * sentido : (a.cantidadPor100g - b.cantidadPor100g) * sentido,
+    );
+  }, [v.nutrientes, orden]);
+  const ordenarPor = (columna: Columna) => setOrden((o) => ({ columna, ascendente: o.columna === columna ? !o.ascendente : columna === 'nombre' }));
+
   return (
-    <Tarjeta className={`overflow-hidden ${v.activo ? '' : 'opacity-70'}`}>
-      <div className="flex items-start justify-between gap-3 p-5 pb-3">
+    <Tarjeta className={`overflow-hidden ${v.activo === false ? 'opacity-70' : ''}`}>
+      <div className="flex items-start justify-between gap-3 p-5 pb-4">
         <div>
           <p className="font-medium text-slate-900">
-            {v.variedad} {!v.activo && <Insignia tono="rojo">Dada de baja</Insignia>}
+            {conMayuscula(v.variedad)} {v.activo === false && <Insignia tono="rojo">Dada de baja</Insignia>}
           </p>
-          <p className="mt-1 text-sm text-slate-500">
-            <span className="text-lg font-semibold text-marca-700">{formatearNumero(v.kcalPor100g)} kcal</span> {base}
-            <span className="mx-1.5 text-slate-300">·</span>
-            {formatearNumero(v.kcalPorPorcion)} kcal por porción ({porcion})
+          <p className="mt-2 inline-flex flex-wrap items-baseline gap-x-2 rounded-lg bg-marca-50 px-2.5 py-1 font-semibold text-marca-800 ring-1 ring-marca-200">
+            <span className="text-lg">
+              {formatearNumero(v.kcalPor100g)} kcal {base}
+            </span>
+            <span className="text-sm font-medium text-marca-700">
+              · {formatearNumero(v.kcalPorPorcion)} kcal por porción ({porcion})
+            </span>
           </p>
         </div>
         {esAdmin && (
           <div className="flex shrink-0 gap-1">
-            {v.activo ? (
+            {v.activo !== false ? (
               <>
                 <Boton variante="fantasma" tamanio="sm" aria-label={`Editar ${v.variedad}`} onClick={onEditar}>
                   <Pencil className="size-4" />
@@ -268,7 +302,7 @@ function TarjetaVariedad({
                 </Boton>
               </>
             ) : (
-              tipo.activo && (
+              tipo.activo !== false && (
                 <Boton variante="fantasma" tamanio="sm" icono={<RotateCcw className="size-4" />} onClick={onReactivar}>
                   Reactivar
                 </Boton>
@@ -280,29 +314,55 @@ function TarjetaVariedad({
       {v.nutrientes.length === 0 ? (
         <p className="border-t border-slate-100 px-5 py-3 text-sm text-slate-500">Sin nutrientes cargados.</p>
       ) : (
-        <table className="w-full text-sm">
-          <thead className="border-y border-slate-100 bg-slate-50 text-xs text-slate-500">
-            <tr>
-              <th className="px-5 py-2 text-left font-medium">Nutriente</th>
-              <th className="px-3 py-2 text-right font-medium">{base.replace('cada ', 'Cada ')}</th>
-              <th className="px-5 py-2 text-right font-medium">Porción ({porcion})</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {v.nutrientes.map((n) => (
-              <tr key={n.id}>
-                <td className="px-5 py-1.5 text-slate-700">{n.nombre}</td>
-                <td className="px-3 py-1.5 text-right tabular-nums text-slate-900">
-                  {formatearNumero(n.cantidadPor100g)} {n.unidadMedida}
-                </td>
-                <td className="px-5 py-1.5 text-right tabular-nums text-slate-500">
-                  {formatearNumero(n.cantidadPorPorcion)} {n.unidadMedida}
-                </td>
+        <details className="group border-t border-slate-100">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+            Nutrientes ({v.nutrientes.length})
+            <ChevronDown className="size-4 text-slate-400 transition group-open:rotate-180" />
+          </summary>
+          <table className="w-full text-sm">
+            <thead className="border-y border-slate-100 bg-slate-50 text-xs text-slate-500">
+              <tr>
+                <th className="px-5 py-2 text-left font-medium">
+                  <BotonOrden texto="Nutriente" activo={orden.columna === 'nombre'} ascendente={orden.ascendente} onClick={() => ordenarPor('nombre')} />
+                </th>
+                <th className="px-3 py-2 text-right font-medium">
+                  <BotonOrden texto={base.replace('cada ', 'Cada ')} activo={orden.columna === 'cantidad'} ascendente={orden.ascendente} onClick={() => ordenarPor('cantidad')} alinearDerecha />
+                </th>
+                <th className="px-5 py-2 text-right font-medium">Porción ({porcion})</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {nutrientes.map((n) => (
+                <tr key={n.id}>
+                  <td className="px-5 py-1.5 text-slate-700">{n.nombre}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums text-slate-900">
+                    {formatearNumero(n.cantidadPor100g)} {n.unidadMedida}
+                  </td>
+                  <td className="px-5 py-1.5 text-right tabular-nums text-slate-500">
+                    {formatearNumero(n.cantidadPorPorcion)} {n.unidadMedida}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
       )}
     </Tarjeta>
+  );
+}
+
+/** Encabezado de columna que ordena: muestra hacia dónde está ordenada. */
+function BotonOrden({ texto, activo, ascendente, onClick, alinearDerecha = false }: { texto: string; activo: boolean; ascendente: boolean; onClick: () => void; alinearDerecha?: boolean }) {
+  const Icono = !activo ? ArrowUpDown : ascendente ? ArrowUp : ArrowDown;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Ordenar por ${texto.toLowerCase()}${activo ? (ascendente ? ', ahora de menor a mayor' : ', ahora de mayor a menor') : ''}`}
+      className={`inline-flex items-center gap-1 rounded px-1 py-0.5 hover:bg-slate-200/60 hover:text-slate-800 ${activo ? 'text-slate-800' : ''} ${alinearDerecha ? 'flex-row-reverse' : ''}`}
+    >
+      {texto}
+      <Icono className="size-3.5" />
+    </button>
   );
 }

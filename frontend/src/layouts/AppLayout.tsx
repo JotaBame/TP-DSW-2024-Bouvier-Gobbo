@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import {
   Apple,
-  CalendarDays,
+  ClipboardList,
   CalendarRange,
   CircleUserRound,
   Ellipsis,
@@ -31,7 +31,7 @@ interface Enlace {
 const MENU_USUARIO: Enlace[] = [
   { a: '/', texto: 'Inicio', icono: House },
   { a: '/comidas', texto: 'Comidas', icono: UtensilsCrossed },
-  { a: '/dietas', texto: 'Dietas', icono: CalendarDays },
+  { a: '/dietas', texto: 'Dietas', icono: ClipboardList },
   { a: '/calendario', texto: 'Calendario', icono: CalendarRange },
   { a: '/historial', texto: 'Historial', icono: History },
   { a: '/alimentos', texto: 'Alimentos', icono: Apple },
@@ -47,13 +47,24 @@ const MENU_ADMIN: Enlace[] = [
 /** Los que van siempre a la vista en la barra inferior del celular. El resto queda en "Más". */
 const EN_BARRA_INFERIOR = ['/', '/comidas', '/dietas', '/alimentos'];
 
-/** "compacto": en pantallas chicas muestra solo el moai, para dejar lugar a los botones. */
-export function Logo({ claro = false, compacto = false }: { claro?: boolean; compacto?: boolean }) {
+/** Medidas del logo: el moai y el nombre. */
+const TAMANIO_LOGO = {
+  normal: { imagen: 'size-12', texto: 'text-2xl' },
+  grande: { imagen: 'size-16 sm:size-20', texto: 'text-3xl sm:text-4xl' },
+};
+
+/**
+ * El moai con el nombre. "compacto": en pantallas chicas muestra solo el moai, para dejar lugar a los botones.
+ * "claro": para usarlo sobre un fondo oscuro.
+ */
+export function Logo({ claro = false, compacto = false, tamanio = 'normal' }: { claro?: boolean; compacto?: boolean; tamanio?: keyof typeof TAMANIO_LOGO }) {
+  const medidas = TAMANIO_LOGO[tamanio];
   return (
-    <div className="flex items-center gap-2.5">
-      <img src="/moai.png" alt="" className="size-9 rounded-xl" />
-      <span className={`text-lg font-semibold tracking-tight whitespace-nowrap ${claro ? 'text-white' : 'text-slate-900'} ${compacto ? 'hidden sm:inline' : ''}`}>
-        Bizz <span className={claro ? 'text-marca-200' : 'text-marca-600'}>Fitness</span>
+    <div className="flex items-center gap-3">
+      <img src="/moai.png" alt="" className={`${medidas.imagen} shrink-0 drop-shadow-sm`} />
+      <span className={`${medidas.texto} leading-none font-black tracking-tight whitespace-nowrap uppercase italic ${compacto ? 'hidden sm:inline' : ''}`}>
+        <span className={claro ? 'text-white' : 'text-slate-900'}>Bizz</span>{' '}
+        <span className={`bg-gradient-to-r bg-clip-text text-transparent ${claro ? 'from-marca-200 to-white' : 'from-marca-500 to-teal-700'}`}>Fitness</span>
       </span>
     </div>
   );
@@ -91,10 +102,10 @@ export function AppLayout() {
   const masActivo = [...enMas, ...(usuario.esAdmin ? MENU_ADMIN : [])].some((e) => pathname.startsWith(e.a));
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
       {/* Barra lateral (desde LG) */}
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-slate-200 bg-white px-4 py-6 lg:flex">
-        <NavLink to="/" className="px-2" aria-label="Ir al inicio">
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r-[6px] border-gris bg-white px-4 py-6 lg:flex">
+        <NavLink to="/" className="px-1" aria-label="Ir al inicio">
           <Logo />
         </NavLink>
         <nav aria-label="Menú principal" className="mt-8 flex flex-1 flex-col gap-1">
@@ -126,7 +137,7 @@ export function AppLayout() {
 
       <div className="flex min-h-dvh flex-col">
         {/* Barra superior (celular y tablet) */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/80 px-4 py-3 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b-4 border-gris bg-white/90 px-4 py-2.5 backdrop-blur lg:hidden">
           <NavLink to="/" aria-label="Ir al inicio">
             <Logo />
           </NavLink>

@@ -8,11 +8,15 @@ export function Tarjeta({ className = '', children, ...resto }: HTMLAttributes<H
   );
 }
 
-export function EncabezadoPagina({ titulo, descripcion, acciones }: { titulo: string; descripcion?: ReactNode; acciones?: ReactNode }) {
+/** "alLado": algo chico que va pegado al título, como una insignia. */
+export function EncabezadoPagina({ titulo, alLado, descripcion, acciones }: { titulo: string; alLado?: ReactNode; descripcion?: ReactNode; acciones?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{titulo}</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{titulo}</h1>
+          {alLado}
+        </div>
         {descripcion && <div className="mt-1 text-sm text-slate-500">{descripcion}</div>}
       </div>
       {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
@@ -48,7 +52,7 @@ export function MensajeError({ mensaje, onReintentar }: { mensaje: string; onRei
 
 export function EstadoVacio({ icono, titulo, texto, accion }: { icono: ReactNode; titulo: string; texto?: string; accion?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-tarjeta border-2 border-dashed border-slate-200 px-6 py-12 text-center">
+    <div className="flex flex-col items-center rounded-tarjeta border-2 border-dashed border-slate-300 bg-white/70 px-6 py-12 text-center">
       <div className="mb-3 grid size-12 place-items-center rounded-2xl bg-marca-50 text-marca-600">{icono}</div>
       <h3 className="font-medium text-slate-900">{titulo}</h3>
       {texto && <p className="mt-1 max-w-sm text-sm text-slate-500">{texto}</p>}
