@@ -60,6 +60,37 @@ SUBPART_TOLERANCE = 0.5     # azúcares, almidón, etc. no pueden pasar a los ca
 ALCOHOL_G_PER_ML = 0.789    # el alcohol viene en % vol: g cada 100 ml = % vol × densidad del alcohol
 MAX_VARIETY_LENGTH = 100
 ESTIMATED_SUFFIX = ' (kcal estimadas)'
+LOOSE_SUFFIX = ' (kcal estimadas, posiblemente imprecisas)'
+# Estimación floja, para los tipos cuyos productos tienen kcal muy distintas (yogures, quesos, fiambres, café...): Juan
+# pidió cargarlos igual, marcados como posiblemente imprecisos. Se agrupan por tipo y subtipo, que sale de la primera de
+# estas palabras que aparece en el nombre, y se usa la mediana del grupo más parecido con al menos LOOSE_MIN_PRODUCTS
+# productos con kcal del envase, sin mirar cuánto se parecen sus kcal entre sí.
+LOOSE_MIN_PRODUCTS = 3
+# Suplementos que casi no aportan energía: la mediana de los suplementos de proteína les daría unas 400 kcal.
+NO_LOOSE_ESTIMATE = r'\b(creatin\w*|bcaa|glutamina|cafeina|pre ?workout|multi ?vitamin\w*|vitamina\w*|magnesio|zinc|omega|resveratrol|l-?carnitin\w*|melatonina)\b'
+LOOSE_METHOD = 'Estimación floja: mediana del subtipo o del tipo, posiblemente imprecisa'
+LOOSE_SUBTYPES = [
+    ('bebible', r'\bbebible\b'), ('griego', r'\bgriego\b'), ('con cereales', r'con (cereal\w*|granola|copos|zucaritas)|\bcolchon\b|\byogs\b'),
+    ('frutado', r'\bfrutad\w*|con (frutas|trozos)'), ('firme', r'\bfirme\b'),
+    ('en grano o molido', r'\b(grano|molido|torrado|tostado)\b'), ('instantáneo', r'\b(instantaneo|soluble|dolca|nescafe)\b'),
+    ('cappuccino o latte', r'\b(cap+u?c+ino|latte|mokac+ino|moka|con leche|cortado)\b'), ('en cápsulas', r'\bcapsulas?\b'),
+    ('jamón cocido', r'\bjamon cocido\b'), ('jamón crudo', r'\bjamon crudo\b'), ('salame', r'\b(salame|salamin|chorizo seco)\b'),
+    ('mortadela', r'\bmortadela\b'), ('bondiola', r'\bbondiola\b'), ('lomito o pastrón', r'\b(lomito|lomo|pastron|pastrami)\b'),
+    ('matambre', r'\bmatambre\b'), ('salchichón', r'\bsalchichon\b'), ('queso de cerdo', r'queso de cerdo'),
+    ('rallado', r'\bra(ll|y)ado\b'), ('untable', r'\b(untable|para untar|crema|crem)\b'), ('cremoso', r'\b(cremoso|por salut|port salut)\b'),
+    ('de máquina', r'\b(danbo|pategras|gouda|tybo|holanda|fontina|emmental|gruyere|maquina)\b'), ('azul', r'\b(azul|roquefort)\b'),
+    ('en fetas', r'\b(fetas|feteado|cheddar|fundido|procesado)\b'), ('ricota', r'\bricot+a\b'), ('duro', r'\b(sardo|reggianito|parmesano|provolone)\b'),
+    ('flan', r'\bflan\b'), ('mousse', r'\bmousse\b'), ('arroz con leche', r'arroz con leche'), ('gelatina', r'\bgelatina\b'),
+    ('palito o bombón helado', r'\b(palito|bombon)\b'), ('cucurucho', r'\b(cucurucho|cono|cornetto)\b'),
+    ('mostaza', r'\bmostaza\b'), ('ketchup', r'\bketchup\b'), ('golf', r'\bgolf\b'), ('barbacoa', r'\b(barbacoa|bbq)\b'),
+    ('soja', r'\bsoja\b'), ('picante', r'\b(picante|hot|habanero|tabasco)\b'), ('pesto', r'\bpesto\b'), ('alioli', r'\bali ?oli\b'),
+    ('chimichurri', r'\bchimichurri\b'), ('caldo', r'\b(caldo|cubo\w*|cubito\w*)\b'), ('crema (sopa)', r'\bcrema de\b'),
+    ('saquitos', r'\b(saquito\w*|en hebras)\b'), ('compuesta', r'\b(compuesta|con hierbas|hierbas)\b'), ('sin palo', r'\bsin palo\b'),
+    ('cerveza', r'\b(cerveza|ipa|lager|stout|ale)\b'), ('vino', r'\b(vino|malbec|cabernet|merlot)\b'), ('fernet', r'\bfernet\b'),
+    ('vermouth', r'\bvermou?th\b'), ('sidra', r'\bsidra\b'), ('destilado', r'\b(vodka|gin|whisky|ron|tequila|licor)\b'),
+    ('chocolatada', r'\bchocolatad\w*'), ('condensada', r'\bcondensad\w*'), ('dulce de leche', r'dulce de leche|\bddl\b'),
+    ('chocolate', r'\bchocolate\w*|\bcacao\b'), ('vainilla', r'\bvainilla\b'), ('frutilla', r'\bfrutilla\b'),
+]
 NO_KCAL_REASON = 'El envase no trae las kcal (o nadie las cargó)'
 # Estimación de kcal (estimate_missing): un grupo de productos con kcal del envase sirve de base si tiene al menos
 # min_products y sus kcal son parecidas: la distancia entre el cuartil 1 y el 3 no pasa de spread × mediana
@@ -660,6 +691,39 @@ def match_group(groups, name, brand, unit):
     return None
 
 
+def loose_keys(p):
+    """Claves de la estimación floja, de la más parecida a la más general."""
+    text = norm(p['name'])
+    subtype = next((name for name, pattern in LOOSE_SUBTYPES if re.search(pattern, text)), None)
+    base = (p['type'], p['unit'])
+    keys = []
+    if subtype:
+        keys += [('subtipo y variante', base + (subtype, p['variants'])), ('subtipo', base + (subtype,))]
+    keys += [('variante', base + (p['variants'],)), ('tipo', base)]
+    return keys
+
+
+def loose_index(products):
+    index = defaultdict(list)
+    for p in products:
+        for _, key in loose_keys(p):
+            index[key].append(p['kcal'])
+    return index
+
+
+def loose_estimate(p, index, leave_out=None):
+    """(kcal, cómo, cuántos) con la mediana del grupo floja más parecido, o None."""
+    if p['type'] in FALLBACK_TYPES.values() or re.search(NO_LOOSE_ESTIMATE, norm(p['name'])):
+        return None
+    for how, key in loose_keys(p):
+        values = list(index.get(key, ()))
+        if leave_out is not None and leave_out in values:
+            values.remove(leave_out)
+        if len(values) >= LOOSE_MIN_PRODUCTS:
+            return median(values), how, len(values)
+    return None
+
+
 def estimate_missing(products, missing, report):
     """Les pone kcal estimadas a los productos sin kcal (missing) a partir de los que sí las traen (products).
     Primero, con proteínas, carbohidratos y grasas del propio envase; si no, con un grupo de productos parecidos con
@@ -687,6 +751,15 @@ def estimate_missing(products, missing, report):
         units[p['type']][p['unit']] += 1
     groups, report['kcal_groups'], group_errors = load_kcal_groups(products)
     errors['Grupo de alimento específico (kcal-groups.json)'] = group_errors
+    # El error de la estimación floja se mide aparte, con los productos con kcal que las otras no pueden estimar.
+    loose_idx = loose_index(products)
+    loose_errors = []
+    for p in products:
+        if p['kcal'] >= 20 and not estimate_kcal(p, index, leave_out=p['kcal']):
+            result = loose_estimate(p, loose_idx, leave_out=p['kcal'])
+            if result:
+                loose_errors.append(abs(result[0] - p['kcal']) / p['kcal'])
+    report['loose_errors'] = sorted(loose_errors)
     report['by_group'] = Counter()
     estimated = []
     for m in missing:
@@ -726,12 +799,19 @@ def estimate_missing(products, missing, report):
             report['by_group'][g['grupo']] += 1
         else:
             result = estimate_kcal(p, index)
-            if not result:
+            loose = None if result else loose_estimate(p, loose_idx)
+            if not result and not loose:
                 report['skipped']['Sin kcal: no tiene un tipo claro (quedaría en Otros)' if type_name in FALLBACK_TYPES.values()
-                                  else 'Sin kcal: no hay productos parecidos con kcal parecidas entre sí para estimarla'] += 1
+                                  else 'Sin kcal: no hay al menos 3 productos del mismo tipo con kcal, o es un suplemento que casi no aporta energía'] += 1
                 continue
-            kcal, method, count = result
-            origin = f'{method.lower()}: {count} producto{"s" if count > 1 else ""} con kcal del envase'
+            if result:
+                kcal, method, count = result
+                origin = f'{method.lower()}: {count} producto{"s" if count > 1 else ""} con kcal del envase'
+            else:
+                kcal, how, count = loose
+                method = LOOSE_METHOD
+                origin = (f'posiblemente imprecisa: mediana de {count} productos del mismo {how} con kcal del envase, '
+                          'que tienen kcal muy distintas entre sí')
         if kcal > MAX_KCAL:
             report['skipped'][f'Sin kcal: la estimación pasa de {MAX_KCAL} kcal'] += 1
             continue
@@ -739,14 +819,14 @@ def estimate_missing(products, missing, report):
         rule, _, how = assign_type(row, name, unit)
         estimated.append({**p, 'kcal': round(kcal), 'nutrients': {}, 'estimate': origin, 'origin': 'el envase no trae las kcal',
                           'rule': rule, 'how': how, 'animal': animal_origin(row, name), 'quantity': cell(row, 'quantity'),
-                          'variety': estimated_variety(variety_name(row, name))})
+                          'variety': estimated_variety(variety_name(row, name), LOOSE_SUFFIX if method == LOOSE_METHOD else ESTIMATED_SUFFIX)})
     return estimated
 
 
-def estimated_variety(variety):
-    if len(variety) + len(ESTIMATED_SUFFIX) > MAX_VARIETY_LENGTH:
-        variety = variety[:MAX_VARIETY_LENGTH - len(ESTIMATED_SUFFIX) - 1].rsplit(' ', 1)[0] + '…'
-    return variety + ESTIMATED_SUFFIX
+def estimated_variety(variety, suffix=ESTIMATED_SUFFIX):
+    if len(variety) + len(suffix) > MAX_VARIETY_LENGTH:
+        variety = variety[:MAX_VARIETY_LENGTH - len(suffix) - 1].rsplit(' ', 1)[0] + '…'
+    return variety + suffix
 
 
 def convert_nutrients(values, unit, report, label):
@@ -1006,6 +1086,13 @@ def write_report(data, report, total_rows, not_products, distinct, existing, api
                   f'y {100 * sum(e <= 0.2 for e in errors) / n:.0f} % erra 20 % o menos. Varios de los errores grandes son envases mal '
                   'cargados en Open Food Facts (por ejemplo, un dulce de leche con 64 kcal cada 100 g, que es el valor de una porción).', '',
                   '| Método | Productos medidos | Error mediano | Erran 20 % o menos |', '|---|---|---|---|']
+        loose = report.get('loose_errors', [])
+        if loose:
+            m = len(loose)
+            lines[-3:-3] = [f'Las de la estimación floja ("{LOOSE_SUFFIX.strip(" ()")}" en el nombre) se miden aparte, con los {m} productos con '
+                            f'kcal del envase que los otros métodos no pueden estimar: la mitad erra menos de {100 * loose[m // 2]:.0f} %, '
+                            f'{100 * sum(e <= 0.2 for e in loose) / m:.0f} % erra 20 % o menos y uno de cada cuatro erra más de '
+                            f'{100 * loose[(3 * m) // 4]:.0f} %.', '']
         for method, values in sorted(report['estimate_errors'].items(), key=lambda item: -len(item[1])):
             values = sorted(values)
             lines.append(f'| {method} | {len(values)} | {100 * values[len(values) // 2]:.0f} % | '
