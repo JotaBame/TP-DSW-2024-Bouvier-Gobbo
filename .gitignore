@@ -25,3 +25,4 @@ Thumbs.db
 
 # Respuestas de la API de Open Food Facts (las guarda backend/scripts/fetch-openfoodfacts.py)
 openfoodfacts-api.jsonl
+__pycache__/

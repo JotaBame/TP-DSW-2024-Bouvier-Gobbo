@@ -4,10 +4,11 @@
 import type { Request, Response } from 'express';
 import type { FilterQuery } from '@mikro-orm/core';
 import { orm } from '../../shared/db/orm.js';
-import type { Confirmar, ParamId } from '../../shared/http/schemas-comunes.js';
+import { noEncontrado } from '../../shared/http/errores.js';
+import type { ParamId } from '../../shared/http/schemas-comunes.js';
 import { Alimento } from '../alimento/alimento.entity.js';
 import { AlimentoComida } from '../comida/alimento-comida.entity.js';
-import { diasConsumidos, pedirConfirmacion } from '../seguimiento/seguimiento.service.js';
+import { sinActivoSiNoEsAdmin } from '../../shared/http/solo-admin.js';
 import { PORCION_POR_DEFECTO, TipoAlimento } from './tipo-alimento.entity.js';
 import { presentarTipoAlimento, presentarTipoAlimentoResumen } from './tipo-alimento.presentar.js';
 import type { DatosTipoAlimento, FiltroTiposAlimento } from './tipo-alimento.schemas.js';
@@ -19,16 +20,32 @@ export async function listar(_req: Request, res: Response) {
   const esAdmin = res.locals.usuario?.esAdmin === true;
   const where: FilterQuery<TipoAlimento> = {};
   if (!(esAdmin && filtro.incluirInactivos)) where.activo = true;
-  if (filtro.nombre) where.nombre = { $like: comoTexto(filtro.nombre) };
+  // Si el texto coincide con una variedad, aparece también su tipo.
+  if (filtro.nombre) {
+    const variedad: FilterQuery<Alimento> = { variedad: { $like: comoTexto(filtro.nombre) } };
+    if (!(esAdmin && filtro.incluirInactivos)) variedad.activo = true;
+    where.$or = [{ nombre: { $like: comoTexto(filtro.nombre) } }, { alimentos: variedad }];
+  }
   if (filtro.vegano) where.esVegano = true;
   if (filtro.vegetariano) where.esVegetariano = true;
   const tipos = await orm().em.find(TipoAlimento, where, { orderBy: { nombre: 'asc' } });
-  res.json({ datos: tipos.map(presentarTipoAlimentoResumen) });
+  res.json({ datos: tipos.map((t) => sinActivoSiNoEsAdmin(presentarTipoAlimentoResumen(t), esAdmin)) });
 }
 
+/** Quien no es admin no ve las variedades dadas de baja ni el dato "activo". */
 export async function obtener(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
-  res.json({ datos: presentarTipoAlimento(await orm().em.findOneOrFail(TipoAlimento, id, { populate: ['alimentos'] })) });
+  const esAdmin = res.locals.usuario?.esAdmin === true;
+  const encontrado = await orm().em.findOneOrFail(TipoAlimento, id, { populate: ['alimentos'] });
+  // La ficha de un tipo dado de baja la ve solo el admin.
+  if (!esAdmin && !encontrado.activo) throw noEncontrado('El tipo de alimento');
+  const tipo = presentarTipoAlimento(encontrado);
+  if (esAdmin) {
+    res.json({ datos: tipo });
+    return;
+  }
+  const { activo: _activo, alimentos, ...resto } = tipo;
+  res.json({ datos: { ...resto, alimentos: alimentos.filter((a) => a.activo).map(({ activo: _a, ...variedad }) => variedad) } });
 }
 
 export async function crear(_req: Request, res: Response) {
@@ -40,12 +57,11 @@ export async function crear(_req: Request, res: Response) {
 }
 
 /**
- * Cambiar la unidad o la porción de un tipo cambia las calorías de sus variedades medidas por unidad.
- * Si alguna ya se consumió en un seguimiento, se pide confirmación antes.
+ * Solo el admin cambia tipos, sin confirmación por los días ya consumidos. Cambiar la unidad o la porción
+ * cambia las calorías de sus variedades medidas por unidad: se avisa a quienes las tienen en una comida.
  */
 export async function modificar(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
-  const { confirmar } = res.locals.query as Confirmar;
   const datos = res.locals.body as DatosTipoAlimento;
   const em = orm().em;
   const tipo = await em.findOneOrFail(TipoAlimento, id, { populate: ['alimentos'] });
@@ -53,8 +69,8 @@ export async function modificar(_req: Request, res: Response) {
     (datos.unidadMedida !== undefined && datos.unidadMedida !== tipo.unidadMedida) ||
     (datos.porcionReferencia !== undefined && datos.porcionReferencia !== tipo.porcionReferencia);
   if (cambiaElValor) {
-    const dias = await diasConsumidos(em, { comida: { alimentos: { alimento: { tipoAlimento: id } } } });
-    pedirConfirmacion(dias, confirmar, `Este tipo de alimento ya figura en comidas consumidas (${dias} en total). Si cambiás la unidad o la porción, también cambian las calorías y los nutrientes de esos días.`);
+    const variedades = tipo.alimentos.getItems().map((a) => a.id);
+    if (variedades.length) await em.nativeUpdate(AlimentoComida, { alimento: { $in: variedades } }, { alimentoModificado: true });
   }
   em.assign(tipo, datos);
   await em.flush();

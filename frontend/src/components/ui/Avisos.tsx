@@ -6,7 +6,7 @@ import { CircleAlert, CircleCheck, TriangleAlert, X } from 'lucide-react';
 const DURACION_AVISO_MS = 4000;
 const DURACION_ADVERTENCIA_MS = 8000;
 
-/** "advertencia": algo para tener en cuenta que no impidió guardar (por ejemplo, el aviso del 5%). */
+/** "advertencia": algo para tener en cuenta que no impidió guardar (por ejemplo, el aviso del margen de calorías). */
 type Tipo = 'exito' | 'error' | 'advertencia';
 
 const ICONO: Record<Tipo, ReactNode> = {

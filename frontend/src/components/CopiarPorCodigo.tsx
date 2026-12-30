@@ -1,19 +1,22 @@
-// Botón y diálogo para copiar como propia una comida o dieta de otro usuario con su código.
+// Botón y diálogo para importar una comida o dieta de otro usuario con su código: queda como propia.
 import { useState, type FormEvent } from 'react';
-import { ClipboardPaste } from 'lucide-react';
+import { Import } from 'lucide-react';
 import { mensajeDeError } from '../hooks/useCarga';
 import { Boton } from './ui/Boton';
-import { Campo } from './ui/Campo';
+import { AreaTexto } from './ui/Campo';
 import { Dialogo } from './ui/Dialogo';
 
-/** Los códigos tienen 8 caracteres (los genera el backend). */
-const LARGO_CODIGO = 8;
+/**
+ * El código lleva adentro la comida o la dieta entera: tiene cientos de caracteres y distingue
+ * mayúsculas. Este tope solo evita pegar cualquier cosa enorme por error.
+ */
+const LARGO_MAXIMO_CODIGO = 20000;
 
 interface Props {
   que: 'comida' | 'dieta';
-  /** Copia y devuelve el id de la copia. */
-  copiar: (codigo: string) => Promise<number>;
-  alCopiar: (id: number) => void;
+  /** Importa y devuelve el id de la copia y, si hay, un mensaje (alimentos que no se pudieron copiar). */
+  copiar: (codigo: string) => Promise<{ id: number; mensaje?: string }>;
+  alCopiar: (id: number, mensaje?: string) => void;
 }
 
 export function CopiarPorCodigo({ que, copiar, alCopiar }: Props) {
@@ -27,10 +30,11 @@ export function CopiarPorCodigo({ que, copiar, alCopiar }: Props) {
     setCopiando(true);
     setError(undefined);
     try {
-      const id = await copiar(codigo.trim().toUpperCase());
+      // Sin espacios ni saltos de línea que se cuelen al pegar. No se pasa a mayúsculas: las distingue.
+      const { id, mensaje } = await copiar(codigo.replace(/\s+/g, ''));
       setAbierto(false);
       setCodigo('');
-      alCopiar(id);
+      alCopiar(id, mensaje);
     } catch (err) {
       setError(mensajeDeError(err));
     } finally {
@@ -40,13 +44,13 @@ export function CopiarPorCodigo({ que, copiar, alCopiar }: Props) {
 
   return (
     <>
-      <Boton variante="secundario" icono={<ClipboardPaste className="size-4" />} onClick={() => setAbierto(true)}>
-        Copiar código de {que}
+      <Boton variante="secundario" icono={<Import className="size-4" />} onClick={() => setAbierto(true)}>
+        Importar {que}
       </Boton>
       <Dialogo
         abierto={abierto}
-        titulo={`Copiar una ${que} con su código`}
-        textoConfirmar="Copiar"
+        titulo={`Importar una ${que}`}
+        textoConfirmar="Importar"
         cargando={copiando}
         onConfirmar={() => void enviar()}
         onCancelar={() => {
@@ -57,19 +61,21 @@ export function CopiarPorCodigo({ que, copiar, alCopiar }: Props) {
         <form onSubmit={enviar} className="space-y-3">
           <p>
             {que === 'dieta'
-              ? 'Se copia como tuya, con todas sus comidas. Después la podés cambiar sin tocar la original.'
-              : 'Se copia como tuya. Después la podés cambiar sin tocar la original.'}
+              ? 'Pegá el código y la dieta queda como tuya, con todas sus comidas. Después la podés cambiar sin tocar la original.'
+              : 'Pegá el código y la comida queda como tuya. Después la podés cambiar sin tocar la original.'}
           </p>
-          <Campo
+          <AreaTexto
             etiqueta="Código"
             required
-            maxLength={LARGO_CODIGO}
+            rows={4}
+            maxLength={LARGO_MAXIMO_CODIGO}
             autoComplete="off"
+            spellCheck={false}
             value={codigo}
             onChange={(e) => setCodigo(e.target.value)}
             error={error}
-            placeholder="K5MC7VVD"
-            className="[&_input]:font-mono [&_input]:tracking-widest [&_input]:uppercase"
+            placeholder={que === 'dieta' ? 'D1.…' : 'C1.…'}
+            className="[&_textarea]:font-mono [&_textarea]:text-xs [&_textarea]:break-all"
           />
         </form>
       </Dialogo>

@@ -39,7 +39,7 @@ export function sumarDias(fecha: string, dias: number): string {
 }
 
 /**
- * fechaHora de un SeguimientoDiario: el día y el horario "de reloj" del usuario,
+ * fechaHora de un SeguimientoComida: el día y el horario "de reloj" del usuario,
  * guardados como si fueran UTC. Así el día no se corre con la zona horaria del servidor ni de la base.
  */
 export function fechaHoraLocal(fecha: string, horario = '00:00'): Date {

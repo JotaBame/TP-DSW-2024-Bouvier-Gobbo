@@ -3,6 +3,7 @@ import { CalendarCheck, ChartLine, UtensilsCrossed } from 'lucide-react';
 import { AccesosRapidos } from '../../components/AccesosRapidos';
 import { BotonEnlace } from '../../components/ui/Boton';
 import { Tarjeta } from '../../components/ui/Tarjeta';
+import { Logo } from '../../layouts/AppLayout';
 
 const PASOS = [
   { icono: UtensilsCrossed, titulo: 'Armá tus comidas', texto: 'Con los alimentos que comés, en gramos o en unidades.' },
@@ -15,13 +16,18 @@ export function InicioInvitado() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-6">
         <Tarjeta className="overflow-hidden">
-          <div className="bg-gradient-to-br from-marca-600 to-marca-800 p-6 text-white sm:p-8">
-            <img src="/moai.png" alt="" className="size-16 rounded-2xl ring-4 ring-white/20" />
-            <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">Tu dieta, comida por comida</h1>
-            <p className="mt-2 max-w-xl text-marca-100">
+          <div className="relative overflow-hidden bg-gradient-to-br from-marca-600 via-marca-700 to-teal-900 p-6 text-white sm:p-8">
+            <div className="aura absolute -top-20 -right-16 size-72 rounded-full bg-marca-300/25 blur-3xl" />
+            <h1 className="relative">
+              <span className="sr-only">Bizz Fitness</span>
+              <span aria-hidden="true">
+                <Logo tamanio="grande" claro />
+              </span>
+            </h1>
+            <p className="relative mt-5 max-w-xl text-marca-100">
               Bizz Fitness calcula las calorías que necesitás por día, te ayuda a armar una dieta semanal y te avisa a la hora de cada comida.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="relative mt-6 flex flex-wrap gap-3">
               <BotonEnlace to="/registro" variante="blanco">
                 Crear una cuenta
               </BotonEnlace>

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useSesion } from '../../auth/SesionContext';
 import { Boton } from '../../components/ui/Boton';
-import { Campo } from '../../components/ui/Campo';
+import { Campo, CampoContraseña } from '../../components/ui/Campo';
 import { MensajeError } from '../../components/ui/Tarjeta';
 import { mensajeDeError } from '../../hooks/useCarga';
 import { AuthLayout } from './AuthLayout';
@@ -47,7 +47,7 @@ export function LoginPage() {
       <form onSubmit={enviar} className="space-y-5">
         {error && <MensajeError mensaje={error} />}
         <Campo etiqueta="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Campo etiqueta="Contraseña" type="password" autoComplete="current-password" required value={contraseña} onChange={(e) => setContraseña(e.target.value)} />
+        <CampoContraseña etiqueta="Contraseña" autoComplete="current-password" required value={contraseña} onChange={(e) => setContraseña(e.target.value)} />
         <Boton type="submit" cargando={enviando} className="w-full">
           Entrar
         </Boton>

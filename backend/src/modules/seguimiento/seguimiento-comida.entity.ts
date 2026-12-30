@@ -1,6 +1,6 @@
 import { Entity, Enum, ManyToOne, Property, Unique, type Opt, type Rel } from '@mikro-orm/core';
 import { EntidadBase } from '../../shared/db/entidad-base.js';
-import { ComidaDieta } from '../dieta/comida-dieta.entity.js';
+import { ComidaDieta, DiaSemana } from '../dieta/comida-dieta.entity.js';
 
 export enum EstadoSeguimiento {
   PENDIENTE = 'pendiente',
@@ -11,13 +11,15 @@ export enum EstadoSeguimiento {
 }
 
 /**
- * SeguimientoDiario: una comida de la dieta en un día puntual.
+ * SeguimientoComida: una comida de la dieta en un día puntual. Una ComidaDieta tiene uno por cada fecha.
+ * Guarda su propio día y horario, copiados de la ComidaDieta cuando se crea: si después se cambia
+ * el horario en la dieta, el historial queda como fue.
  * Se crea en pendiente cada día (ver seguimiento.service.ts) y se borra a los 3 meses.
  * Si se borra la dieta (o se saca esa comida de la dieta), sus seguimientos se borran con ella.
  */
 @Entity()
 @Unique({ properties: ['comidaDieta', 'fechaHora'] })
-export class SeguimientoDiario extends EntidadBase {
+export class SeguimientoComida extends EntidadBase {
   @ManyToOne(() => ComidaDieta, { deleteRule: 'cascade' })
   comidaDieta!: Rel<ComidaDieta>;
 
@@ -27,6 +29,14 @@ export class SeguimientoDiario extends EntidadBase {
    */
   @Property({ type: 'datetime' })
   fechaHora!: Date;
+
+  /** Copia del día de la ComidaDieta cuando se creó. */
+  @Enum({ items: () => DiaSemana })
+  diaSemana!: DiaSemana;
+
+  /** Copia del horario (HH:MM) de la ComidaDieta cuando se creó. */
+  @Property({ type: 'string', length: 5 })
+  horario!: string;
 
   @Enum({ items: () => EstadoSeguimiento, default: EstadoSeguimiento.PENDIENTE })
   estado: Opt<EstadoSeguimiento> = EstadoSeguimiento.PENDIENTE;
