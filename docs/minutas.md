@@ -67,3 +67,11 @@ Me di cuenta de la importancia de la documentación y elegí llevarla al día.
 * Agregué una regla de negocio: a un producto le puede faltar información nutricional, o puede estar incompleta o desactualizada.
 * Definí que los productos en ml tengan sus propios tipos, y que los que no tienen una categoría clara queden afuera o en una categoría genérica.
 * Plan: terminar la documentación y después arrancar con la siguiente iteración del sistema.
+
+## 29/12/2026
+Revisé la primera iteración del frontend generado por la IA. Descubrí un problema con el armado de dietas que requirió llevar el modelo a su tercera iteración, y pude empezar a cerrar el diseño de la página.
+
+* Definí cómo se arma una dieta: primero se agregan las comidas, y después se elige, día por día, en qué horario va cada una.
+* Subí el modelo de dominio actualizado (19:43).
+* Agregué una regla de negocio: un alimento dado de baja se mantiene en las comidas ya armadas, aun cuando se copian, pero deja de aparecer en las listas y no puede agregarse a otras. Se notifica al usuario y se le sugiere cambiarlo.
+* La carga de Open Food Facts quedó en el PR #12, con 3.471 productos. Dejé pendientes los que no traen kcal.
