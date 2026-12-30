@@ -1,0 +1,344 @@
+{
+ "descripcion": "Grupos de alimentos específicos para estimar las kcal de los productos de Open Food Facts que el envase no trae y que no se pudieron estimar con productos parecidos de su tipo. Lo lee import-openfoodfacts.py. \"patron\" es una expresión regular sobre el nombre y la marca en minúsculas y sin tildes; gana el primer grupo que coincide. Con \"fuente\": \"envases\", las kcal son la mediana de los productos del mismo grupo que sí traen kcal en el envase, y el grupo se usa solo si esa mediana erra poco con esos mismos productos (ver el informe). Si no, el grupo trae \"kcal\" con la cita de dónde sale.",
+ "grupos": [
+  {
+   "grupo": "Agua sin sabor",
+   "patron": "^(?!.*(sabor|saboriz|tonica|limon|pomelo|manzana|naranja|soda|kombucha|coco|micellar|jugo|oxigen|levite|lima))(.*\\b(agua|eau)\\b|.*\\b(villavicencio|bonaqua|ivess|ives|glaciar|benedictino|minerva|nestle (bidon|pureza)|sierra bidon|sin gas)\\b)",
+   "unidad": "ml",
+   "tipo": "Agua",
+   "kcal": 0,
+   "cita": "El agua no tiene proteínas, grasas, carbohidratos ni alcohol, que son lo que aporta energía (factores 4/4/9/7)"
+  },
+  {
+   "grupo": "Soda",
+   "patron": "^(?!.*(sabor|lima|limon|pomelo|pokemon|kuromi))(.*\\bsoda\\b|.*\\bsifon\\b)",
+   "unidad": "ml",
+   "tipo": "Agua",
+   "kcal": 0,
+   "cita": "La soda es agua con gas: no tiene proteínas, grasas, carbohidratos ni alcohol"
+  },
+  {
+   "grupo": "Gaseosa sin azúcar",
+   "patron": "(?=.*\\b(light|liviano|liviana|diet|zero|cero|sin azucar\\w*|reducid\\w*|descremad\\w*|0 ?%)\\b).*\\b(manaos|pritty|coca|pepsi|pepst|sprite|7 ?up|seven up|fanta|secco|cunnington|doble cola|brio|paso de los toros|schweppes|mirinda|tonica|gaseosa|sprity|crush|twist)\\b",
+   "unidad": "ml",
+   "tipo": "Gaseosa",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Coca-Cola sabor original",
+   "patron": "^(?!.*\\b(sprite|fanta|schweppes|tonica|cepita|powerade|aquarius|crush|kin|ades|bonaqua|light|liviano|diet|zero|cero|sin azucar\\w*)\\b).*\\bcoca\\b",
+   "unidad": "ml",
+   "tipo": "Gaseosa",
+   "kcal": 30,
+   "cita": "Coca-Cola Argentina: 60 kcal por vaso de 200 ml",
+   "url": "https://www.coca-cola.com/ar/es/brands/coca-cola/original"
+  },
+  {
+   "grupo": "Vino tinto",
+   "patron": "\\b(malbec|cabernet|merlot|syrah|bonarda|tinto|vino tinto)\\b",
+   "unidad": "ml",
+   "tipo": "Bebida alcohólica",
+   "kcal": 81,
+   "cita": "Ministerio de Agricultura de España, estudio sobre la información nutricional del vino: vino tinto, 81 kcal cada 100 ml (promedio)",
+   "url": "https://servicio.mapa.gob.es/fr/alimentacion/temas/laboratorios-agroalimentarios/estudiosobrelainformacionnutricionalenvino_revision02_tcm36-700631.pdf"
+  },
+  {
+   "grupo": "Vino blanco",
+   "patron": "\\b(torrontes|chardonnay|sauvignon blanc|vino blanco)\\b",
+   "unidad": "ml",
+   "tipo": "Bebida alcohólica",
+   "kcal": 75,
+   "cita": "Ministerio de Agricultura de España, estudio sobre la información nutricional del vino: vino blanco, 75 kcal cada 100 ml (promedio)",
+   "url": "https://servicio.mapa.gob.es/fr/alimentacion/temas/laboratorios-agroalimentarios/estudiosobrelainformacionnutricionalenvino_revision02_tcm36-700631.pdf"
+  },
+  {
+   "grupo": "Vino dulce",
+   "patron": "\\b(vino dulce|rosado dulce|santa julia dulce|dulce natural)\\b",
+   "unidad": "ml",
+   "tipo": "Bebida alcohólica",
+   "kcal": 128,
+   "cita": "Ministerio de Agricultura de España, estudio sobre la información nutricional del vino: vino dulce, 128 kcal cada 100 ml (promedio)",
+   "url": "https://servicio.mapa.gob.es/fr/alimentacion/temas/laboratorios-agroalimentarios/estudiosobrelainformacionnutricionalenvino_revision02_tcm36-700631.pdf"
+  },
+  {
+   "grupo": "Bebida isotónica",
+   "patron": "\\b(powerade|power ade|gatorade|hydromax|sport drink|suerox|sueros|full sport|gym sport)\\b",
+   "unidad": "ml",
+   "tipo": "Bebida isotónica",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Bebida energizante",
+   "patron": "\\b(speed|monster|red bull|energy drink|energia drink|energizante)\\b",
+   "unidad": "ml",
+   "tipo": "Bebida energizante",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Jugo de naranja listo",
+   "patron": "(?!.*\\b(light|liviano|liviana|diet|zero|cero|sin azucar\\w*|reducid\\w*|descremad\\w*|0 ?%)\\b).*\\b(jugo de naranja|naranja exprimido|citric naranja|citric)\\b",
+   "unidad": "ml",
+   "tipo": "Jugo",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Leche entera",
+   "patron": "^(?!.*(flan|postre|preparado|dulce|yogur))(?!.*\\b(light|liviano|liviana|diet|zero|cero|sin azucar\\w*|reducid\\w*|descremad\\w*|0 ?%)\\b).*\\b(leche|lecha|milk)\\b.*\\b(entera|3 ?%|clasica)\\b|\\b(whole milk|full fat milk)\\b",
+   "unidad": "ml",
+   "tipo": "Leche fluida",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Leche descremada",
+   "patron": "^(?!.*(flan|postre|preparado|dulce|yogur))\\b(leche|lecha|milk)\\b.*\\b(descremada|parcialmente|semi ?descremada|liviana|0 ?%|1 ?%|2 ?%|reducida)\\b",
+   "unidad": "ml",
+   "tipo": "Leche fluida",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Alfajor",
+   "patron": "\\b(alf|alfajor\\w*|alfajoe|fantoche\\w*|guaymallen|havanna|havannet\\w*|cachafaz|jorgito|tatin|turimar|capitan del espacio|grandote|tri tri)\\b",
+   "unidad": "g",
+   "tipo": "Alfajor",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Oblea",
+   "patron": "\\b(oblea\\w*|wafer\\w*|waffer\\w*|obleita|oblita|tita|rhodesia|bocado bonafide|marmoladas)\\b",
+   "unidad": "g",
+   "tipo": "Galletitas",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Galletita dulce",
+   "patron": "\\b(oreo|chocolinas|pepitos|rumba|toddy|melba|sonrisas|tentaciones|merengadas|amor|duquesa|okebon|anillos|polvorones|almohaditas|kukinas|lincoln|smiles|bagley|surtidas|variedad|coquitas|mellizas|morochitas|cookies?|biscuits?|galletitas? dulces?|pitusas|formis|maria elena|pepas|pepitas|presumidas|macucas|palmeritas|lenguitas|scons|rellenas|polvorita)\\b",
+   "unidad": "g",
+   "tipo": "Galletitas",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Caramelos duros",
+   "patron": "^(?!.*(flan|postre))\\b(halls|menthoplus|mentho plus|mento plus|mentos|caramelo\\w*|chupetin\\w*|chup|lollipop|lol pop|palito de la selva|flics|pico dulce|icekiss|sugus|media hora)\\b",
+   "unidad": "g",
+   "tipo": "Caramelos y golosinas",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Gomitas y marshmallows",
+   "patron": "\\b(gomita\\w*|mogul|mogil|marshmallows?|skittles|yummy|gummy|jelly|bull ?dogs?|lenguetazo|billiken|huesitos|aritos frutados|aritos frutales|gatitos)\\b",
+   "unidad": "g",
+   "tipo": "Caramelos y golosinas",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Chocolate en tableta",
+   "patron": "\\b(milka|cofler|tableta|chocolate (con leche|semiamargo|blanco|amargo)|intense \\d+% cacao|toblerone|hershey\\w*|galaxy|block)\\b",
+   "unidad": "g",
+   "tipo": "Chocolate",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Papas fritas de paquete",
+   "patron": "\\b(papas? fritas?|lays|acanaladas|snaks? papa|snacks de papa|pringles|chips de papa|papa frita|batatas? fritas?|(krachitos|quento\\w*).*(papa|batata)|(papa|batata).*(krachitos|quento\\w*))\\b",
+   "unidad": "g",
+   "tipo": "Snacks",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Chizitos y palitos",
+   "patron": "\\b(cheetos|chetos|chizitos|chisitos|palitos|conitos|3d|doritos|nachos|tutuca|maicitos|tacitas|caracolitos|aros de cebolla|cruncheez|skarchitos|flamin|saladix|crunchips)\\b",
+   "unidad": "g",
+   "tipo": "Snacks",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Maní",
+   "patron": "^(?!.*(manteca|mantequilla|pasta|crema|chocolate|banad|garrapi|panko))(.*\\b(mani|cacahuate|amendoim)\\b)",
+   "unidad": "g",
+   "tipo": "Maní",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Barra de cereal",
+   "patron": "\\b(barra\\w* de cereal|cereal mix|granix|barrita\\w*|natural break|cereal bar)\\b",
+   "unidad": "g",
+   "tipo": "Barra de cereal",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Cereal de desayuno",
+   "patron": "\\b(copos?|copo de maiz|corn flakes|zucaritas|froot loops|chocapic|trix|granola|cereanola|anillos azucarados|maiz inflado|arroz inflado|choco ?arroz|chocoartoz)\\b",
+   "unidad": "g",
+   "tipo": "Cereales de desayuno",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Ketchup",
+   "patron": "\\b(ketchup|catsup)\\b",
+   "unidad": "g",
+   "tipo": "Salsas y aderezos",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Queso rallado",
+   "patron": "\\b(rallado|reggianito|parmesano|sardo|grana padano)\\b(?!.*pan)",
+   "unidad": "g",
+   "tipo": "Queso",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Mozzarella",
+   "patron": "\\b(mozzarella|mozarella|muzzarella|muzarella)\\b",
+   "unidad": "g",
+   "tipo": "Queso",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Tapas para empanadas",
+   "patron": "\\b(tapas?|t\\.) (de|para) (empanada\\w*|freir|horno)\\b|\\b(mendia|la saltena|saltena criolla)\\b",
+   "unidad": "g",
+   "tipo": "Tapas para empanadas y tartas",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Tapas para tarta",
+   "patron": "\\b(pascualina|masa de tarta|tapa\\w* para tarta|hojaldre|masa filo)\\b",
+   "unidad": "g",
+   "tipo": "Tapas para empanadas y tartas",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Fideos secos",
+   "patron": "\\b(spaghetti|spaguetti|espagetti|sapaghetti|tallarin\\w*|mostachol\\w*|fusil\\w*|tirabuzon\\w*|cabello\\w* de angel|tagliatelle|rigatoni|penne|nidos|gemelli|feruccini|fettuccine|ditalini|municiones|coditos?|codos|bucattini|fideos)\\b",
+   "unidad": "g",
+   "tipo": "Fideos",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Pastas frescas",
+   "patron": "\\b(ravioles|raviolones|sorrentinos?|capeletti\\w*|capalettis|panzottis|agnolotti|noquis|gnocchis?|canelones)\\b",
+   "unidad": "g",
+   "tipo": "Pastas frescas y rellenas",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Harina y almidón",
+   "patron": "\\b(maicena|maizena|almidon|fecula|harina|semolina|tapioca starch)\\b(?!.*(biscochuelo|bizcochuelo|alf))",
+   "unidad": "g",
+   "tipo": "Harina",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Polenta",
+   "patron": "\\b(polenta|presto pronta|maiz pisado)\\b",
+   "unidad": "g",
+   "tipo": "Polenta",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Arroz",
+   "patron": "^(?!.*(snack|bizcocho|galleta|tortita|alfajor|chocoarroz|choco arroz)).*\\b(arroz|arooz|integral rice|rice)\\b(?!.*(inflado|crack|daditos|arrocitas|milk|bebida|wrapper))",
+   "unidad": "g",
+   "tipo": "Arroz",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Pan",
+   "patron": "\\b(pan|lactal|bimbo|fargo|mr miga|pancitos|baguetines?|figacitas|figazza|bagel|pai de forma|natural bread)\\b(?!.*(rallado|dulce))",
+   "unidad": "g",
+   "tipo": "Pan",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Pan rallado",
+   "patron": "\\b(pan rallado|rebozador|panko|bread coating|crumbled bread)\\b",
+   "unidad": "g",
+   "tipo": "Pan rallado",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Tostadas",
+   "patron": "\\b(tostadas?|diet toast|natural tost|riera|unitostas)\\b",
+   "unidad": "g",
+   "tipo": "Tostadas",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Budín, bizcochuelo y magdalenas",
+   "patron": "^(?!.*dulce de leche)\\b(budin|magdalena\\w*|madalena\\w*|muffin|bizcochuelo|biscochuelo|pionono|vainillas|donas|donut|brownie\\w*)\\b",
+   "unidad": "g",
+   "tipo": "Budín y magdalenas",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Cacao en polvo",
+   "patron": "\\b(nesquik|nescao|chocolate en polvo|cacao en polvo|cacao amargo|arbanit|vauquita vacalin|prestigio achocolatado|chocolino)\\b",
+   "unidad": "g",
+   "tipo": "Cacao en polvo",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Proteína en polvo",
+   "patron": "\\b(whey|mass gainer|gainer|isolate|caseina|protein powder|polvo proteico|soy protein|ena protein|raptor protein|xt gold protein|vainilla protein)\\b",
+   "unidad": "g",
+   "tipo": "Suplemento proteico",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Tortillas y wraps",
+   "patron": "\\b(tortilla\\w*|tortiya|wraps?|rapiditas|fajitas)\\b(?!.*papa)",
+   "unidad": "g",
+   "tipo": "Tortillas y wraps",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Fruta en almíbar",
+   "patron": "\\b(durazno\\w* (en mitades|en trozos|en almibar)|anana\\w* (en rodajas|en trozos)|coctel de (cuatro )?frutas|cerezas en almibar|peras en almibar)\\b",
+   "unidad": "g",
+   "tipo": "Frutas en almíbar",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Manteca",
+   "patron": "\\b(manteca)\\b(?!.*(de (cacao|mani|karite)|sabor|fritolim|hair))",
+   "unidad": "g",
+   "tipo": "Manteca",
+   "fuente": "envases"
+  },
+  {
+   "grupo": "Aceite (en g)",
+   "patron": "^(aceite|extra virgin olive oil|oliva extra)\\b(?!.*(spray|aerosol|antiadherente|esencial|capilar|coco|argan|en aceite))",
+   "unidad": "g",
+   "tipo": "Aceite mezcla",
+   "kcal": 900,
+   "cita": "ARGENFOODS: aceites de girasol, maíz, oliva y mezcla, 900 kcal cada 100 g",
+   "url": "https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm"
+  },
+  {
+   "grupo": "Grasa vacuna",
+   "patron": "\\bgrasa (vacuna|bovina)\\b",
+   "unidad": "g",
+   "tipo": "Grasa vacuna",
+   "kcal": 899,
+   "cita": "ARGENFOODS: grasa vacuna, 899 kcal cada 100 g",
+   "url": "https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm"
+  },
+  {
+   "grupo": "Sal",
+   "patron": "^(sal|sal fina|sal gruesa|sal entrefina|sal marina|sal parrillera)\\b|\\b(celusal|sal fina|sal gruesa)\\b",
+   "unidad": "g",
+   "tipo": "Sal",
+   "kcal": 0,
+   "cita": "La sal (cloruro de sodio) no tiene proteínas, grasas ni carbohidratos, que son lo que aporta energía"
+  },
+  {
+   "grupo": "Huevo de codorniz",
+   "patron": "\\b(codorn\\w*|ovo de codorna)\\b",
+   "unidad": "g",
+   "tipo": "Huevo de codorniz",
+   "kcal": 174,
+   "cita": "ARGENFOODS: huevo de codorniz, entero, crudo, 174 kcal cada 100 g",
+   "url": "https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm"
+  }
+ ]
+}
