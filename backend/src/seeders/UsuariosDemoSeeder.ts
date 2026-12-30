@@ -10,7 +10,6 @@ import { Comida } from '../modules/comida/comida.entity.js';
 import { AlimentoComida } from '../modules/comida/alimento-comida.entity.js';
 import { Dieta } from '../modules/dieta/dieta.entity.js';
 import { ComidaDieta, type DiaSemana } from '../modules/dieta/comida-dieta.entity.js';
-import { generarCodigoCompartir } from '../shared/db/codigo-compartir.js';
 import { hoyIso } from '../shared/fechas.js';
 import { TIPOS_ALIMENTO, USUARIOS_DEMO, type ComidaDelDia, type UsuarioDemo } from './datos-demo.js';
 
@@ -35,7 +34,7 @@ export class UsuariosDemoSeeder extends Seeder {
 
     const comidas = new Map<string, Comida>();
     for (const [nombre, { descripcion, alimentos: items }] of Object.entries(comidasDemo)) {
-      const comida = em.create(Comida, { nombre, descripcion, usuario, codigoCompartir: await generarCodigoCompartir(em, Comida) });
+      const comida = em.create(Comida, { nombre, descripcion, usuario });
       for (const [alimento, cantidadAlimento] of items) {
         em.create(AlimentoComida, { comida, alimento: alimentos.get(alimento)!, cantidadAlimento });
       }
@@ -44,7 +43,7 @@ export class UsuariosDemoSeeder extends Seeder {
       await em.flush();
     }
 
-    const dieta = em.create(Dieta, { ...datosDieta, usuario, codigoCompartir: await generarCodigoCompartir(em, Dieta) });
+    const dieta = em.create(Dieta, { ...datosDieta, usuario });
     for (const [diaSemana, delDia] of Object.entries(semana) as [DiaSemana, ComidaDelDia[]][]) {
       for (const [comida, horario] of delDia) {
         em.create(ComidaDieta, { dieta, comida: comidas.get(comida)!, diaSemana, horario });

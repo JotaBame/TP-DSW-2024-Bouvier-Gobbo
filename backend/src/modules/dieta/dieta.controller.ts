@@ -6,21 +6,43 @@ import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp, noEncontrado } from '../../shared/http/errores.js';
 import { idUsuarioActual } from '../../shared/auth/middlewares.js';
 import type { Confirmar, ParamId } from '../../shared/http/schemas-comunes.js';
-import { generarCodigoCompartir } from '../../shared/db/codigo-compartir.js';
+import { leerCodigoDeDieta } from '../../shared/codigo-compartir.js';
 import { hoyIso } from '../../shared/fechas.js';
 import { zonaHorariaDe } from '../../shared/http/zona-horaria.js';
 import { Comida } from '../comida/comida.entity.js';
-import { copiarComida } from '../comida/comida.controller.js';
+import { avisoFaltantes, crearComidaDesdeCodigo } from '../comida/comida.controller.js';
 import { Usuario } from '../usuario/usuario.entity.js';
 import { diasConsumidos, pedirConfirmacion, prepararSeguimientos, quitarPendientesDeHoy } from '../seguimiento/seguimiento.service.js';
 import { Dieta } from './dieta.entity.js';
 import { ComidaDieta, DIAS_EN_ORDEN, type DiaSemana } from './comida-dieta.entity.js';
 import { idDietaSeguida, kcalDiariasDeDieta, POPULATE_DIETA } from './dieta.service.js';
-import { presentarDieta, presentarDietaResumen } from './dieta.presentar.js';
-import type { DatosDieta } from './dieta.schemas.js';
+import { NOMBRE_DIA, presentarDieta, presentarDietaResumen } from './dieta.presentar.js';
+import type { DatosDieta, ParamDietaDeUsuario } from './dieta.schemas.js';
 
 /** "Hoy" para el usuario que hace el pedido, en la zona horaria de su navegador. */
 const hoyDe = (res: Response) => hoyIso(zonaHorariaDe(res.locals));
+
+/** Nombre para una dieta sin objetivo: "Dieta N", con el primer N que el usuario no tenga usado. */
+export const PREFIJO_NOMBRE_GENERICO = 'Dieta';
+const esNombreGenerico = (nombre: string) => new RegExp(`^${PREFIJO_NOMBRE_GENERICO} \\d+$`).test(nombre);
+async function nombreGenerico(em: EntityManager, idUsuario: number) {
+  const usados = new Set((await em.find(Dieta, { usuario: idUsuario }, { fields: ['objetivoDieta'] })).map((d) => d.objetivoDieta));
+  let n = 1;
+  while (usados.has(`${PREFIJO_NOMBRE_GENERICO} ${n}`)) n++;
+  return `${PREFIJO_NOMBRE_GENERICO} ${n}`;
+}
+
+/** Cada comida de un mismo día va en un horario distinto. */
+function verificarHorariosDistintos(dieta: Dieta) {
+  const ocupados = new Set<string>();
+  for (const cd of dieta.comidas.getItems()) {
+    const clave = `${cd.diaSemana} ${cd.horario}`;
+    if (ocupados.has(clave)) {
+      throw new ErrorHttp(400, `Hay dos comidas el ${NOMBRE_DIA[cd.diaSemana]} a las ${cd.horario}. Cada comida del día va en un horario distinto.`);
+    }
+    ocupados.add(clave);
+  }
+}
 
 async function buscarDietaPropia(em: EntityManager, id: number, idUsuario: number) {
   const dieta = await em.findOne(Dieta, { id, usuario: idUsuario }, { populate: POPULATE_DIETA });
@@ -36,7 +58,7 @@ async function respuestaDieta(em: EntityManager, dieta: Dieta, idUsuario: number
 export async function listar(_req: Request, res: Response) {
   const em = orm().em;
   const idUsuario = idUsuarioActual(res.locals);
-  const dietas = await em.find(Dieta, { usuario: idUsuario }, { populate: ['comidas'], orderBy: { fechaCreacion: 'desc', id: 'desc' } });
+  const dietas = await em.find(Dieta, { usuario: idUsuario }, { populate: ['comidas.comida.alimentos'], orderBy: { fechaCreacion: 'desc', id: 'desc' } });
   const seguida = await idDietaSeguida(em, idUsuario);
   res.json({ datos: dietas.map((d) => presentarDietaResumen(d, seguida)) });
 }
@@ -132,6 +154,7 @@ async function sincronizarComidas(em: EntityManager, dieta: Dieta, lista: NonNul
     }
   }
   for (const cd of borradas) dieta.comidas.remove(cd);
+  verificarHorariosDistintos(dieta);
 }
 
 export async function crear(_req: Request, res: Response) {
@@ -141,12 +164,11 @@ export async function crear(_req: Request, res: Response) {
   const hoy = hoyDe(res);
   const dieta = em.create(Dieta, {
     pesoObjetivo: datos.pesoObjetivo!,
-    objetivoDieta: datos.objetivoDieta!,
+    objetivoDieta: datos.objetivoDieta || (await nombreGenerico(em, idUsuario)),
     duracionEnDias: datos.duracionEnDias ?? null,
     usuario: idUsuario,
     // El día de hoy en la zona horaria del usuario.
     fechaCreacion: hoy,
-    codigoCompartir: await generarCodigoCompartir(em, Dieta),
   });
   await sincronizarComidas(em, dieta, comidas, idUsuario, []);
   await em.flush();
@@ -176,6 +198,11 @@ export async function modificar(_req: Request, res: Response) {
     if (cambiadas.length) await quitarPendientesDeHoy(em, { id: { $in: cambiadas.map((cd) => cd.id) } }, hoy);
     await sincronizarComidas(em, dieta, comidas, idUsuario, borradas);
   }
+  // Con PUT la dieta se reemplaza entera: sin objetivo, toma el nombre genérico. Con PATCH, solo si viene vacío.
+  const reemplaza = _req.method === 'PUT';
+  if (datos.objetivoDieta === '' || (reemplaza && datos.objetivoDieta === undefined)) {
+    datos.objetivoDieta = esNombreGenerico(dieta.objetivoDieta) ? dieta.objetivoDieta : await nombreGenerico(em, idUsuario);
+  }
   em.assign(dieta, datos);
   await em.flush();
   em.clear();
@@ -195,31 +222,60 @@ export async function eliminar(_req: Request, res: Response) {
   res.status(204).end();
 }
 
-/** Cualquier usuario puede copiar cualquier dieta con su código: se copian también sus comidas, como comidas propias. */
+/**
+ * Cualquier usuario puede importar una dieta con su código, aunque la original ya no exista:
+ * se arman sus comidas como comidas propias, con los mismos días y horarios.
+ */
 export async function copiarPorCodigo(_req: Request, res: Response) {
   const { codigo } = res.locals.body as { codigo: string };
+  const contenido = leerCodigoDeDieta(codigo);
   const em = orm().em;
   const idUsuario = idUsuarioActual(res.locals);
   const hoy = hoyDe(res);
-  const original = await em.findOne(Dieta, { codigoCompartir: codigo }, { populate: ['comidas.comida.alimentos'] });
-  if (!original) throw new ErrorHttp(404, 'No hay ninguna dieta con ese código.');
 
-  const copias = new Map<number, Comida>();
-  for (const cd of original.comidas.getItems()) {
-    if (!copias.has(cd.comida.id)) copias.set(cd.comida.id, await copiarComida(em, cd.comida, idUsuario));
+  let faltantes = 0;
+  const comidas: (Comida | null)[] = [];
+  for (const c of contenido.c) {
+    const armada = await crearComidaDesdeCodigo(em, c, idUsuario);
+    faltantes += armada.faltantes;
+    comidas.push(armada.comida);
   }
+  const semana = contenido.s.filter(([i]) => comidas[i] !== null);
+  if (!semana.length) throw new ErrorHttp(400, 'Los alimentos de esa dieta ya no existen, así que no se puede copiar.');
+
   const dieta = em.create(Dieta, {
-    pesoObjetivo: original.pesoObjetivo,
-    objetivoDieta: original.objetivoDieta,
-    duracionEnDias: original.duracionEnDias,
+    pesoObjetivo: contenido.p,
+    objetivoDieta: contenido.o || (await nombreGenerico(em, idUsuario)),
+    duracionEnDias: contenido.du,
     usuario: idUsuario,
     fechaCreacion: hoy,
-    codigoCompartir: await generarCodigoCompartir(em, Dieta),
   });
-  for (const cd of original.comidas.getItems()) {
-    em.create(ComidaDieta, { dieta, comida: copias.get(cd.comida.id)!, diaSemana: cd.diaSemana, horario: cd.horario });
+  for (const [i, diaSemana, horario] of semana) {
+    dieta.comidas.add(em.create(ComidaDieta, { dieta, comida: comidas[i]!, diaSemana, horario }));
   }
+  verificarHorariosDistintos(dieta);
   await em.flush();
   em.clear();
-  res.status(201).json({ datos: await respuestaDieta(em, await buscarDietaPropia(em, dieta.id, idUsuario), idUsuario, hoy) });
+  const datos = await respuestaDieta(em, await buscarDietaPropia(em, dieta.id, idUsuario), idUsuario, hoy);
+  res.status(201).json({ datos, mensaje: avisoFaltantes(faltantes) });
+}
+
+// ---------- Admin: ver las dietas de cada usuario (solo lectura) ----------
+
+/** Las dietas de un usuario, para el admin. "seguida" es la que sigue ese usuario. */
+export async function listarDeUsuario(_req: Request, res: Response) {
+  const { id: idUsuario } = res.locals.params as ParamId;
+  const em = orm().em;
+  await em.findOneOrFail(Usuario, idUsuario);
+  const dietas = await em.find(Dieta, { usuario: idUsuario }, { populate: ['comidas.comida.alimentos'], orderBy: { fechaCreacion: 'desc', id: 'desc' } });
+  const seguida = await idDietaSeguida(em, idUsuario);
+  res.json({ datos: dietas.map((d) => presentarDietaResumen(d, seguida)) });
+}
+
+/** Una dieta de un usuario con su semana, para el admin. Las calorías diarias son las de ese usuario. */
+export async function obtenerDeUsuario(_req: Request, res: Response) {
+  const { id: idUsuario, dietaId } = res.locals.params as ParamDietaDeUsuario;
+  const { dia } = res.locals.query as { dia?: DiaSemana };
+  const em = orm().em;
+  res.json({ datos: await respuestaDieta(em, await buscarDietaPropia(em, dietaId, idUsuario), idUsuario, hoyDe(res), dia) });
 }

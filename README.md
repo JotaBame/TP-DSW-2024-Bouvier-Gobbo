@@ -121,7 +121,7 @@ Para comparar, en la misma tabla: Ricotta semidescremada 0,4 mg de hierro; Yogur
 * Gasto en reposo: 10 × peso (kg) + 6,25 × altura (cm) − 5 × edad (años), más 5 en hombres o menos 161 en mujeres.
 * Se multiplica por el nivel de actividad: bajo 1,2, medio 1,55, alto 1,725.
 * Se le restan 500 kcal si el peso objetivo de la dieta es menor que el peso actual, se le suman 500 si es mayor, y queda igual si son iguales.
-* Si las comidas de un día de la dieta se alejan más de un 5% de ese valor, la API devuelve un aviso (no impide guardarla).
+* Si las comidas de un día de la dieta se alejan más de un 2% de ese valor, la API devuelve un aviso (no impide guardarla).
 
 Fuente: Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. "A new predictive equation for resting energy expenditure in healthy individuals". The American Journal of Clinical Nutrition, 1990; 51(2): 241-247. El código está en `backend/src/modules/calorias/calorias.ts`.
 
@@ -130,7 +130,8 @@ Fuente: Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. "A new 
 * Cuando el usuario usa la app, con la zona horaria de su navegador, se crean en pendiente las comidas de hoy de la dieta que sigue, y lo que quedó pendiente de días anteriores pasa a omitido.
 * El usuario marca una comida de hoy como consumida (cumplido) y la puede desmarcar.
 * El servidor borra una vez por día los seguimientos de más de 3 meses.
-* Las calorías y los nutrientes de cada día se calculan con las comidas como están ahora. Antes de un cambio que altera días ya consumidos (editar una comida o un alimento, sacar una comida de la dieta, borrar la dieta), la API pide confirmación.
+* Cada seguimiento (SeguimientoComida) guarda su día y horario: si después se cambia el horario en la dieta, el historial queda como fue.
+* Las calorías y los nutrientes de cada día se calculan con las comidas como están ahora. Antes de un cambio del usuario que altera días ya consumidos (editar una comida, sacar una comida de la dieta, borrar la dieta), la API pide confirmación. Si el admin cambia un alimento, no se le pide: se avisa a quienes lo tienen en una comida.
 
 ## Tests
 

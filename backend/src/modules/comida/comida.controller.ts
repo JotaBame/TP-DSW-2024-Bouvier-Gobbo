@@ -6,7 +6,7 @@ import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp, noEncontrado } from '../../shared/http/errores.js';
 import { idUsuarioActual } from '../../shared/auth/middlewares.js';
 import type { Confirmar, ParamId } from '../../shared/http/schemas-comunes.js';
-import { generarCodigoCompartir } from '../../shared/db/codigo-compartir.js';
+import { type ComidaEnCodigo, leerCodigoDeComida } from '../../shared/codigo-compartir.js';
 import { Alimento, UNIDADES_MAXIMAS_POR_COMIDA } from '../alimento/alimento.entity.js';
 import { UnidadAlimento } from '../tipo-alimento/tipo-alimento.entity.js';
 import { nutrienteCada100gDeComida } from '../calorias/calorias.js';
@@ -16,6 +16,23 @@ import { Comida } from './comida.entity.js';
 import { AlimentoComida } from './alimento-comida.entity.js';
 import { clasificar, presentarComida, presentarComidaResumen, POPULATE_COMIDA } from './comida.presentar.js';
 import type { DatosComida, FiltroComidas } from './comida.schemas.js';
+
+/** Comidas con un alimento que el admin cambió y que el usuario todavía no vio. */
+const tieneAlimentosModificados = (c: Comida) => c.alimentos.getItems().some((ac) => ac.alimentoModificado);
+
+/** El resumen de la comida, con el aviso de alimentos modificados. */
+const resumenConAvisos = (c: Comida) => ({ ...presentarComidaResumen(c), tieneAlimentosModificados: tieneAlimentosModificados(c) });
+
+/** El detalle de la comida, marcando en cada alimento si el admin lo cambió desde la última vez que la abrió. */
+function detalleConAvisos(c: Comida) {
+  const modificados = new Set(c.alimentos.getItems().filter((ac) => ac.alimentoModificado).map((ac) => ac.alimento.id));
+  const detalle = presentarComida(c);
+  return {
+    ...detalle,
+    tieneAlimentosModificados: modificados.size > 0,
+    alimentos: detalle.alimentos.map((a) => ({ ...a, alimentoModificado: modificados.has(a.alimentoId) })),
+  };
+}
 
 /** Busca una comida del usuario. Si es de otro, responde 404 (no revela que existe). */
 export async function buscarComidaPropia(em: EntityManager, id: number, idUsuario: number) {
@@ -39,7 +56,7 @@ export async function listar(_req: Request, res: Response) {
     if (vegetariana && !esVegetariana) return false;
     return true;
   });
-  res.json({ datos: (nutriente ? conMasDelNutriente(filtradas, nutriente) : filtradas).map(presentarComidaResumen) });
+  res.json({ datos: (nutriente ? conMasDelNutriente(filtradas, nutriente) : filtradas).map(resumenConAvisos) });
 }
 
 /**
@@ -65,7 +82,26 @@ function conMasDelNutriente(comidas: Comida[], nutriente: number) {
 
 export async function obtener(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
-  res.json({ datos: presentarComida(await buscarComidaPropia(orm().em, id, idUsuarioActual(res.locals))) });
+  const em = orm().em;
+  const comida = await buscarComidaPropia(em, id, idUsuarioActual(res.locals));
+  const datos = detalleConAvisos(comida);
+  // Al abrir la comida, el usuario ya vio el aviso: se limpia.
+  if (datos.tieneAlimentosModificados) await em.nativeUpdate(AlimentoComida, { comida: id, alimentoModificado: true }, { alimentoModificado: false });
+  res.json({ datos });
+}
+
+/**
+ * Aviso para la barra de comidas o dietas: cuántos alimentos de sus comidas cambió el admin
+ * y en qué comidas están. Deja de contar una comida cuando el usuario la abre.
+ */
+export async function avisos(_req: Request, res: Response) {
+  const filas = await orm().em.find(
+    AlimentoComida,
+    { alimentoModificado: true, comida: { usuario: idUsuarioActual(res.locals) } },
+    { populate: ['comida'], orderBy: { comida: { nombre: 'asc' } } },
+  );
+  const comidas = new Map(filas.map((f) => [f.comida.id, { id: f.comida.id, nombre: f.comida.nombre }]));
+  res.json({ datos: { alimentosModificados: new Set(filas.map((f) => f.alimento.id)).size, comidas: [...comidas.values()] } });
 }
 
 /** Deja los alimentos de la comida iguales a la lista recibida. */
@@ -105,12 +141,11 @@ export async function crear(_req: Request, res: Response) {
     nombre: datos.nombre!,
     descripcion: datos.descripcion!,
     usuario: idUsuario,
-    codigoCompartir: await generarCodigoCompartir(em, Comida),
   });
   await sincronizarAlimentos(em, comida, alimentos);
   await em.flush();
   em.clear();
-  res.status(201).json({ datos: presentarComida(await buscarComidaPropia(em, comida.id, idUsuario)) });
+  res.status(201).json({ datos: detalleConAvisos(await buscarComidaPropia(em, comida.id, idUsuario)) });
 }
 
 /**
@@ -132,7 +167,7 @@ export async function modificar(_req: Request, res: Response) {
   if (alimentos) await sincronizarAlimentos(em, comida, alimentos);
   await em.flush();
   em.clear();
-  res.json({ datos: presentarComida(await buscarComidaPropia(em, id, idUsuario)) });
+  res.json({ datos: detalleConAvisos(await buscarComidaPropia(em, id, idUsuario)) });
 }
 
 export async function eliminar(_req: Request, res: Response) {
@@ -147,29 +182,39 @@ export async function eliminar(_req: Request, res: Response) {
   res.status(204).end();
 }
 
-/** Hace una copia propia de una comida, con sus alimentos y cantidades, y un código nuevo. */
-export async function copiarComida(em: EntityManager, original: Comida, idUsuario: number): Promise<Comida> {
-  const copia = em.create(Comida, {
-    nombre: original.nombre,
-    descripcion: original.descripcion,
-    usuario: idUsuario,
-    codigoCompartir: await generarCodigoCompartir(em, Comida),
-  });
-  for (const ac of original.alimentos.getItems()) {
-    em.create(AlimentoComida, { comida: copia, alimento: ac.alimento, cantidadAlimento: ac.cantidadAlimento });
+/**
+ * Arma una comida propia con lo que trae un código. Un alimento dado de baja se copia igual (sigue en la comida);
+ * uno que ya no existe queda afuera y se cuenta en "faltantes". Si no queda ninguno, no se arma (comida null).
+ */
+export async function crearComidaDesdeCodigo(em: EntityManager, contenido: ComidaEnCodigo, idUsuario: number) {
+  const ids = [...new Set(contenido.a.map(([id]) => id))];
+  const existentes = new Map((await em.find(Alimento, { id: { $in: ids } })).map((a) => [a.id, a]));
+  const alimentos = contenido.a.filter(([id]) => existentes.has(id));
+  const faltantes = contenido.a.length - alimentos.length;
+  if (!alimentos.length) return { comida: null, faltantes };
+  const comida = em.create(Comida, { nombre: contenido.n, descripcion: contenido.d, usuario: idUsuario });
+  const yaPuestos = new Set<number>();
+  for (const [id, cantidadAlimento] of alimentos) {
+    if (yaPuestos.has(id)) continue;
+    yaPuestos.add(id);
+    em.create(AlimentoComida, { comida, alimento: existentes.get(id)!, cantidadAlimento });
   }
-  return copia;
+  return { comida, faltantes };
 }
 
-/** Cualquier usuario puede copiar cualquier comida con su código. */
+/** Aviso para cuando un código trae alimentos que el admin ya borró. */
+export const avisoFaltantes = (faltantes: number) =>
+  faltantes > 0 ? `${faltantes} ${faltantes === 1 ? 'alimento ya no existe y no se copió' : 'alimentos ya no existen y no se copiaron'}.` : undefined;
+
+/** Cualquier usuario puede importar una comida con su código, aunque la original ya no exista. */
 export async function copiarPorCodigo(_req: Request, res: Response) {
   const { codigo } = res.locals.body as { codigo: string };
+  const contenido = leerCodigoDeComida(codigo);
   const em = orm().em;
   const idUsuario = idUsuarioActual(res.locals);
-  const original = await em.findOne(Comida, { codigoCompartir: codigo }, { populate: ['alimentos'] });
-  if (!original) throw new ErrorHttp(404, 'No hay ninguna comida con ese código.');
-  const copia = await copiarComida(em, original, idUsuario);
+  const { comida, faltantes } = await crearComidaDesdeCodigo(em, contenido, idUsuario);
+  if (!comida) throw new ErrorHttp(400, 'Los alimentos de esa comida ya no existen, así que no se puede copiar.');
   await em.flush();
   em.clear();
-  res.status(201).json({ datos: presentarComida(await buscarComidaPropia(em, copia.id, idUsuario)) });
+  res.status(201).json({ datos: detalleConAvisos(await buscarComidaPropia(em, comida.id, idUsuario)), mensaje: avisoFaltantes(faltantes) });
 }

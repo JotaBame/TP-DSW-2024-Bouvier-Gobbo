@@ -24,7 +24,7 @@ export const DIAS_EN_ORDEN: DiaSemana[] = [
   DiaSemana.DOMINGO,
 ];
 
-/** comida_dieta: una comida puesta en un día y horario de la dieta. Sus seguimientos están en SeguimientoDiario. */
+/** comida_dieta: una comida puesta en un día y horario de la dieta. Sus seguimientos están en SeguimientoComida. */
 @Entity()
 export class ComidaDieta extends EntidadBase {
   @ManyToOne(() => Dieta, { deleteRule: 'cascade' })
