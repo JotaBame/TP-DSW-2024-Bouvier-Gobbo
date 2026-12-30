@@ -3,7 +3,9 @@
 Se leyeron 65903 filas: 12785 productos distintos y 2751 filas que no son productos (texto de la página web que vino pegado en algunos archivos). Se cargan 5308 productos en 168 tipos de alimento, con 65 nutrientes.
 Este archivo lo arma `backend/scripts/import-openfoodfacts.py`; no se edita a mano.
 
-## Productos con kcal estimadas (1926)
+## Productos con kcal estimadas (1879)
+
+Se estimaron 1926 y se cargan 1879; los otros 47 son repetidos (ver la tabla de abajo).
 
 El envase no trae las kcal. Se cargan con "(kcal estimadas)" en el nombre, sin nutrientes, y en el JSON cada uno dice de dónde sale su estimación (`kcalEstimadas`). Cuando la estimación es la mediana de un grupo, es de productos con kcal del envase y de la misma variante (light, descremado, integral, etc.).
 

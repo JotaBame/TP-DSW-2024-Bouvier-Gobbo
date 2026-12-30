@@ -920,7 +920,9 @@ def write_report(data, report, total_rows, not_products, distinct, existing, api
     if estimated:
         errors = sorted(e for values in report['estimate_errors'].values() for e in values)
         n = len(errors)
-        lines += [f'## Productos con kcal estimadas ({estimated})', '',
+        loaded = sum('kcalEstimadas' in v for t in data['tiposAlimento'] for v in t['variedades'])
+        lines += [f'## Productos con kcal estimadas ({loaded})', '',
+                  f'Se estimaron {estimated} y se cargan {loaded}; los otros {estimated - loaded} son repetidos (ver la tabla de abajo).', '',
                   'El envase no trae las kcal. Se cargan con "(kcal estimadas)" en el nombre, sin nutrientes, y en el JSON '
                   'cada uno dice de dónde sale su estimación (`kcalEstimadas`). Cuando la estimación es la mediana de un '
                   'grupo, es de productos con kcal del envase y de la misma variante (light, descremado, integral, etc.).', '',
