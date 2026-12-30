@@ -36,11 +36,11 @@ Clases del modelo de dominio (con los nombres del DER):
 * **TipoAlimento:** nombre, unidadMedida, porcionReferencia, esVegetariano, esVegano, activo. Tiene sus variedades (Alimento).
 * **Alimento** (variedad de un TipoAlimento): variedad, kcalPor100g, activo, /kcalPorPorcion. La imagen queda pendiente.
 * **nutriente_alimento** (entre Alimento y Nutriente): cantidadPor100g, /cantidadPorPorcion.
-* **Comida:** nombre, descripcion, codigoCompartir. La arma un Usuario.
+* **Comida:** nombre, descripcion. La arma un Usuario.
 * **alimento_comida** (entre Comida y Alimento): cantidadAlimento.
-* **Dieta:** fechaCreacion, pesoObjetivo, objetivoDieta, /kcalDiarias, codigoCompartir, duracionEnDias (opcional). La crea un Usuario.
+* **Dieta:** fechaCreacion, pesoObjetivo, objetivoDieta, /kcalDiarias, duracionEnDias (opcional). La crea un Usuario.
 * **comida_dieta** (entre Dieta y Comida): diaSemana, horario.
-* **SeguimientoDiario** (de una comida_dieta): fechaHora, estado (pendiente | cumplido | omitido).
+* **SeguimientoComida** (de una comida_dieta, que puede tener ninguno o muchos): diaSemana, horario, fechaHora, estado (pendiente | cumplido | omitido).
 
 Atributos derivados:
 * /kcalPorPorcion de Alimento y /cantidadPorPorcion de nutriente_alimento: lo que corresponde a una porcionReferencia de su TipoAlimento.
@@ -56,13 +56,16 @@ Reglas de Negocio:
 * El usuario puede buscar comidas filtrando por vegetariano y vegano, por micronutrientes, y por macronutrientes.
 * Cada alimento puede mostrar su valor nutricional por separado
 * Es posible que a un producto le falte información nutricional, o que la misma se encuentre incompleta o desactualizada.
-* El usuario puede copiar una comida o dieta mediante su codigo. 
+* El usuario puede copiar una comida o dieta mediante su codigo. El código no se guarda: lleva adentro la comida o la dieta y permite rearmarla aunque la original se haya borrado.
 * Dieta calcula las kcalDiarias en base a los datos del usuario;
-* En caso que las ComidaDieta no alcanzen o superen el total por un margen mayor al 5%, se advertira al usuario.
+* En caso que las ComidaDieta no alcanzen o superen el total por un margen mayor al 2%, se advertira al usuario.
 * Un alimento dado de baja se mantiene en las Comidas ya armadas, aun cuando se copian; pero deja de aparecer en las listas y no puede agregarse a otras Comidas. El usuario recibe notificaciones del alimento dado de baja y se le sugiere cambiarlo.
+* Si un administrador modifica un alimento, se notifica a los usuarios que lo tienen en alguna de sus Comidas para que revisen su valor nutricional.
+* Solo los administradores pueden ver si un alimento está activo y la ficha de un alimento dado de baja.
+* Al guardar una dieta, las Comidas que no se usan en ningún día de la semana se quitan de la dieta, pero se mantienen entre las comidas del usuario.
 * Un usuario puede usar cualquier Codigo de comida o dieta. 
 * La Comida calcula su valor nutricional total cuando necesite mostrarlo
-* Los SeguimientoDiario se eliminan después de 3 meses.
+* Los SeguimientoComida se eliminan después de 3 meses.
 * El usuario solo puede hacer seguimiento de una dieta.
 * Los administradores tienen acceso a la misma funcionalidad que los usuarios comunes.
 * kiloCalorías no se consideran nutrientes.
