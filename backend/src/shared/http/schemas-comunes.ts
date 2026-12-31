@@ -8,7 +8,10 @@ export type ParamId = z.infer<typeof paramId>;
 export const fechaIso = z.iso.date('La fecha no es válida');
 
 /** Hora en formato HH:MM (24 h). */
-export const horaHHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'La hora tiene que tener el formato HH:MM');
+export const horaHHMM = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'La hora tiene que tener el formato HH:MM')
+  .meta({ description: 'HH:MM, de 24 horas.' });
 
 /**
  * Para cambios que alteran datos de días pasados (por ejemplo, editar una comida que ya se marcó como consumida):
@@ -19,5 +22,10 @@ export type Confirmar = z.infer<typeof schemaConfirmar>;
 
 /** Código para compartir una comida o dieta: lleva adentro la comida o la dieta entera (ver codigo-compartir.ts). */
 export const schemaCodigo = z.object({
-  codigo: z.string().trim().min(1, 'Falta el código').max(20000, 'El código es demasiado largo'),
+  codigo: z
+    .string()
+    .trim()
+    .min(1, 'Falta el código')
+    .max(20000, 'El código es demasiado largo')
+    .meta({ description: 'El código entero: empieza con C1. (comida) o D1. (dieta) y distingue mayúsculas.' }),
 });

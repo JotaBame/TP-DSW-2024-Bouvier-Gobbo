@@ -7,6 +7,7 @@ import type { Express } from 'express';
 import { iniciarOrm, cerrarOrm, orm } from '../src/shared/db/orm.js';
 import { conContexto } from '../src/shared/db/con-contexto.js';
 import { crearApp } from '../src/app.js';
+import { conRevision } from './revisar-respuestas.js';
 import { crearUsuario } from '../src/modules/usuario/usuario.service.js';
 import { NivelActividad, Sexo } from '../src/modules/usuario/usuario.entity.js';
 import { ComidaDieta } from '../src/modules/dieta/comida-dieta.entity.js';
@@ -15,6 +16,7 @@ import { borrarSeguimientosViejos } from '../src/modules/seguimiento/seguimiento
 import { fechaHoraLocal, hoyIso, sumarDias } from '../src/shared/fechas.js';
 
 let app: Express;
+let revision: ReturnType<typeof conRevision>;
 const persona = {
   nombres: 'Ana',
   apellido: 'Prueba',
@@ -45,7 +47,8 @@ beforeAll(async () => {
   await conexion.execute('set foreign_key_checks = 1');
   await orm.getMigrator().up();
   await conContexto(() => crearUsuario({ ...persona, email: 'admin@test.com', contraseña: 'Admin12345', esAdmin: true }, hoy()));
-  app = crearApp();
+  revision = conRevision(crearApp());
+  app = revision.app;
 });
 
 afterAll(cerrarOrm);
@@ -680,5 +683,85 @@ describe('SeguimientoComida guarda su día y horario', () => {
     await request(app).patch(`/api/dietas/${dieta.body.datos.id}`).set(nuevo).send({ comidas }).expect(200);
     const despues = await request(app).get('/api/seguimiento').set(nuevo).expect(200);
     expect(despues.body.datos.comidas.map((c: { horario: string; estado: string }) => [c.horario, c.estado])).toContainEqual(['00:00', 'cumplido']);
+  });
+});
+
+describe('el resto de las rutas', () => {
+  it('sesión: quién soy, perfil y cambio de contraseña', async () => {
+    const otro = await login('otro@test.com', 'Otro123456');
+    await request(app).get('/api/auth/yo').set(otro).expect(200);
+    await request(app).get('/api/usuarios/perfil').set(otro).expect(200);
+    await request(app).put('/api/auth/contrasena').set(otro).send({ contraseñaActual: 'Otro123456', contraseñaNueva: 'Nueva12345' }).expect(204);
+    await login('otro@test.com', 'Nueva12345');
+  });
+
+  it('un admin da de alta, ve y modifica usuarios', async () => {
+    const admin = await login('admin@test.com', 'Admin12345');
+    const alta = await request(app).post('/api/usuarios').set(admin).send({ ...persona, email: 'alta@test.com', contraseña: 'Alta123456', esAdmin: false }).expect(201);
+    const ruta = `/api/usuarios/${alta.body.datos.id}`;
+    await request(app).get(ruta).set(admin).expect(200);
+    await request(app).put(ruta).set(admin).send({ ...persona, email: 'alta@test.com', esAdmin: true }).expect(200);
+    const cambiado = await request(app).patch(ruta).set(admin).send({ altura: 170 }).expect(200);
+    expect(cambiado.body.datos).toMatchObject({ altura: 170, esAdmin: true });
+  });
+
+  it('un admin modifica nutrientes, tipos y alimentos, y los reactiva', async () => {
+    const admin = await login('admin@test.com', 'Admin12345');
+    const nutriente = { nombre: 'Vitamina K', unidadMedida: 'mg', tipo: 'micro' };
+    const { id: idNutriente } = (await request(app).post('/api/nutrientes').set(admin).send(nutriente).expect(201)).body.datos;
+    await request(app).get(`/api/nutrientes/${idNutriente}`).expect(200);
+    await request(app).put(`/api/nutrientes/${idNutriente}`).set(admin).send({ ...nutriente, unidadMedida: 'µg' }).expect(200);
+    await request(app).patch(`/api/nutrientes/${idNutriente}`).set(admin).send({ nombre: 'Vitamina K1' }).expect(200);
+
+    const tipo = { nombre: 'Banana', unidadMedida: 'unidad', porcionReferencia: 120, esVegetariano: true, esVegano: true };
+    const { id: idTipo } = (await request(app).post('/api/tipos-alimento').set(admin).send(tipo).expect(201)).body.datos;
+    await request(app).get(`/api/tipos-alimento/${idTipo}`).expect(200);
+    await request(app).put(`/api/tipos-alimento/${idTipo}`).set(admin).send({ ...tipo, porcionReferencia: 110 }).expect(200);
+    await request(app).patch(`/api/tipos-alimento/${idTipo}`).set(admin).send({ nombre: 'Bananas' }).expect(200);
+
+    const alimento = { tipoAlimentoId: idTipo, variedad: 'Ecuador', kcalPor100g: 89, nutrientes: [{ nutrienteId: idNutriente, cantidadPor100g: 0.5 }] };
+    const { id: idAlimento } = (await request(app).post('/api/alimentos').set(admin).send(alimento).expect(201)).body.datos;
+    ids.banana = idAlimento;
+    await request(app).put(`/api/alimentos/${idAlimento}`).set(admin).send({ ...alimento, kcalPor100g: 90 }).expect(200);
+    const cambiado = await request(app).patch(`/api/alimentos/${idAlimento}`).set(admin).send({ kcalPor100g: 92 }).expect(200);
+    expect(cambiado.body.datos).toMatchObject({ kcalPor100g: 92, nutrientes: [{ cantidadPorPorcion: 0.55 }] });
+
+    // Mientras una comida lo usa, borrarlo lo da de baja, y se puede reactivar.
+    const comida = await request(app)
+      .post('/api/comidas')
+      .set(admin)
+      .send({ nombre: 'Colación', descripcion: '', alimentos: [{ alimentoId: idAlimento, cantidadAlimento: 1 }] })
+      .expect(201);
+    ids.colacion = comida.body.datos.id;
+    const baja = await request(app).delete(`/api/alimentos/${idAlimento}`).set(admin).expect(200);
+    expect(baja.body.datos.activo).toBe(false);
+    await request(app).post(`/api/alimentos/${idAlimento}/reactivar`).set(admin).expect(200);
+  });
+
+  it('reemplaza y borra comidas, lista dietas y deja de seguir una', async () => {
+    const admin = await login('admin@test.com', 'Admin12345');
+    const comida = { nombre: 'Colación', descripcion: 'A media mañana', alimentos: [{ alimentoId: ids.banana, cantidadAlimento: 2 }] };
+    await request(app).put(`/api/comidas/${ids.colacion}`).set(admin).send(comida).expect(200);
+
+    const dieta = { pesoObjetivo: 60, objetivoDieta: 'Mantener', comidas: [{ comidaId: ids.colacion, diaSemana: 'lunes', horario: '10:00' }] };
+    const { id } = (await request(app).post('/api/dietas').set(admin).send(dieta).expect(201)).body.datos;
+    await request(app).put(`/api/dietas/${id}`).set(admin).send({ ...dieta, duracionEnDias: 30 }).expect(200);
+    const listado = await request(app).get('/api/dietas').set(admin).expect(200);
+    expect(listado.body.datos).toHaveLength(1);
+    await request(app).post(`/api/dietas/${id}/seguir`).set(admin).expect(200);
+    await request(app).post('/api/dietas/dejar-de-seguir').set(admin).expect(204);
+    expect((await request(app).get('/api/dietas/seguida').set(admin).expect(200)).body.datos).toBeNull();
+
+    // No se puede borrar una comida que está en una dieta.
+    await request(app).delete(`/api/comidas/${ids.colacion}`).set(admin).expect(409);
+    await request(app).delete(`/api/dietas/${id}`).set(admin).expect(204);
+    await request(app).delete(`/api/comidas/${ids.colacion}`).set(admin).expect(204);
+  });
+});
+
+// Va al final: mira todas las respuestas de los tests de arriba.
+describe('documentación', () => {
+  it('cada respuesta coincide con lo que dice su documentación', () => {
+    expect(revision.problemas).toEqual([]);
   });
 });

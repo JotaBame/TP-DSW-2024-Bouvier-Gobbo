@@ -17,23 +17,6 @@ import { AlimentoComida } from './alimento-comida.entity.js';
 import { clasificar, presentarComida, presentarComidaResumen, POPULATE_COMIDA } from './comida.presentar.js';
 import type { DatosComida, FiltroComidas } from './comida.schemas.js';
 
-/** Comidas con un alimento que el admin cambió y que el usuario todavía no vio. */
-const tieneAlimentosModificados = (c: Comida) => c.alimentos.getItems().some((ac) => ac.alimentoModificado);
-
-/** El resumen de la comida, con el aviso de alimentos modificados. */
-const resumenConAvisos = (c: Comida) => ({ ...presentarComidaResumen(c), tieneAlimentosModificados: tieneAlimentosModificados(c) });
-
-/** El detalle de la comida, marcando en cada alimento si el admin lo cambió desde la última vez que la abrió. */
-function detalleConAvisos(c: Comida) {
-  const modificados = new Set(c.alimentos.getItems().filter((ac) => ac.alimentoModificado).map((ac) => ac.alimento.id));
-  const detalle = presentarComida(c);
-  return {
-    ...detalle,
-    tieneAlimentosModificados: modificados.size > 0,
-    alimentos: detalle.alimentos.map((a) => ({ ...a, alimentoModificado: modificados.has(a.alimentoId) })),
-  };
-}
-
 /** Busca una comida del usuario. Si es de otro, responde 404 (no revela que existe). */
 export async function buscarComidaPropia(em: EntityManager, id: number, idUsuario: number) {
   const comida = await em.findOne(Comida, { id, usuario: idUsuario }, { populate: POPULATE_COMIDA });
@@ -56,7 +39,7 @@ export async function listar(_req: Request, res: Response) {
     if (vegetariana && !esVegetariana) return false;
     return true;
   });
-  res.json({ datos: (nutriente ? conMasDelNutriente(filtradas, nutriente) : filtradas).map(resumenConAvisos) });
+  res.json({ datos: (nutriente ? conMasDelNutriente(filtradas, nutriente) : filtradas).map(presentarComidaResumen) });
 }
 
 /**
@@ -84,7 +67,7 @@ export async function obtener(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
   const em = orm().em;
   const comida = await buscarComidaPropia(em, id, idUsuarioActual(res.locals));
-  const datos = detalleConAvisos(comida);
+  const datos = presentarComida(comida);
   // Al abrir la comida, el usuario ya vio el aviso: se limpia.
   if (datos.tieneAlimentosModificados) await em.nativeUpdate(AlimentoComida, { comida: id, alimentoModificado: true }, { alimentoModificado: false });
   res.json({ datos });
@@ -145,7 +128,7 @@ export async function crear(_req: Request, res: Response) {
   await sincronizarAlimentos(em, comida, alimentos);
   await em.flush();
   em.clear();
-  res.status(201).json({ datos: detalleConAvisos(await buscarComidaPropia(em, comida.id, idUsuario)) });
+  res.status(201).json({ datos: presentarComida(await buscarComidaPropia(em, comida.id, idUsuario)) });
 }
 
 /**
@@ -167,7 +150,7 @@ export async function modificar(_req: Request, res: Response) {
   if (alimentos) await sincronizarAlimentos(em, comida, alimentos);
   await em.flush();
   em.clear();
-  res.json({ datos: detalleConAvisos(await buscarComidaPropia(em, id, idUsuario)) });
+  res.json({ datos: presentarComida(await buscarComidaPropia(em, id, idUsuario)) });
 }
 
 export async function eliminar(_req: Request, res: Response) {
@@ -216,5 +199,5 @@ export async function copiarPorCodigo(_req: Request, res: Response) {
   if (!comida) throw new ErrorHttp(400, 'Los alimentos de esa comida ya no existen, así que no se puede copiar.');
   await em.flush();
   em.clear();
-  res.status(201).json({ datos: detalleConAvisos(await buscarComidaPropia(em, comida.id, idUsuario)), mensaje: avisoFaltantes(faltantes) });
+  res.status(201).json({ datos: presentarComida(await buscarComidaPropia(em, comida.id, idUsuario)), mensaje: avisoFaltantes(faltantes) });
 }

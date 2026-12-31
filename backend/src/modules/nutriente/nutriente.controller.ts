@@ -4,9 +4,10 @@ import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp } from '../../shared/http/errores.js';
 import type { ParamId } from '../../shared/http/schemas-comunes.js';
 import { Nutriente, type TipoNutriente } from './nutriente.entity.js';
+import type { RespuestaAlimentoQueLoUsa, RespuestaNutriente } from './nutriente.docs.js';
 import { NutrienteAlimento } from '../alimento/nutriente-alimento.entity.js';
 
-const presentar = ({ id, nombre, unidadMedida, tipo }: Nutriente) => ({ id, nombre, unidadMedida, tipo });
+const presentar = ({ id, nombre, unidadMedida, tipo }: Nutriente): RespuestaNutriente => ({ id, nombre, unidadMedida, tipo });
 
 export async function listar(_req: Request, res: Response) {
   const { tipo } = res.locals.query as { tipo?: TipoNutriente };
@@ -45,7 +46,7 @@ export async function alimentosQueLoUsan(_req: Request, res: Response) {
     { nutriente: id },
     { populate: ['alimento.tipoAlimento'], orderBy: { alimento: { tipoAlimento: { nombre: 'asc' }, variedad: 'asc' } } },
   );
-  res.json({ datos: usos.map(({ alimento: a }) => ({ id: a.id, nombre: a.tipoAlimento.nombre, variedad: a.variedad })) });
+  res.json({ datos: usos.map(({ alimento: a }): RespuestaAlimentoQueLoUsa => ({ id: a.id, nombre: a.tipoAlimento.nombre, variedad: a.variedad })) });
 }
 
 /**

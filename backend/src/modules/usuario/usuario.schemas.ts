@@ -17,7 +17,8 @@ export const contraseña = z
   .max(CONTRASEÑA_MAX, `La contraseña puede tener hasta ${CONTRASEÑA_MAX} caracteres`)
   .regex(/[a-z]/, 'La contraseña tiene que tener al menos una minúscula')
   .regex(/[A-Z]/, 'La contraseña tiene que tener al menos una mayúscula')
-  .regex(/[0-9]/, 'La contraseña tiene que tener al menos un número');
+  .regex(/[0-9]/, 'La contraseña tiene que tener al menos un número')
+  .meta({ description: 'Con al menos una mayúscula, una minúscula y un número.' });
 
 /** Datos personales del usuario. */
 const datosPersonales = {

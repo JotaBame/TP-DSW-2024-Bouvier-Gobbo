@@ -1,6 +1,7 @@
 import type { TipoAlimento } from './tipo-alimento.entity.js';
+import type { RespuestaTipoAlimento, RespuestaTipoAlimentoConVariedades } from './tipo-alimento.docs.js';
 
-export function presentarTipoAlimentoResumen(t: TipoAlimento) {
+export function presentarTipoAlimentoResumen(t: TipoAlimento): RespuestaTipoAlimento {
   return {
     id: t.id,
     nombre: t.nombre,
@@ -13,7 +14,7 @@ export function presentarTipoAlimentoResumen(t: TipoAlimento) {
 }
 
 /** Con sus variedades. Necesita t.alimentos cargado. */
-export function presentarTipoAlimento(t: TipoAlimento) {
+export function presentarTipoAlimento(t: TipoAlimento): RespuestaTipoAlimentoConVariedades {
   return {
     ...presentarTipoAlimentoResumen(t),
     alimentos: t.alimentos

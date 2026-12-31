@@ -13,6 +13,7 @@ import { crearUsuario, pesoActual, registrarPeso } from './usuario.service.js';
 import { presentarUsuario } from './usuario.presentar.js';
 import { Dieta } from '../dieta/dieta.entity.js';
 import type { DatosCrearUsuario } from './usuario.schemas.js';
+import type { RespuestaPeso } from './usuario.docs.js';
 
 type DatosUsuario = Partial<Omit<DatosCrearUsuario, 'contraseña'>>;
 
@@ -94,5 +95,5 @@ export async function verHistorialPeso(_req: Request, res: Response) {
     { usuario: idUsuarioActual(res.locals) },
     { orderBy: { fecha: 'desc', id: 'desc' } },
   );
-  res.json({ datos: historial.map(({ id, fecha, peso }) => ({ id, fecha, peso })) });
+  res.json({ datos: historial.map(({ id, fecha, peso }): RespuestaPeso => ({ id, fecha, peso })) });
 }

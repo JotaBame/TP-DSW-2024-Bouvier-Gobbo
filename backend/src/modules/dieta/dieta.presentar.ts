@@ -3,6 +3,7 @@ import { compararConKcalDiarias, redondear } from '../calorias/calorias.js';
 import { kcalTotal, tieneAlimentosDadosDeBaja } from '../comida/comida.presentar.js';
 import { DIAS_EN_ORDEN, type DiaSemana } from './comida-dieta.entity.js';
 import type { Dieta } from './dieta.entity.js';
+import type { RespuestaDieta, RespuestaDietaResumen } from './dieta.docs.js';
 
 /** Nombre del día para los avisos. */
 export const NOMBRE_DIA: Record<DiaSemana, string> = {
@@ -16,7 +17,7 @@ export const NOMBRE_DIA: Record<DiaSemana, string> = {
 };
 
 /** "seguida": si es la dieta que sigue el usuario (dieta_actual). */
-export function presentarDietaResumen(d: Dieta, idSeguida: number | null) {
+export function presentarDietaResumen(d: Dieta, idSeguida: number | null): RespuestaDietaResumen {
   return {
     id: d.id,
     fechaCreacion: d.fechaCreacion,
@@ -36,7 +37,7 @@ export function presentarDietaResumen(d: Dieta, idSeguida: number | null) {
  * "avisos": los días que no alcanzan o se pasan de las kcalDiarias por más del 2% (no impide guardarla).
  * Necesita comidas.comida.alimentos.alimento.tipoAlimento cargado.
  */
-export function presentarDieta(d: Dieta, idSeguida: number | null, kcalDiarias: number, dia?: DiaSemana) {
+export function presentarDieta(d: Dieta, idSeguida: number | null, kcalDiarias: number, dia?: DiaSemana): RespuestaDieta {
   const semana = (dia ? [dia] : DIAS_EN_ORDEN).map((diaSemana) => {
     const comidas = d.comidas
       .getItems()
