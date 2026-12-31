@@ -17,7 +17,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 
 ## Requisitos
 
-* Node.js 22 o más nuevo.
+* Node.js 22.22.2 o más nuevo dentro de la 22, 24.15.0 o más nuevo dentro de la 24, o 26 en adelante (`node -v` lo muestra). Con uno más viejo los tests del front no arrancan.
 * pnpm 10 (`corepack enable` lo instala).
 * MySQL 8.
 
@@ -36,7 +36,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 4. Copiar `frontend/.env.example` como `frontend/.env`.
 5. Crear las tablas con las migraciones: `pnpm --filter backend migration:up`
 6. Crear el primer administrador (usa `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`): `pnpm --filter backend admin:create`
-7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades, los alimentos de ARGENFOODS (ver [Datos de alimentos](#datos-de-alimentos)) y dos usuarios, cada uno con sus comidas y la dieta que sigue:
+7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades, los alimentos de ARGENFOODS y los productos envasados de Open Food Facts (ver [Datos de alimentos](#datos-de-alimentos)) y dos usuarios, cada uno con sus comidas y la dieta que sigue:
    * `volumen@bizzfitness.local`, contraseña `Volumen123`: dieta de Volumen, con las mismas comidas todos los días y snacks que cambian según el día.
    * `definicion@bizzfitness.local`, contraseña `Definicion123`: dieta de Definición, con un menú distinto cada día.
 8. Levantar todo, cada uno en su terminal:
@@ -89,6 +89,10 @@ CREATE DATABASE bizz;
 
 ## Datos de alimentos
 
+**Unidad y porción de cada tipo:** salen de `backend/scripts/reference-portions.json`, que cita la fuente de cada valor: la tabla de porciones del Código Alimentario Argentino (cap. V, Res. GMC 47/03), los pesos por unidad de la Facultad de Medicina de la UBA y, donde no hay otra, la porción de los envases. Los tipos sin fuente quedan en 100 g y los informes de `backend/src/seeders/data/` los listan.
+
+Los productos envasados salen de **Open Food Facts** (https://world.openfoodfacts.org), una base colaborativa disponible bajo la [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/); cada dato, bajo la Database Contents License (DbCL). Los cargan voluntarios desde los envases, así que pueden faltar, estar incompletos o desactualizados. Se cargan solo los productos de Argentina con los valores del envase. A los que el envase no trae las kcal se les estiman (con proteínas, carbohidratos y grasas del envase si los trae, con la mediana de productos parecidos que sí tienen kcal, o con el alimento específico que dice su nombre según `backend/scripts/kcal-groups.json`, que cita de dónde sale cada valor). Los de tipos con kcal muy distintas entre productos (yogures, quesos, fiambres, café) entran con la mediana de su subtipo o su tipo y su variedad termina en "(kcal estimadas, posiblemente imprecisas)"; se cargan sin nutrientes y su variedad termina en "(kcal estimadas)". El informe dice cuántos entraron por cada método y cuánto erra la estimación; qué quedó afuera y por qué está en `backend/src/seeders/data/openfoodfacts-informe.md`, y el JSON lo arma `backend/scripts/import-openfoodfacts.py`. Ese JSON es una base derivada de Open Food Facts, así que se comparte bajo la misma licencia (ODbL).
+
 Los alimentos genéricos salen de **ARGENFOODS, Tabla de Composición de Alimentos, © 2024, Universidad Nacional de Luján**: https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm (actualizada el 12/9/2024). Compilación: Sara J. Closa, M.C. de Landeta. Programador y diseño web: Mariano Santinelli.
 
 Fuentes de datos de la tabla, según su página de fuentes: Centro de Investigación en Tecnología Pesquera (CITEP) - Mar del Plata; Industria; Instituto de Investigación y Desarrollo en Tecnología Pesquera (INIDEP) - Mar del Plata; Instituto de Tecnología de Carnes - INTA Castelar; Instituto Nacional de tecnología industrial - Centro de investigación y tecnología de carnes - INTI Carnes; Literatura científica; Tabla de Composición Química de Alimentos - Instituto Nacional de Nutrición, ed. 1945; Universidad de Buenos Aires - Facultad de Farmacia y Bioquímica; Universidad Nacional de Jujuy - Centro de Investigación en Tecnología de Alimentos; Universidad Nacional de La Plata - Facultad de Medicina (Programa PROPIA); Universidad Nacional de Luján - Programa de Composición de Alimentos y Base de Datos de Composición; Universidad Nacional de Mar del Plata - Facultad de Ciencias Exactas y Naturales; Universidad Nacional del Litoral - Fac. de Bioquímica y Cs. Biológicas - Cátedra de Bromatología. "Todos los datos que contiene son analíticos o calculados a partir de esos valores."
@@ -121,7 +125,7 @@ Para comparar, en la misma tabla: Ricotta semidescremada 0,4 mg de hierro; Yogur
 * Gasto en reposo: 10 × peso (kg) + 6,25 × altura (cm) − 5 × edad (años), más 5 en hombres o menos 161 en mujeres.
 * Se multiplica por el nivel de actividad: bajo 1,2, medio 1,55, alto 1,725.
 * Se le restan 500 kcal si el peso objetivo de la dieta es menor que el peso actual, se le suman 500 si es mayor, y queda igual si son iguales.
-* Si las comidas de un día de la dieta se alejan más de un 5% de ese valor, la API devuelve un aviso (no impide guardarla).
+* Si las comidas de un día de la dieta se alejan más de un 2% de ese valor, la API devuelve un aviso (no impide guardarla).
 
 Fuente: Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. "A new predictive equation for resting energy expenditure in healthy individuals". The American Journal of Clinical Nutrition, 1990; 51(2): 241-247. El código está en `backend/src/modules/calorias/calorias.ts`.
 
@@ -130,7 +134,8 @@ Fuente: Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. "A new 
 * Cuando el usuario usa la app, con la zona horaria de su navegador, se crean en pendiente las comidas de hoy de la dieta que sigue, y lo que quedó pendiente de días anteriores pasa a omitido.
 * El usuario marca una comida de hoy como consumida (cumplido) y la puede desmarcar.
 * El servidor borra una vez por día los seguimientos de más de 3 meses.
-* Las calorías y los nutrientes de cada día se calculan con las comidas como están ahora. Antes de un cambio que altera días ya consumidos (editar una comida o un alimento, sacar una comida de la dieta, borrar la dieta), la API pide confirmación.
+* Cada seguimiento (SeguimientoComida) guarda su día y horario: si después se cambia el horario en la dieta, el historial queda como fue.
+* Las calorías y los nutrientes de cada día se calculan con las comidas como están ahora. Antes de un cambio del usuario que altera días ya consumidos (editar una comida, sacar una comida de la dieta, borrar la dieta), la API pide confirmación. Si el admin cambia un alimento, no se le pide: se avisa a quienes lo tienen en una comida.
 
 ## Documentación de la API
 

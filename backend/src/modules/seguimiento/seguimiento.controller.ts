@@ -11,7 +11,7 @@ import { zonaHorariaDe } from '../../shared/http/zona-horaria.js';
 import { Usuario } from '../usuario/usuario.entity.js';
 import { kcalDiariasDeDieta } from '../dieta/dieta.service.js';
 import { porcentaje } from '../calorias/calorias.js';
-import { EstadoSeguimiento, SeguimientoDiario } from './seguimiento-diario.entity.js';
+import { EstadoSeguimiento, SeguimientoComida } from './seguimiento-comida.entity.js';
 import { prepararSeguimientos, resumenDelDia } from './seguimiento.service.js';
 
 /**
@@ -47,7 +47,7 @@ export async function marcar(_req: Request, res: Response) {
   const em = orm().em;
   const hoy = hoyIso(zonaHorariaDe(res.locals));
   // Solo busca entre las dietas del usuario logueado: así nadie puede marcar comidas de otro.
-  const seguimiento = await em.findOne(SeguimientoDiario, { id: seguimientoId, comidaDieta: { dieta: { usuario: idUsuarioActual(res.locals) } } });
+  const seguimiento = await em.findOne(SeguimientoComida, { id: seguimientoId, comidaDieta: { dieta: { usuario: idUsuarioActual(res.locals) } } });
   if (!seguimiento) throw new ErrorHttp(404, 'Esa comida no está en tu seguimiento.');
   if (fechaDe(seguimiento.fechaHora) !== hoy) throw new ErrorHttp(400, 'Solo podés marcar las comidas de hoy.');
   seguimiento.estado = consumida ? EstadoSeguimiento.CUMPLIDO : EstadoSeguimiento.PENDIENTE;

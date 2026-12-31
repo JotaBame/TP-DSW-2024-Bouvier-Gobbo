@@ -47,7 +47,18 @@ function armarUrl(ruta: string, consulta?: Consulta) {
   return url;
 }
 
+/** La respuesta entera: los datos y, en algunas rutas, "hayMas" (quedaron resultados afuera) o un "mensaje" para mostrar. */
+export interface Respuesta<T> {
+  datos: T;
+  hayMas?: boolean;
+  mensaje?: string;
+}
+
 async function pedir<T>(metodo: string, ruta: string, opciones: { body?: unknown; consulta?: Consulta } = {}): Promise<T> {
+  return (await pedirCompleto<T>(metodo, ruta, opciones))?.datos as T;
+}
+
+async function pedirCompleto<T>(metodo: string, ruta: string, opciones: { body?: unknown; consulta?: Consulta } = {}): Promise<Respuesta<T>> {
   const encabezados: Record<string, string> = {};
   const t = token.leer();
   if (t) encabezados.Authorization = `Bearer ${t}`;
@@ -66,13 +77,13 @@ async function pedir<T>(metodo: string, ruta: string, opciones: { body?: unknown
     throw new ErrorApi(0, 'No se pudo conectar con el servidor. Revisá tu conexión.');
   }
 
-  if (respuesta.status === 204) return undefined as T;
+  if (respuesta.status === 204) return { datos: undefined as T };
   const cuerpo = await respuesta.json().catch(() => ({}));
   if (!respuesta.ok) {
     if (respuesta.status === 401 && t) window.dispatchEvent(new Event(EVENTO_SESION_VENCIDA));
     throw new ErrorApi(respuesta.status, cuerpo.mensaje ?? 'Ocurrió un error inesperado.', cuerpo.detalles);
   }
-  return cuerpo.datos as T;
+  return cuerpo as Respuesta<T>;
 }
 
 export const api = {
@@ -81,4 +92,7 @@ export const api = {
   put: <T>(ruta: string, body: unknown, consulta?: Consulta) => pedir<T>('PUT', ruta, { body, consulta }),
   patch: <T>(ruta: string, body: unknown) => pedir<T>('PATCH', ruta, { body }),
   delete: <T = void>(ruta: string, consulta?: Consulta) => pedir<T>('DELETE', ruta, { consulta }),
+  /** Como get y post, pero con la respuesta entera (hayMas, mensaje). */
+  getCompleto: <T>(ruta: string, consulta?: Consulta) => pedirCompleto<T>('GET', ruta, { consulta }),
+  postCompleto: <T>(ruta: string, body?: unknown) => pedirCompleto<T>('POST', ruta, { body }),
 };

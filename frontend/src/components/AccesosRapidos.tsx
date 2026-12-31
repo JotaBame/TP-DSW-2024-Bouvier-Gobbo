@@ -1,7 +1,7 @@
-// Los cuatro botones del costado del inicio: Alimentos, Mis dietas, Armar dieta y Calendario semanal.
+// Los botones del costado del inicio: Consultar alimentos, Mis comidas, Mis dietas, Armar dieta y Calendario semanal.
 // Sin sesión, los que piden cuenta llevan a crear una.
 import { Link } from 'react-router';
-import { Apple, CalendarDays, CalendarPlus, CalendarRange, ChevronRight, type LucideIcon } from 'lucide-react';
+import { Apple, CalendarPlus, CalendarRange, ChevronRight, ClipboardList, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 
 interface Acceso {
   a: string;
@@ -13,8 +13,9 @@ interface Acceso {
 }
 
 const ACCESOS: Acceso[] = [
-  { a: '/alimentos', texto: 'Alimentos', detalle: 'Calorías y nutrientes de cada alimento', icono: Apple, pideCuenta: false },
-  { a: '/dietas', texto: 'Mis dietas', detalle: 'Las que armaste o copiaste', icono: CalendarDays, pideCuenta: true },
+  { a: '/alimentos', texto: 'Consultar alimentos', detalle: 'Calorías y nutrientes de cada alimento', icono: Apple, pideCuenta: false },
+  { a: '/comidas', texto: 'Mis comidas', detalle: 'Tus recetas', icono: UtensilsCrossed, pideCuenta: true },
+  { a: '/dietas', texto: 'Mis dietas', detalle: 'Las que armaste o importaste', icono: ClipboardList, pideCuenta: true },
   { a: '/dietas/nueva', texto: 'Armar dieta', detalle: 'Tus comidas para cada día', icono: CalendarPlus, pideCuenta: true },
   { a: '/calendario', texto: 'Calendario semanal', detalle: 'La semana de la dieta que seguís', icono: CalendarRange, pideCuenta: true },
 ];

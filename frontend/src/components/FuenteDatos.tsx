@@ -1,5 +1,5 @@
-// Cita de la fuente de los datos de alimentos. La licencia de ARGENFOODS pide citar
-// a los autores, a los titulares y la referencia electrónica completa.
+// Cita de las fuentes de los datos de alimentos. La licencia de ARGENFOODS pide citar
+// a los autores, a los titulares y la referencia electrónica completa; la de Open Food Facts (ODbL), nombrar la base y su licencia.
 const FUENTE = {
   nombre: 'ARGENFOODS, Tabla de Composición de Alimentos',
   titular: '© 2024, Universidad Nacional de Luján',
@@ -26,29 +26,49 @@ const FUENTE = {
   ],
 };
 
+const OPEN_FOOD_FACTS = {
+  url: 'https://world.openfoodfacts.org',
+  licencia: 'https://opendatacommons.org/licenses/odbl/1-0/',
+};
+
 /**
  * "conBarraInferior": en la app logueada deja lugar abajo para la barra del celular.
  * En las pantallas sin sesión no hay barra, así que no hace falta.
  */
 export function FuenteDatos({ conBarraInferior = true }: { conBarraInferior?: boolean }) {
   return (
-    <footer className={`mx-auto w-full max-w-6xl px-4 text-center text-xs text-slate-400 sm:px-6 lg:px-10 lg:pb-6 ${conBarraInferior ? 'pb-28' : 'pb-6'}`}>
-      <p>
-        Datos de alimentos: {FUENTE.nombre}, {FUENTE.titular}. {FUENTE.autores}{' '}
-        <a href={FUENTE.url} target="_blank" rel="noreferrer" className="underline hover:text-slate-600">
-          {FUENTE.url}
-        </a>
-      </p>
-      <details className="mt-1">
-        <summary className="cursor-pointer hover:text-slate-600">Fuentes de la tabla</summary>
-        <ul className="mt-2 space-y-0.5">
-          {FUENTE.fuentes.map((fuente) => (
-            <li key={fuente}>{fuente}</li>
-          ))}
-        </ul>
-        <p className="mt-2">{FUENTE.nota}</p>
-        <p className="mt-1">{FUENTE.estimadas}</p>
-      </details>
+    <footer className={`border-t-[6px] border-gris bg-white pt-4 text-center text-xs text-slate-500 lg:pb-6 ${conBarraInferior ? 'pb-28' : 'pb-6'}`}>
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+        <p>
+          Datos de alimentos: {FUENTE.nombre}, {FUENTE.titular}. {FUENTE.autores}{' '}
+          <a href={FUENTE.url} target="_blank" rel="noreferrer" className="underline hover:text-slate-800">
+            {FUENTE.url}
+          </a>
+        </p>
+        <p className="mt-1">
+          Productos envasados: datos de{' '}
+          <a href={OPEN_FOOD_FACTS.url} target="_blank" rel="noreferrer" className="underline hover:text-slate-800">
+            Open Food Facts
+          </a>
+          , disponibles bajo la{' '}
+          <a href={OPEN_FOOD_FACTS.licencia} target="_blank" rel="noreferrer" className="underline hover:text-slate-800">
+            Open Database License
+          </a>
+          . Los cargan voluntarios desde los envases: pueden faltar, estar incompletos o desactualizados. Si el envase no trae
+          las kcal, las estimamos a partir del propio envase o de productos parecidos, y el producto dice "(kcal estimadas)"
+          o, si la estimación puede errar bastante, "(kcal estimadas, posiblemente imprecisas)".
+        </p>
+        <details className="mt-1">
+          <summary className="cursor-pointer hover:text-slate-800">Fuentes de la tabla</summary>
+          <ul className="mt-2 space-y-0.5">
+            {FUENTE.fuentes.map((fuente) => (
+              <li key={fuente}>{fuente}</li>
+            ))}
+          </ul>
+          <p className="mt-2">{FUENTE.nota}</p>
+          <p className="mt-1">{FUENTE.estimadas}</p>
+        </details>
+      </div>
     </footer>
   );
 }

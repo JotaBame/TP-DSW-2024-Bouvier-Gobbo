@@ -4,7 +4,7 @@ import { datos, type DocsDeModulo } from '../../docs/tipos.js';
 import { fechaIso, horaHHMM } from '../../shared/http/schemas-comunes.js';
 import { respuestaNutrienteSumado, tieneAlimentosDadosDeBaja } from '../comida/comida.docs.js';
 import { DiaSemana } from '../dieta/comida-dieta.entity.js';
-import { EstadoSeguimiento } from './seguimiento-diario.entity.js';
+import { EstadoSeguimiento } from './seguimiento-comida.entity.js';
 
 /** Las comidas de un día con su estado, y las cuentas de ese día. */
 export const respuestaResumenDelDia = z.object({

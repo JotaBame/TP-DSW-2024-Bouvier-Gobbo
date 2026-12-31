@@ -2,14 +2,15 @@
 // Cualquier usuario puede ser admin además de usar la app. Dar o sacar el permiso pide confirmar,
 // y nadie puede sacárselo a sí mismo.
 import { useState, type FormEvent } from 'react';
-import { Plus, Save, Shield, ShieldOff, Trash2, Users, X } from 'lucide-react';
+import { Link } from 'react-router';
+import { ClipboardList, Plus, Save, Shield, ShieldOff, Trash2, Users, X } from 'lucide-react';
 import { usuariosServicio } from '../../api/servicios';
 import { useSesion } from '../../auth/SesionContext';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
 import { useAvisos } from '../../components/ui/Avisos';
 import { Boton } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
-import { Campo, Casilla, Selector } from '../../components/ui/Campo';
+import { Campo, CampoContraseña, Casilla, Selector } from '../../components/ui/Campo';
 import { Dialogo } from '../../components/ui/Dialogo';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { CamposPersonales, datosDesdeForm, FORM_PERSONAL_VACIO } from '../../components/CamposPersonales';
@@ -112,7 +113,7 @@ export function UsuariosPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Campo etiqueta="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={errores.email} />
-              <Campo etiqueta="Contraseña" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={contraseña} onChange={(e) => setContraseña(e.target.value)} error={errores.contraseña} ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número." />
+              <CampoContraseña etiqueta="Contraseña" autoComplete="new-password" required minLength={8} maxLength={72} value={contraseña} onChange={(e) => setContraseña(e.target.value)} error={errores.contraseña} ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número." />
             </div>
             <Casilla etiqueta="Es administrador (además de poder usar la app)" checked={esAdmin} onChange={(e) => setEsAdmin(e.target.checked)} />
             <CamposPersonales valores={personales} onCambio={setPersonales} errores={errores} />
@@ -157,6 +158,14 @@ export function UsuariosPage() {
                     <Shield className="mr-1 size-3" /> Admin
                   </Insignia>
                 )}
+                <Link
+                  to={`/admin/usuarios/${u.id}/dietas`}
+                  aria-label={`Ver las dietas de ${u.nombres}`}
+                  title="Ver sus dietas"
+                  className="rounded-lg p-2 text-slate-400 hover:bg-marca-50 hover:text-marca-700"
+                >
+                  <ClipboardList className="size-4" />
+                </Link>
                 <button
                   type="button"
                   disabled={u.id === yo?.id}

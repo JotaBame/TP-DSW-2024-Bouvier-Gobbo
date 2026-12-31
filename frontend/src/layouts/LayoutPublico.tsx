@@ -8,7 +8,7 @@ import { Logo } from './AppLayout';
 export function LayoutPublico() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b-[6px] border-gris bg-white/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
           <Link to="/" aria-label="Ir al inicio">
             <Logo compacto />

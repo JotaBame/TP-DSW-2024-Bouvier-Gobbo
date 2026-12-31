@@ -1,3 +1,4 @@
+import { codigoDeComida } from '../../shared/codigo-compartir.js';
 import { kcalDeAlimento, nutrienteDeAlimento, redondear } from '../calorias/calorias.js';
 import type { Comida } from './comida.entity.js';
 import type { RespuestaComida, RespuestaComidaResumen, RespuestaNutrienteSumado } from './comida.docs.js';
@@ -45,7 +46,8 @@ export function presentarComidaResumen(c: Comida): RespuestaComidaResumen {
     id: c.id,
     nombre: c.nombre,
     descripcion: c.descripcion,
-    codigoCompartir: c.codigoCompartir,
+    /** No se guarda: lleva adentro la comida entera, así sirve aunque después se borre (ver codigo-compartir.ts). */
+    codigoCompartir: codigoDeComida(c),
     cantidadAlimentos: c.alimentos.length,
     calorias: redondear(kcalTotal(c)),
     tieneAlimentosDadosDeBaja: tieneAlimentosDadosDeBaja(c),

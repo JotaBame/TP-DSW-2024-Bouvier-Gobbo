@@ -51,43 +51,43 @@ export interface TipoAlimentoDemo {
 const { GRAMO, MILILITRO, UNIDAD } = UnidadAlimento;
 
 export const TIPOS_ALIMENTO: TipoAlimentoDemo[] = [
-  { nombre: 'Avena arrollada', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Quaker', kcalPor100g: 389, nutrientes: { Proteínas: 16.9, Carbohidratos: 66.3, Grasas: 6.9, Fibra: 10.6, Hierro: 4.7 } }] },
-  { nombre: 'Leche descremada', unidadMedida: MILILITRO, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'La Serenísima', kcalPor100g: 35, nutrientes: { Proteínas: 3.4, Carbohidratos: 5, Grasas: 0.1, Calcio: 125 } }] },
+  { nombre: 'Avena arrollada', unidadMedida: GRAMO, porcionReferencia: 30, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Quaker', kcalPor100g: 389, nutrientes: { Proteínas: 16.9, Carbohidratos: 66.3, Grasas: 6.9, Fibra: 10.6, Hierro: 4.7 } }] },
+  { nombre: 'Leche descremada', unidadMedida: MILILITRO, porcionReferencia: 200, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'La Serenísima', kcalPor100g: 35, nutrientes: { Proteínas: 3.4, Carbohidratos: 5, Grasas: 0.1, Calcio: 125 } }] },
   // Por unidad: un huevo pesa en promedio unos 50 g.
   { nombre: 'Huevo', unidadMedida: UNIDAD, porcionReferencia: 50, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'De gallina', kcalPor100g: 144, nutrientes: { Proteínas: 12.6, Grasas: 9.6, Hierro: 1.8 } }] },
   {
-    nombre: 'Banana', unidadMedida: GRAMO, esVegetariano: true, esVegano: true,
+    nombre: 'Banana', unidadMedida: GRAMO, porcionReferencia: 130, esVegetariano: true, esVegano: true,
     variedades: [
       { variedad: 'Ecuatoriana', kcalPor100g: 89, nutrientes: { Proteínas: 1.1, Carbohidratos: 22.8, Fibra: 2.6, Potasio: 358, 'Vitamina C': 8.7 } },
       { variedad: 'Boliviana', kcalPor100g: 92, nutrientes: { Proteínas: 1.1, Carbohidratos: 23.5, Fibra: 2.4, Potasio: 350, 'Vitamina C': 8.5 } },
     ],
   },
-  { nombre: 'Pechuga de pollo', unidadMedida: GRAMO, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'Sin piel', kcalPor100g: 165, nutrientes: { Proteínas: 31, Grasas: 3.6 } }] },
-  { nombre: 'Arroz blanco cocido', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Gallo', kcalPor100g: 130, nutrientes: { Proteínas: 2.7, Carbohidratos: 28.2, Grasas: 0.3 } }] },
-  { nombre: 'Lentejas cocidas', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 116, nutrientes: { Proteínas: 9, Carbohidratos: 20.1, Fibra: 7.9, Hierro: 3.3 } }] },
-  { nombre: 'Yogur natural', unidadMedida: GRAMO, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'Ser', kcalPor100g: 61, nutrientes: { Proteínas: 3.5, Carbohidratos: 4.7, Grasas: 3.3, Calcio: 121 } }] },
+  { nombre: 'Pechuga de pollo', unidadMedida: GRAMO, porcionReferencia: 114, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'Sin piel', kcalPor100g: 165, nutrientes: { Proteínas: 31, Grasas: 3.6 } }] },
+  { nombre: 'Arroz blanco cocido', unidadMedida: GRAMO, porcionReferencia: 140, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Gallo', kcalPor100g: 130, nutrientes: { Proteínas: 2.7, Carbohidratos: 28.2, Grasas: 0.3 } }] },
+  { nombre: 'Lentejas cocidas', unidadMedida: GRAMO, porcionReferencia: 90, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 116, nutrientes: { Proteínas: 9, Carbohidratos: 20.1, Fibra: 7.9, Hierro: 3.3 } }] },
+  { nombre: 'Yogur natural', unidadMedida: GRAMO, porcionReferencia: 200, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'Ser', kcalPor100g: 61, nutrientes: { Proteínas: 3.5, Carbohidratos: 4.7, Grasas: 3.3, Calcio: 121 } }] },
   // Por unidad: una manzana mediana pesa en promedio unos 180 g.
-  { nombre: 'Manzana', unidadMedida: UNIDAD, porcionReferencia: 180, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Roja', kcalPor100g: 53, nutrientes: { Carbohidratos: 13.9, Fibra: 2.4, 'Vitamina C': 4.7 } }] },
+  { nombre: 'Manzana', unidadMedida: UNIDAD, porcionReferencia: 200, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Roja', kcalPor100g: 53, nutrientes: { Carbohidratos: 13.9, Fibra: 2.4, 'Vitamina C': 4.7 } }] },
   {
-    nombre: 'Aceite de oliva', unidadMedida: MILILITRO, esVegetariano: true, esVegano: true,
+    nombre: 'Aceite de oliva', unidadMedida: MILILITRO, porcionReferencia: 13, esVegetariano: true, esVegano: true,
     variedades: [
       { variedad: 'Cocinero', kcalPor100g: 820, nutrientes: { Grasas: 91 } },
       { variedad: 'Nucete', kcalPor100g: 820, nutrientes: { Grasas: 91 } },
     ],
   },
-  { nombre: 'Pan integral', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Fargo', kcalPor100g: 247, nutrientes: { Proteínas: 13, Carbohidratos: 41, Grasas: 3.4, Fibra: 7 } }] },
-  { nombre: 'Queso blanco descremado', unidadMedida: GRAMO, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'Común', kcalPor100g: 70, nutrientes: { Proteínas: 11, Carbohidratos: 4, Grasas: 1, Calcio: 120 } }] },
-  { nombre: 'Atún al natural', unidadMedida: GRAMO, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'En lata', kcalPor100g: 116, nutrientes: { Proteínas: 26, Grasas: 1 } }] },
-  { nombre: 'Carne vacuna magra', unidadMedida: GRAMO, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'Nalga', kcalPor100g: 150, nutrientes: { Proteínas: 22, Grasas: 7, Hierro: 2.5 } }] },
-  { nombre: 'Merluza', unidadMedida: GRAMO, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'Filet', kcalPor100g: 90, nutrientes: { Proteínas: 18, Grasas: 1.5 } }] },
-  { nombre: 'Batata', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 86, nutrientes: { Proteínas: 1.6, Carbohidratos: 20, Fibra: 3, Potasio: 337, 'Vitamina C': 2.4 } }] },
-  { nombre: 'Papa hervida', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 87, nutrientes: { Proteínas: 1.9, Carbohidratos: 20, Potasio: 379 } }] },
-  { nombre: 'Fideos cocidos', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Matarazzo', kcalPor100g: 158, nutrientes: { Proteínas: 5.8, Carbohidratos: 31, Grasas: 0.9 } }] },
-  { nombre: 'Brócoli', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 34, nutrientes: { Proteínas: 2.8, Carbohidratos: 7, Fibra: 2.6, Calcio: 47, 'Vitamina C': 89 } }] },
-  { nombre: 'Lechuga', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Criolla', kcalPor100g: 15, nutrientes: { Carbohidratos: 2.9, Fibra: 1.3 } }] },
-  { nombre: 'Tomate', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Redondo', kcalPor100g: 18, nutrientes: { Carbohidratos: 3.9, Potasio: 237, 'Vitamina C': 14 } }] },
-  { nombre: 'Mantequilla de maní', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 588, nutrientes: { Proteínas: 25, Carbohidratos: 20, Grasas: 50, Fibra: 6 } }] },
-  { nombre: 'Almendras', unidadMedida: GRAMO, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Peladas', kcalPor100g: 579, nutrientes: { Proteínas: 21, Carbohidratos: 22, Grasas: 50, Fibra: 12.5, Calcio: 269 } }] },
+  { nombre: 'Pan integral', unidadMedida: GRAMO, porcionReferencia: 50, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Fargo', kcalPor100g: 247, nutrientes: { Proteínas: 13, Carbohidratos: 41, Grasas: 3.4, Fibra: 7 } }] },
+  { nombre: 'Queso blanco descremado', unidadMedida: GRAMO, porcionReferencia: 30, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'Común', kcalPor100g: 70, nutrientes: { Proteínas: 11, Carbohidratos: 4, Grasas: 1, Calcio: 120 } }] },
+  { nombre: 'Atún al natural', unidadMedida: GRAMO, porcionReferencia: 60, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'En lata', kcalPor100g: 116, nutrientes: { Proteínas: 26, Grasas: 1 } }] },
+  { nombre: 'Carne vacuna magra', unidadMedida: GRAMO, porcionReferencia: 114, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'Nalga', kcalPor100g: 150, nutrientes: { Proteínas: 22, Grasas: 7, Hierro: 2.5 } }] },
+  { nombre: 'Merluza', unidadMedida: GRAMO, porcionReferencia: 110, esVegetariano: false, esVegano: false, variedades: [{ variedad: 'Filet', kcalPor100g: 90, nutrientes: { Proteínas: 18, Grasas: 1.5 } }] },
+  { nombre: 'Batata', unidadMedida: GRAMO, porcionReferencia: 180, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 86, nutrientes: { Proteínas: 1.6, Carbohidratos: 20, Fibra: 3, Potasio: 337, 'Vitamina C': 2.4 } }] },
+  { nombre: 'Papa hervida', unidadMedida: GRAMO, porcionReferencia: 200, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 87, nutrientes: { Proteínas: 1.9, Carbohidratos: 20, Potasio: 379 } }] },
+  { nombre: 'Fideos cocidos', unidadMedida: GRAMO, porcionReferencia: 140, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Matarazzo', kcalPor100g: 158, nutrientes: { Proteínas: 5.8, Carbohidratos: 31, Grasas: 0.9 } }] },
+  { nombre: 'Brócoli', unidadMedida: GRAMO, porcionReferencia: 85, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 34, nutrientes: { Proteínas: 2.8, Carbohidratos: 7, Fibra: 2.6, Calcio: 47, 'Vitamina C': 89 } }] },
+  { nombre: 'Lechuga', unidadMedida: GRAMO, porcionReferencia: 85, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Criolla', kcalPor100g: 15, nutrientes: { Carbohidratos: 2.9, Fibra: 1.3 } }] },
+  { nombre: 'Tomate', unidadMedida: GRAMO, porcionReferencia: 150, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Redondo', kcalPor100g: 18, nutrientes: { Carbohidratos: 3.9, Potasio: 237, 'Vitamina C': 14 } }] },
+  { nombre: 'Mantequilla de maní', unidadMedida: GRAMO, porcionReferencia: 20, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Común', kcalPor100g: 588, nutrientes: { Proteínas: 25, Carbohidratos: 20, Grasas: 50, Fibra: 6 } }] },
+  { nombre: 'Almendras', unidadMedida: GRAMO, porcionReferencia: 15, esVegetariano: true, esVegano: true, variedades: [{ variedad: 'Peladas', kcalPor100g: 579, nutrientes: { Proteínas: 21, Carbohidratos: 22, Grasas: 50, Fibra: 12.5, Calcio: 269 } }] },
 ];
 
 // ---------- Usuarios demo ----------

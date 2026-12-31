@@ -3,7 +3,7 @@ import { Link, type LinkProps } from 'react-router';
 import { Spinner } from './Cargando';
 
 type Variante = 'primario' | 'secundario' | 'fantasma' | 'peligro' | 'sobreColor' | 'blanco';
-type Tamanio = 'sm' | 'md';
+type Tamanio = 'sm' | 'md' | 'lg';
 
 const VARIANTES: Record<Variante, string> = {
   primario: 'bg-marca-600 text-white shadow-sm hover:bg-marca-700 active:bg-marca-800',
@@ -19,6 +19,7 @@ const VARIANTES: Record<Variante, string> = {
 const TAMANIOS: Record<Tamanio, string> = {
   sm: 'h-8 px-3 text-sm gap-1.5',
   md: 'h-10 px-4 text-sm gap-2',
+  lg: 'h-12 px-5 text-base gap-2',
 };
 
 /** Clases comunes de Boton y BotonEnlace, para que se vean iguales. */

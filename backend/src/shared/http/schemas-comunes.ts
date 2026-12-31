@@ -20,12 +20,12 @@ export const horaHHMM = z
 export const schemaConfirmar = z.object({ confirmar: z.stringbool().optional() });
 export type Confirmar = z.infer<typeof schemaConfirmar>;
 
-/** Código para compartir una comida o dieta: 8 letras y números. */
+/** Código para compartir una comida o dieta: lleva adentro la comida o la dieta entera (ver codigo-compartir.ts). */
 export const schemaCodigo = z.object({
   codigo: z
     .string()
     .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9]{8}$/, 'El código tiene 8 letras y números')
-    .meta({ description: '8 letras y números.' }),
+    .min(1, 'Falta el código')
+    .max(20000, 'El código es demasiado largo')
+    .meta({ description: 'El código entero: empieza con C1. (comida) o D1. (dieta) y distingue mayúsculas.' }),
 });

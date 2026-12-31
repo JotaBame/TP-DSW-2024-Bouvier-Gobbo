@@ -1,3 +1,4 @@
+import { codigoDeDieta } from '../../shared/codigo-compartir.js';
 import { compararConKcalDiarias, redondear } from '../calorias/calorias.js';
 import { kcalTotal, tieneAlimentosDadosDeBaja } from '../comida/comida.presentar.js';
 import { DIAS_EN_ORDEN, type DiaSemana } from './comida-dieta.entity.js';
@@ -5,7 +6,7 @@ import type { Dieta } from './dieta.entity.js';
 import type { RespuestaDieta, RespuestaDietaResumen } from './dieta.docs.js';
 
 /** Nombre del día para los avisos. */
-const NOMBRE_DIA: Record<DiaSemana, string> = {
+export const NOMBRE_DIA: Record<DiaSemana, string> = {
   domingo: 'domingo',
   lunes: 'lunes',
   martes: 'martes',
@@ -23,7 +24,8 @@ export function presentarDietaResumen(d: Dieta, idSeguida: number | null): Respu
     pesoObjetivo: d.pesoObjetivo,
     objetivoDieta: d.objetivoDieta,
     duracionEnDias: d.duracionEnDias,
-    codigoCompartir: d.codigoCompartir,
+    /** No se guarda: lleva adentro la dieta entera, con sus comidas, días y horarios (ver codigo-compartir.ts). */
+    codigoCompartir: codigoDeDieta(d),
     seguida: d.id === idSeguida,
     cantidadComidas: d.comidas.length,
   };
@@ -32,7 +34,7 @@ export function presentarDietaResumen(d: Dieta, idSeguida: number | null): Respu
 /**
  * Dieta con su calendario semanal: cada día con sus comidas ordenadas por horario,
  * las calorías del día y cómo se comparan con /kcalDiarias. Con "dia" se muestra solo ese día.
- * "avisos": los días que no alcanzan o se pasan de las kcalDiarias por más del 5% (no impide guardarla).
+ * "avisos": los días que no alcanzan o se pasan de las kcalDiarias por más del 2% (no impide guardarla).
  * Necesita comidas.comida.alimentos.alimento.tipoAlimento cargado.
  */
 export function presentarDieta(d: Dieta, idSeguida: number | null, kcalDiarias: number, dia?: DiaSemana): RespuestaDieta {
