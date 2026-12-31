@@ -5,6 +5,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 * Propuesta: [proposal.md](proposal.md)
 * Modelo de dominio: [docs/MD.drawio.svg](docs/MD.drawio.svg)
 * DER: [docs/DER.drawio.svg](docs/DER.drawio.svg)
+* Índice de la documentación: [docs/README.md](docs/README.md)
 * API: [docs/api.md](docs/api.md)
 
 ## Estructura
