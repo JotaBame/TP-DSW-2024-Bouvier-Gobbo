@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { datos, SIN_CUERPO, type DocsDeModulo } from '../../docs/tipos.js';
 import { fechaIso } from '../../shared/http/schemas-comunes.js';
+import { respuestaDieta, respuestaDietaResumen } from '../dieta/dieta.docs.js';
 import { NivelActividad, Sexo } from './usuario.entity.js';
 
 export const respuestaUsuario = z
@@ -61,6 +62,17 @@ export const docsUsuarios: DocsDeModulo = {
       respuestas: { 200: datos(z.array(respuestaUsuario)) },
     },
     'GET /:id': { resumen: 'Un usuario.', respuestas: { 200: datos(respuestaUsuario) } },
+    'GET /:id/dietas': {
+      resumen: 'Las dietas de un usuario, sin sus comidas.',
+      detalle: 'Para que el admin vea las dietas de cada usuario. Solo las ve: no las puede cambiar.',
+      respuestas: { 200: datos(z.array(respuestaDietaResumen)) },
+    },
+    'GET /:id/dietas/:dietaId': {
+      resumen: 'Una dieta de un usuario, con su semana.',
+      detalle: 'Con `dia` trae solo ese día.',
+      respuestas: { 200: datos(respuestaDieta) },
+      errores: { 404: 'El usuario no existe, o esa dieta no es suya.' },
+    },
     'POST /': {
       resumen: 'Da de alta un usuario, que puede ser admin.',
       detalle: 'Caso de uso "Administrador se registra".',

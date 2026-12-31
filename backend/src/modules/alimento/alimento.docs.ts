@@ -11,7 +11,7 @@ export const respuestaAlimentoResumen = respuestaTipoAlimento
     variedad: z.string(),
     kcalPor100g: z.number().meta({ description: 'Cada 100 g (o 100 ml).' }),
     kcalPorPorcion: z.number().meta({ description: 'Para una porción de referencia.' }),
-    activo: z.boolean().meta({ description: 'true solo si el alimento y su tipo están activos.' }),
+    activo: z.boolean().optional().meta({ description: 'Solo lo ve el admin: true solo si el alimento y su tipo están activos.' }),
   })
   .meta({ id: 'AlimentoResumen' });
 export type RespuestaAlimentoResumen = z.infer<typeof respuestaAlimentoResumen>;
@@ -29,20 +29,30 @@ export const respuestaAlimento = respuestaAlimentoResumen
 export type RespuestaAlimento = z.infer<typeof respuestaAlimento>;
 
 const ejemplo = { tipoAlimentoId: 1, variedad: 'Ecuador', kcalPor100g: 89, nutrientes: [{ nutrienteId: 1, cantidadPor100g: 1.1 }] };
+const AVISO_CAMBIO = 'Cambiar las calorías, los nutrientes o el tipo no pide confirmación: se avisa a quienes lo tienen en una comida (ver `GET /api/comidas/avisos`).';
 const LISTA_DE_NUTRIENTES = '`nutrientes` puede ir vacío, pero no puede repetir ninguno.';
 const TIPO_O_NUTRIENTE = 'El tipo está dado de baja o algún nutriente no existe.';
 
 export const docsAlimentos: DocsDeModulo = {
   grupo: 'Alimentos',
-  descripcion: 'Cada alimento es una variedad de un tipo de alimento. Está activo solo si él y su tipo lo están.',
+  descripcion: 'Cada alimento es una variedad de un tipo de alimento. Está activo solo si él y su tipo lo están; `activo` lo ve solo el admin.',
   rutas: {
     'GET /': {
       resumen: 'Listado de alimentos, sin sus nutrientes.',
       detalle:
-        '`nombre` busca en el tipo y en la variedad. `tipoAlimento` y `nutriente` van con su id. Con `nutriente` salen solo los que lo tienen, de los que más tienen cada 100 g a los que menos. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
-      respuestas: { 200: datos(z.array(respuestaAlimentoResumen)) },
+        'Hace falta `nombre` con al menos 2 letras o `tipoAlimento`: sin eso devuelve una lista vacía. Devuelve hasta 50, y `hayMas` dice si quedaron otros afuera. `nombre` busca en el tipo y en la variedad. `tipoAlimento` y `nutriente` van con su id. Con `nutriente` salen solo los que lo tienen, de los que más tienen cada 100 g a los que menos. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
+      respuestas: {
+        200: z.object({
+          datos: z.array(respuestaAlimentoResumen),
+          hayMas: z.boolean().meta({ description: 'true si hay más de 50 y quedaron afuera: hay que buscar con más detalle.' }),
+        }),
+      },
     },
-    'GET /:id': { resumen: 'Un alimento con su valor nutricional.', respuestas: { 200: datos(respuestaAlimento) } },
+    'GET /:id': {
+      resumen: 'Un alimento con su valor nutricional.',
+      respuestas: { 200: datos(respuestaAlimento) },
+      errores: { 404: 'No existe, o está dado de baja y no lo pide un admin.' },
+    },
     'POST /': {
       resumen: 'Agrega un alimento.',
       detalle: `Caso de uso "Administrador añade alimentos". ${LISTA_DE_NUTRIENTES}`,
@@ -52,14 +62,14 @@ export const docsAlimentos: DocsDeModulo = {
     },
     'PUT /:id': {
       resumen: 'Reemplaza todos los datos de un alimento.',
-      detalle: `Cambiar las calorías, los nutrientes o el tipo puede pedir confirmación. ${LISTA_DE_NUTRIENTES}`,
+      detalle: `${AVISO_CAMBIO} ${LISTA_DE_NUTRIENTES}`,
       ejemplo,
       respuestas: { 200: datos(respuestaAlimento) },
       errores: { 400: TIPO_O_NUTRIENTE },
     },
     'PATCH /:id': {
       resumen: 'Cambia algunos datos de un alimento.',
-      detalle: `Cambiar las calorías, los nutrientes o el tipo puede pedir confirmación. ${LISTA_DE_NUTRIENTES}`,
+      detalle: `${AVISO_CAMBIO} ${LISTA_DE_NUTRIENTES}`,
       ejemplo: { kcalPor100g: 92 },
       respuestas: { 200: datos(respuestaAlimento) },
       errores: { 400: TIPO_O_NUTRIENTE },

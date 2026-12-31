@@ -11,7 +11,7 @@ export const respuestaTipoAlimento = z
     porcionReferencia: z.number().meta({ description: 'En g o ml. Si se mide por unidad, lo que pesa en promedio una unidad.' }),
     esVegetariano: z.boolean(),
     esVegano: z.boolean(),
-    activo: z.boolean(),
+    activo: z.boolean().optional().meta({ description: 'Solo lo ve el admin. A los demás no les llegan los dados de baja.' }),
   })
   .meta({ id: 'TipoAlimento' });
 export type RespuestaTipoAlimento = z.infer<typeof respuestaTipoAlimento>;
@@ -19,13 +19,14 @@ export type RespuestaTipoAlimento = z.infer<typeof respuestaTipoAlimento>;
 export const respuestaTipoAlimentoConVariedades = respuestaTipoAlimento
   .extend({
     alimentos: z
-      .array(z.object({ id: z.number(), variedad: z.string(), kcalPor100g: z.number(), activo: z.boolean() }))
-      .meta({ description: 'Sus variedades.' }),
+      .array(z.object({ id: z.number(), variedad: z.string(), kcalPor100g: z.number(), activo: z.boolean().optional() }))
+      .meta({ description: 'Sus variedades. Quien no es admin no ve las dadas de baja, ni su `activo`.' }),
   })
   .meta({ id: 'TipoAlimentoConVariedades' });
 export type RespuestaTipoAlimentoConVariedades = z.infer<typeof respuestaTipoAlimentoConVariedades>;
 
 const ejemplo = { nombre: 'Banana', unidadMedida: UnidadAlimento.UNIDAD, porcionReferencia: 120, esVegetariano: true, esVegano: true };
+const AVISO_CAMBIO = 'Cambiar la unidad o la porción no pide confirmación: se avisa a quienes tienen sus variedades en una comida.';
 const REGLA_VEGANO = 'Un alimento vegano también tiene que ser vegetariano.';
 const NOMBRE_REPETIDO = 'Ya hay un tipo de alimento con ese nombre.';
 
@@ -35,10 +36,14 @@ export const docsTiposAlimento: DocsDeModulo = {
   rutas: {
     'GET /': {
       resumen: 'Listado de tipos de alimento.',
-      detalle: '`incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
+      detalle: '`nombre` también trae el tipo si coincide con una de sus variedades. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
       respuestas: { 200: datos(z.array(respuestaTipoAlimento)) },
     },
-    'GET /:id': { resumen: 'Un tipo de alimento con sus variedades.', respuestas: { 200: datos(respuestaTipoAlimentoConVariedades) } },
+    'GET /:id': {
+      resumen: 'Un tipo de alimento con sus variedades.',
+      respuestas: { 200: datos(respuestaTipoAlimentoConVariedades) },
+      errores: { 404: 'No existe, o está dado de baja y no lo pide un admin.' },
+    },
     'POST /': {
       resumen: 'Agrega un tipo de alimento.',
       detalle: `Si no viene \`porcionReferencia\`, es 100. ${REGLA_VEGANO}`,
@@ -48,14 +53,14 @@ export const docsTiposAlimento: DocsDeModulo = {
     },
     'PUT /:id': {
       resumen: 'Reemplaza todos los datos de un tipo de alimento.',
-      detalle: `Cambiar la unidad o la porción puede pedir confirmación. ${REGLA_VEGANO}`,
+      detalle: `${AVISO_CAMBIO} ${REGLA_VEGANO}`,
       ejemplo,
       respuestas: { 200: datos(respuestaTipoAlimentoConVariedades) },
       errores: { 409: NOMBRE_REPETIDO },
     },
     'PATCH /:id': {
       resumen: 'Cambia algunos datos de un tipo de alimento.',
-      detalle: `Cambiar la unidad o la porción puede pedir confirmación. ${REGLA_VEGANO}`,
+      detalle: `${AVISO_CAMBIO} ${REGLA_VEGANO}`,
       ejemplo: { porcionReferencia: 110 },
       respuestas: { 200: datos(respuestaTipoAlimentoConVariedades) },
       errores: { 409: NOMBRE_REPETIDO },

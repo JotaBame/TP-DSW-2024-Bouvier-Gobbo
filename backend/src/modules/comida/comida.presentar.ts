@@ -32,6 +32,9 @@ export function listarNutrientes(acumulados: Map<number, RespuestaNutrienteSumad
 export const tieneAlimentosDadosDeBaja = (c: Comida) =>
   c.alimentos.getItems().some((ac) => !ac.alimento.activo || !ac.alimento.tipoAlimento.activo);
 
+/** Algún alimento que el admin cambió y que el usuario todavía no vio (se limpia al abrir la comida). */
+export const tieneAlimentosModificados = (c: Comida) => c.alimentos.getItems().some((ac) => ac.alimentoModificado);
+
 /** Vegana o vegetariana si todos sus alimentos lo son (y tiene al menos uno). */
 export function clasificar(c: Comida) {
   const tipos = c.alimentos.getItems().map((ac) => ac.alimento.tipoAlimento);
@@ -51,6 +54,7 @@ export function presentarComidaResumen(c: Comida): RespuestaComidaResumen {
     cantidadAlimentos: c.alimentos.length,
     calorias: redondear(kcalTotal(c)),
     tieneAlimentosDadosDeBaja: tieneAlimentosDadosDeBaja(c),
+    tieneAlimentosModificados: tieneAlimentosModificados(c),
   };
 }
 
@@ -77,6 +81,7 @@ export function presentarComida(c: Comida): RespuestaComida {
         cantidad: redondear(nutrienteDeAlimento(na.cantidadPor100g, a, ac.cantidadAlimento), 2),
       })),
       activo: a.activo && t.activo,
+      alimentoModificado: ac.alimentoModificado,
       esVegano: t.esVegano,
       esVegetariano: t.esVegetariano,
     };
