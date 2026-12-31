@@ -33,6 +33,8 @@ SUM_TOLERANCE = 1.5       # avisa si agua + proteínas + grasas + carbohidratos 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_JSON = ROOT / 'src' / 'seeders' / 'data' / 'argenfoods.json'
 OUT_REPORT = ROOT / 'src' / 'seeders' / 'data' / 'argenfoods-informe.md'
+# Unidad y porción de referencia por tipo, con la fuente de cada valor (lo comparte con import-openfoodfacts.py).
+PORTIONS = Path(__file__).with_name('reference-portions.json')
 
 SOURCE = {
     'nombre': 'ARGENFOODS, Tabla de Composición de Alimentos',
@@ -125,6 +127,9 @@ TYPE_BY_PREFIX = [
     # (grupo o None para cualquiera, el nombre empieza con, tipo)
     ('Cereales', 'Trigo, pan', 'Pan'), ('Cereales', 'Centeno, pan', 'Pan'), ('Cereales', 'Maiz, pan', 'Pan'),
     ('Cereales', 'Trigo, galleta', 'Galletitas'), ('Cereales', 'Trigo, grisines', 'Galletitas'),
+    ('Cereales', 'Trigo, galletitas', 'Galletitas'),
+    ('Huevo', 'Huevo de gallina, clara', 'Clara de huevo'), ('Huevo', 'Huevo de gallina, yema', 'Yema de huevo'),
+    ('Leche', 'Leche, condensada', 'Leche condensada'),
     ('Cereales', 'Trigo, bizcochos', 'Bizcochos'), ('Cereales', 'Trigo, tallarines', 'Fideos'),
     ('Carnes', 'Hamburguesas', 'Vacuno'), ('Carnes', 'Salchichas', 'Salchicha tipo Viena'),
     ('Carnes', 'Jamon cocido', 'Jamón cocido'), ('Carnes', 'Lomo ahumado', 'Lomo ahumado de cerdo'),
@@ -516,12 +521,17 @@ def build(rows_by_group):
         if too_long:
             raise ValueError(f'Nombres de más de 100 caracteres: {too_long}')
 
+    portions = json.loads(PORTIONS.read_text(encoding='utf-8'))['tipos']
     out_types = []
     for t in sorted(tipos.values(), key=lambda t: t['nombre']):
         groups = t.pop('grupos')
         vegan = t['nombre'] in VEGAN_TYPES or groups <= VEGAN_GROUPS
         vegetarian = vegan or t['nombre'] in VEGETARIAN_TYPES or groups <= VEGETARIAN_GROUPS
-        out_types.append({'nombre': t['nombre'], 'unidadMedida': 'g', 'porcionReferencia': 100,
+        # Los tipos que no están en reference-portions.json quedan en g con 100 g (el informe los marca "sin fuente").
+        # Los valores de la tabla siguen siendo cada 100 g también en los tipos por unidad.
+        portion = portions.get(t['nombre'], {'unidadMedida': 'g', 'porcionReferencia': 100})
+        unit = 'g' if portion['unidadMedida'] == 'ml' else portion['unidadMedida']  # la tabla trae todo cada 100 g
+        out_types.append({'nombre': t['nombre'], 'unidadMedida': unit, 'porcionReferencia': portion['porcionReferencia'],
                           'esVegetariano': vegetarian, 'esVegano': vegan,
                           'variedades': sorted(t['variedades'], key=lambda x: x['variedad'])})
     nutrients = [{'nombre': n, 'unidadMedida': u, 'tipo': k} for tag, (n, u, k) in NUTRIENTS.items() if tag in used_nutrients]
@@ -533,8 +543,16 @@ def write_report(data, report):
     lines = ['# ARGENFOODS: informe de la carga', '',
              f'Se cargan {len(data["tiposAlimento"])} tipos de alimento con {n_var} variedades y {len(data["nutrientes"])} nutrientes.',
              'Este archivo lo arma `backend/scripts/import-food-data.py`; no se edita a mano.', '']
-    lines += ['## Vegano y vegetariano por tipo', '', '| Tipo | Vegetariano | Vegano |', '|---|---|---|']
-    lines += [f'| {t["nombre"]} | {"sí" if t["esVegetariano"] else "no"} | {"sí" if t["esVegano"] else "no"} |' for t in data['tiposAlimento']]
+    portions = json.loads(PORTIONS.read_text(encoding='utf-8'))['tipos']
+    lines += ['## Unidad, porción y vegano o vegetariano por tipo', '',
+              'Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice la fuente de cada una; '
+              '"sin fuente" quiere decir que el tipo quedó en 100 g. En un tipo por unidad, la porción es lo que pesa una unidad.', '',
+              '| Tipo | Unidad | Porción | Fuente | Vegetariano | Vegano |', '|---|---|---|---|---|---|']
+    for t in data['tiposAlimento']:
+        entry = portions.get(t['nombre'])
+        source = f'{entry["fuente"]}: {entry["detalle"]}' if entry else 'sin fuente'
+        lines.append(f'| {t["nombre"]} | {t["unidadMedida"]} | {t["porcionReferencia"]:g} | {source} | '
+                     f'{"sí" if t["esVegetariano"] else "no"} | {"sí" if t["esVegano"] else "no"} |')
     for title, items in report.items():
         lines += ['', f'## {title} ({len(items)})', ''] + [f'- {i}' for i in items]
     OUT_REPORT.write_text('\n'.join(lines) + '\n', encoding='utf-8')

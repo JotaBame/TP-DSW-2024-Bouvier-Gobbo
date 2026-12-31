@@ -1,0 +1,1801 @@
+{
+ "descripcion": "Unidad de medida y porción de referencia por tipo de alimento. Para un tipo por unidad, la porción es lo que pesa una unidad (en g). Los tipos que no están acá quedan en g con 100 g, sin fuente; los informes los listan. Lo leen import-food-data.py e import-openfoodfacts.py.",
+ "fuentes": {
+  "CAA": {
+   "nombre": "Código Alimentario Argentino, capítulo V: Reglamento Técnico MERCOSUR de porciones de alimentos envasados (Res. GMC 47/03)",
+   "url": "https://www.argentina.gob.ar/sites/default/files/capitulo_v_rotulacion_actualiz_2022-08.pdf"
+  },
+  "UBA": {
+   "nombre": "Medidas, equivalencias y porciones de alimentos, Facultad de Medicina (UBA), con datos de López y Suárez (2005) y Vázquez y Witriw (1997). Peso neto crudo.",
+   "url": "https://fmed.uba.ar/sites/default/files/2020-08/Peso-Volumen-Medidas%20de%20alimentos.pdf"
+  },
+  "envases": {
+   "nombre": "Porción que declaran los envases de Open Food Facts: mediana de los productos del tipo (diciembre 2026)",
+   "url": "https://world.openfoodfacts.org"
+  },
+  "FDA": {
+   "nombre": "FDA (EE. UU.), 21 CFR 101.12, tabla 2: cantidades de referencia habitualmente consumidas (porción del alimento comestible)",
+   "url": "https://www.govinfo.gov/content/pkg/CFR-2022-title21-vol2/pdf/CFR-2022-title21-vol2-sec101-12.pdf"
+  },
+  "FDA frutas": {
+   "nombre": "FDA (EE. UU.), información nutricional de frutas crudas: porción de cada fruta",
+   "url": "https://www.fda.gov/food/food-labeling-nutrition/raw-fruits-poster-text-version-accessible-version"
+  },
+  "USDA": {
+   "nombre": "USDA (EE. UU.), 9 CFR 317.312 (carnes) y 381.412 (aves): cantidades de referencia, cortes crudos",
+   "url": "https://www.law.cornell.edu/cfr/text/9/317.312"
+  }
+ },
+ "tipos": {
+  "Abadejo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Aceite de canola": {
+   "unidadMedida": "g",
+   "porcionReferencia": 13,
+   "fuente": "CAA",
+   "detalle": "Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g"
+  },
+  "Aceite de coco": {
+   "unidadMedida": "g",
+   "porcionReferencia": 13,
+   "fuente": "CAA",
+   "detalle": "Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g"
+  },
+  "Aceite de girasol": {
+   "unidadMedida": "g",
+   "porcionReferencia": 13,
+   "fuente": "CAA",
+   "detalle": "Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g"
+  },
+  "Aceite de girasol en ml": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 13,
+   "fuente": "CAA",
+   "detalle": "Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g"
+  },
+  "Aceite de maíz": {
+   "unidadMedida": "g",
+   "porcionReferencia": 13,
+   "fuente": "CAA",
+   "detalle": "Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g"
+  },
+  "Aceite de oliva": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 13,
+   "fuente": "CAA",
+   "detalle": "Aceites vegetales: 13 ml (1 cucharada)"
+  },
+  "Aceite de oliva en g": {
+   "unidadMedida": "g",
+   "porcionReferencia": 13,
+   "fuente": "CAA",
+   "detalle": "Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g"
+  },
+  "Aceite de uva": {
+   "unidadMedida": "g",
+   "porcionReferencia": 13,
+   "fuente": "CAA",
+   "detalle": "Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g"
+  },
+  "Aceite mezcla": {
+   "unidadMedida": "g",
+   "porcionReferencia": 13,
+   "fuente": "CAA",
+   "detalle": "Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g"
+  },
+  "Aceite mezcla en ml": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 13,
+   "fuente": "CAA",
+   "detalle": "Aceites vegetales: 13 ml (1 cucharada); los envases en gramos dicen 13 g"
+  },
+  "Aceituna de monte": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Aceituna negra": {
+   "unidadMedida": "g",
+   "porcionReferencia": 20,
+   "fuente": "CAA",
+   "detalle": "Aceituna: 20 g"
+  },
+  "Aceituna verde": {
+   "unidadMedida": "g",
+   "porcionReferencia": 20,
+   "fuente": "CAA",
+   "detalle": "Aceituna: 20 g"
+  },
+  "Aceitunas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 20,
+   "fuente": "CAA",
+   "detalle": "Aceituna: 20 g"
+  },
+  "Acelga": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Achicoria": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Achira": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Agua": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Bebidas sin alcohol: 200 ml (1 vaso)"
+  },
+  "Agua saborizada": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Jugos y bebidas sin alcohol: 200 ml (1 vaso)"
+  },
+  "Ajo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 4,
+   "fuente": "FDA",
+   "detalle": "Verduras para dar sabor (como el perejil): 4 g"
+  },
+  "Alcaucil": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Alfajor": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Brownies y alfajores: 40 g"
+  },
+  "Alfalfa": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Almendras": {
+   "unidadMedida": "g",
+   "porcionReferencia": 15,
+   "fuente": "CAA",
+   "detalle": "Semillas oleaginosas: 15 g (1 cucharada)"
+  },
+  "Amaranto": {
+   "unidadMedida": "g",
+   "porcionReferencia": 45,
+   "fuente": "CAA",
+   "detalle": "Cereales integrales crudos: 45 g"
+  },
+  "Amarillo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Ananá": {
+   "unidadMedida": "g",
+   "porcionReferencia": 112,
+   "fuente": "FDA frutas",
+   "detalle": "2 rodajas: 112 g"
+  },
+  "Ananá enlatado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "CAA",
+   "detalle": "Frutas en conserva: 140 g"
+  },
+  "Ancho": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Anchoa": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Anchoita": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Armado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Arroz": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Arroz crudo: 50 g (1/4 de taza)"
+  },
+  "Arroz blanco cocido": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Arroz y otros granos, cocidos: 140 g"
+  },
+  "Arveja": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Atún": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Atún, sardina, caballa y otros pescados (en conserva): 60 g"
+  },
+  "Atún al natural": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Atún en conserva: 60 g"
+  },
+  "Avellana": {
+   "unidadMedida": "g",
+   "porcionReferencia": 15,
+   "fuente": "CAA",
+   "detalle": "Semillas oleaginosas: 15 g (1 cucharada)"
+  },
+  "Avena": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Avena arrollada: 30 g (2 cucharadas)"
+  },
+  "Avena arrollada": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Avena arrollada: 30 g (2 cucharadas)"
+  },
+  "Azúcar": {
+   "unidadMedida": "g",
+   "porcionReferencia": 5,
+   "fuente": "CAA",
+   "detalle": "Azúcar: 5 g (1 cucharita)"
+  },
+  "Banana": {
+   "unidadMedida": "g",
+   "porcionReferencia": 130,
+   "fuente": "UBA",
+   "detalle": "Banana mediana, 130 g"
+  },
+  "Barra de cereal": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Barra de cereales con hasta 10% de grasa: 30 g"
+  },
+  "Barra proteica": {
+   "unidadMedida": "g",
+   "porcionReferencia": 46,
+   "fuente": "envases",
+   "detalle": "Mediana de 40 envases: 46 g"
+  },
+  "Batata": {
+   "unidadMedida": "g",
+   "porcionReferencia": 180,
+   "fuente": "UBA",
+   "detalle": "Batata mediana, 180 g"
+  },
+  "Bebida": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Jugos y bebidas sin alcohol: 200 ml (1 vaso)"
+  },
+  "Bebida energizante": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Jugos y bebidas sin alcohol: 200 ml (1 vaso)"
+  },
+  "Bebida isotónica": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Jugos y bebidas sin alcohol: 200 ml (1 vaso)"
+  },
+  "Bebida vegetal": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Jugos y bebidas sin alcohol: 200 ml (1 vaso)"
+  },
+  "Berenjena": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 250,
+   "fuente": "UBA",
+   "detalle": "Berenjena mediana, 250 g"
+  },
+  "Berro (hojas y tallo)": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Besugo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Bizcochos": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Galletitas saladas o dulces: 30 g"
+  },
+  "Boga": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Bonito": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Brócoli": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Brótola": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Budín y magdalenas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Bizcochuelos, budines y tortas: 60 g"
+  },
+  "Caballa": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Atún, sardina, caballa y otros pescados (en conserva): 60 g"
+  },
+  "Cacao en polvo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 20,
+   "fuente": "CAA",
+   "detalle": "Cacao y chocolate en polvo: 20 g (2 cucharadas)"
+  },
+  "Café": {
+   "unidadMedida": "g",
+   "porcionReferencia": 7,
+   "fuente": "envases",
+   "detalle": "Mediana de 11 envases: 7 g"
+  },
+  "Calamar": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Camarón": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Capuchino": {
+   "unidadMedida": "g",
+   "porcionReferencia": 14,
+   "fuente": "envases",
+   "detalle": "Mediana de 6 envases: 14 g"
+  },
+  "Caramelos y golosinas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 20,
+   "fuente": "CAA",
+   "detalle": "Caramelos, chupetines y pastillas: 20 g"
+  },
+  "Cardo (penca y hojas)": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Carne vacuna magra": {
+   "unidadMedida": "g",
+   "porcionReferencia": 114,
+   "fuente": "USDA",
+   "detalle": "Cortes de carne o ave, crudos: 114 g"
+  },
+  "Castaña de Pará": {
+   "unidadMedida": "g",
+   "porcionReferencia": 15,
+   "fuente": "CAA",
+   "detalle": "Semillas oleaginosas: 15 g (1 cucharada)"
+  },
+  "Castañeta": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Cebada": {
+   "unidadMedida": "g",
+   "porcionReferencia": 45,
+   "fuente": "CAA",
+   "detalle": "Cereales integrales crudos: 45 g"
+  },
+  "Cebolla blanca": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 120,
+   "fuente": "UBA",
+   "detalle": "Cebolla mediana, 120 g"
+  },
+  "Centeno": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Harinas de cereales: 50 g"
+  },
+  "Centolla": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Cerdo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 114,
+   "fuente": "USDA",
+   "detalle": "Cortes de carne o ave, crudos: 114 g"
+  },
+  "Cereales de desayuno": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Cereales para desayuno livianos: 30 g"
+  },
+  "Cereza": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA frutas",
+   "detalle": "21 cerezas: 140 g"
+  },
+  "Chaucha": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Choclo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 130,
+   "fuente": "CAA",
+   "detalle": "Jardineras y otras conservas de vegetales y legumbres: 130 g"
+  },
+  "Chocolate": {
+   "unidadMedida": "g",
+   "porcionReferencia": 25,
+   "fuente": "CAA",
+   "detalle": "Chocolates y bombones: 25 g"
+  },
+  "Chocolatín": {
+   "unidadMedida": "g",
+   "porcionReferencia": 25,
+   "fuente": "CAA",
+   "detalle": "Chocolates y bombones: 25 g"
+  },
+  "Chorizo y morcilla": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Chorizos y salchichas: 50 g"
+  },
+  "Ciruela": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "UBA",
+   "detalle": "Ciruela mediana, 60 g"
+  },
+  "Clara de huevo": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 35,
+   "fuente": "UBA",
+   "detalle": "Clara: 1 unidad, 35 g"
+  },
+  "Coliflor": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Comidas preparadas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "envases",
+   "detalle": "Mediana de 15 envases: 50 g"
+  },
+  "Congrio": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Cordero": {
+   "unidadMedida": "g",
+   "porcionReferencia": 114,
+   "fuente": "USDA",
+   "detalle": "Cortes de carne o ave, crudos: 114 g"
+  },
+  "Cornalito": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Corvina blanca": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Corvina negra": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Crema de leche": {
+   "unidadMedida": "g",
+   "porcionReferencia": 15,
+   "fuente": "CAA",
+   "detalle": "Crema de leche: 15 g (1 cucharada y media)"
+  },
+  "Crema de leche fluida": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 15,
+   "fuente": "CAA",
+   "detalle": "Crema de leche: 15 g (1 cucharada y media)"
+  },
+  "Damasco": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 30,
+   "fuente": "UBA",
+   "detalle": "Damasco mediano, 30 g"
+  },
+  "Diente de león": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Doca": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Dorado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Dulce de batata": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Dulces de corte: 40 g (1 rebanada)"
+  },
+  "Dulce de leche": {
+   "unidadMedida": "g",
+   "porcionReferencia": 20,
+   "fuente": "CAA",
+   "detalle": "Dulces en pasta, incluido el de leche: 20 g (1 cucharada)"
+  },
+  "Dulce de membrillo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Dulces de corte: 40 g (1 rebanada)"
+  },
+  "Durazno": {
+   "unidadMedida": "g",
+   "porcionReferencia": 150,
+   "fuente": "UBA",
+   "detalle": "Durazno mediano, 150 g"
+  },
+  "Escarola crespa": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Esparrago": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Especias": {
+   "unidadMedida": "g",
+   "porcionReferencia": 5,
+   "fuente": "CAA",
+   "detalle": "Condimentos preparados: 5 g (1 cucharita)"
+  },
+  "Espinaca": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Fiambres": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Embutidos y fiambres: 40 g"
+  },
+  "Fideos": {
+   "unidadMedida": "g",
+   "porcionReferencia": 80,
+   "fuente": "CAA",
+   "detalle": "Fideos y pastas secas: 80 g"
+  },
+  "Fideos cocidos": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Pastas, cocidas: 140 g"
+  },
+  "Fideos instantáneos": {
+   "unidadMedida": "g",
+   "porcionReferencia": 84,
+   "fuente": "envases",
+   "detalle": "Mediana de 14 envases: 84 g"
+  },
+  "Frutas desecadas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Frutas deshidratadas: 50 g"
+  },
+  "Frutas en almíbar": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "CAA",
+   "detalle": "Frutas en conserva: 140 g"
+  },
+  "Frutilla": {
+   "unidadMedida": "g",
+   "porcionReferencia": 147,
+   "fuente": "FDA frutas",
+   "detalle": "8 frutillas medianas: 147 g"
+  },
+  "Frutos rojos": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Frutos secos": {
+   "unidadMedida": "g",
+   "porcionReferencia": 15,
+   "fuente": "CAA",
+   "detalle": "Semillas oleaginosas: 15 g (1 cucharada)"
+  },
+  "Galletas de arroz": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Galletitas saladas o dulces: 30 g"
+  },
+  "Galletitas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Galletitas saladas o dulces: 30 g"
+  },
+  "Garbanzo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Gaseosa": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Jugos y bebidas sin alcohol: 200 ml (1 vaso)"
+  },
+  "Gatuso": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Gelatina": {
+   "unidadMedida": "g",
+   "porcionReferencia": 120,
+   "fuente": "CAA",
+   "detalle": "Postres de gelatina listos: 120 g (1 unidad)"
+  },
+  "Granada": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Grasa de cerdo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 10,
+   "fuente": "CAA",
+   "detalle": "Manteca, margarina y grasas: 10 g (1 cucharada)"
+  },
+  "Grasa vacuna": {
+   "unidadMedida": "g",
+   "porcionReferencia": 10,
+   "fuente": "CAA",
+   "detalle": "Manteca, margarina y grasas: 10 g (1 cucharada)"
+  },
+  "Guaraniná": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Habas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Hamburguesas": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 80,
+   "fuente": "UBA",
+   "detalle": "Hamburguesa industrial: 1 unidad, 80 g (la tabla del CAA también da 80 g)"
+  },
+  "Harina": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Harinas de cereales: 50 g"
+  },
+  "Helado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Helados: 60 g (1 bocha)"
+  },
+  "Higo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Hinojo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Hongos": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Vegetales en conserva (hongos, palmitos, etc.): 50 g"
+  },
+  "Huevo": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 50,
+   "fuente": "UBA",
+   "detalle": "Huevo entero: 1 unidad, 50 g"
+  },
+  "Huevo de codorniz": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "FDA",
+   "detalle": "Huevos de cualquier tamaño: 50 g"
+  },
+  "Huevo de gallina": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 50,
+   "fuente": "UBA",
+   "detalle": "Huevo entero: 1 unidad, 50 g"
+  },
+  "Hummus": {
+   "unidadMedida": "g",
+   "porcionReferencia": 15,
+   "fuente": "envases",
+   "detalle": "Mediana de 7 envases: 15 g"
+  },
+  "Jamón cocido": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Embutidos y fiambres: 40 g"
+  },
+  "Jamón crudo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Embutidos y fiambres: 40 g"
+  },
+  "Jugo": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Jugos y bebidas sin alcohol: 200 ml (1 vaso)"
+  },
+  "Jugo en polvo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 3,
+   "fuente": "UBA",
+   "detalle": "Jugo en polvo (Tang): 3 g"
+  },
+  "Jurel": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Kaki": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Kinoto": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Langostino": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Leche": {
+   "unidadMedida": "g",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Leche chocolatada": {
+   "unidadMedida": "g",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Leche chocolatada fluida": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Leche condensada": {
+   "unidadMedida": "g",
+   "porcionReferencia": 20,
+   "fuente": "CAA",
+   "detalle": "Leche condensada y jarabes: 20 g"
+  },
+  "Leche de burra": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Leche de cabra": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Leche de oveja": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Leche de vaca": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Leche de vaca parcialm. descremada": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Leche descremada": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida: 200 ml (1 vaso)"
+  },
+  "Leche en polvo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 25,
+   "fuente": "envases",
+   "detalle": "Mediana de 16 envases: 25 g"
+  },
+  "Leche fluida": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Leche humana": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, todos los tipos: 200 ml (1 vaso)"
+  },
+  "Lechuga": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Legumbres en conserva": {
+   "unidadMedida": "g",
+   "porcionReferencia": 130,
+   "fuente": "CAA",
+   "detalle": "Jardineras y otras conservas de vegetales y legumbres: 130 g"
+  },
+  "Lengua de vaca": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Lenguado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Lenteja": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Lentejas cocidas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 90,
+   "fuente": "FDA",
+   "detalle": "Legumbres cocidas: 90 g"
+  },
+  "Levadura": {
+   "unidadMedida": "g",
+   "porcionReferencia": 35,
+   "fuente": "envases",
+   "detalle": "Mediana de 5 envases: 35 g"
+  },
+  "Limón": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 58,
+   "fuente": "FDA frutas",
+   "detalle": "Limón mediano: 58 g"
+  },
+  "Lisa": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Lomo ahumado de cerdo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Embutidos y fiambres: 40 g"
+  },
+  "Lupino andino": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Maiz": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Maíz blanco, locro (crudo): 50 g"
+  },
+  "Maiz amarillo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Maíz blanco, locro (crudo): 50 g"
+  },
+  "Manteca": {
+   "unidadMedida": "g",
+   "porcionReferencia": 10,
+   "fuente": "CAA",
+   "detalle": "Manteca, margarina y grasas: 10 g (1 cucharada)"
+  },
+  "Mantequilla de maní": {
+   "unidadMedida": "g",
+   "porcionReferencia": 20,
+   "fuente": "CAA",
+   "detalle": "Pasta de maní: 20 g"
+  },
+  "Manzana": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 200,
+   "fuente": "UBA",
+   "detalle": "Manzana mediana, 200 g"
+  },
+  "Maní": {
+   "unidadMedida": "g",
+   "porcionReferencia": 15,
+   "fuente": "CAA",
+   "detalle": "Semillas oleaginosas: 15 g (1 cucharada)"
+  },
+  "Margarina": {
+   "unidadMedida": "g",
+   "porcionReferencia": 10,
+   "fuente": "CAA",
+   "detalle": "Manteca, margarina y grasas: 10 g (1 cucharada)"
+  },
+  "Mastuerzo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Mastuerzo (hoja y pecíolo)": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Mayonesa": {
+   "unidadMedida": "g",
+   "porcionReferencia": 12,
+   "fuente": "CAA",
+   "detalle": "Mayonesa: 12 g (1 cucharada)"
+  },
+  "Mburucuyá": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Medallones vegetales": {
+   "unidadMedida": "g",
+   "porcionReferencia": 80,
+   "fuente": "CAA",
+   "detalle": "Preparaciones a base de soja y milanesas de vegetales: 80 g"
+  },
+  "Mejillón": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Melón": {
+   "unidadMedida": "g",
+   "porcionReferencia": 134,
+   "fuente": "FDA frutas",
+   "detalle": "1/4 de melón mediano: 134 g"
+  },
+  "Membrillo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Merluza": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Mermelada": {
+   "unidadMedida": "g",
+   "porcionReferencia": 20,
+   "fuente": "CAA",
+   "detalle": "Mermeladas y jaleas: 20 g (1 cucharada)"
+  },
+  "Mero": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Miel": {
+   "unidadMedida": "g",
+   "porcionReferencia": 20,
+   "fuente": "CAA",
+   "detalle": "Miel y jarabes: 20 g"
+  },
+  "Milanesas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 130,
+   "fuente": "CAA",
+   "detalle": "Preparaciones de carne con harinas o rebozadas: 130 g"
+  },
+  "Moncholo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Mora": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Mortadela": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Embutidos y fiambres: 40 g"
+  },
+  "Nabo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Nuez": {
+   "unidadMedida": "g",
+   "porcionReferencia": 15,
+   "fuente": "CAA",
+   "detalle": "Semillas oleaginosas: 15 g (1 cucharada)"
+  },
+  "Palometa": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Palta": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "FDA",
+   "detalle": "Palta (como ingrediente): 50 g"
+  },
+  "Pan": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Panes envasados: 50 g"
+  },
+  "Pan integral": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Panes envasados: 50 g"
+  },
+  "Pan rallado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Pan rallado y rebozador: 30 g (3 cucharadas)"
+  },
+  "Papa": {
+   "unidadMedida": "g",
+   "porcionReferencia": 200,
+   "fuente": "UBA",
+   "detalle": "Papa mediana, 200 g"
+  },
+  "Papa hervida": {
+   "unidadMedida": "g",
+   "porcionReferencia": 200,
+   "fuente": "UBA",
+   "detalle": "Papa mediana, 200 g"
+  },
+  "Papas congeladas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "CAA",
+   "detalle": "Papa prefrita congelada: 85 g"
+  },
+  "Pargo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Pastas frescas y rellenas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "fuente": "CAA",
+   "detalle": "Fideos y pastas frescas con o sin relleno: 100 g"
+  },
+  "Pastrón": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Embutidos y fiambres: 40 g"
+  },
+  "Paté": {
+   "unidadMedida": "g",
+   "porcionReferencia": 10,
+   "fuente": "CAA",
+   "detalle": "Patés: 10 g (1 cucharita)"
+  },
+  "Patí": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Pechuga de pollo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 114,
+   "fuente": "USDA",
+   "detalle": "Cortes de carne o ave, crudos: 114 g"
+  },
+  "Pejerrey agua dulce": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Pejerrey mar": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Pepino": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 150,
+   "fuente": "UBA",
+   "detalle": "Pepino mediano, 150 g"
+  },
+  "Pera": {
+   "unidadMedida": "g",
+   "porcionReferencia": 166,
+   "fuente": "FDA frutas",
+   "detalle": "1 pera mediana: 166 g"
+  },
+  "Perejil": {
+   "unidadMedida": "g",
+   "porcionReferencia": 4,
+   "fuente": "FDA",
+   "detalle": "Verduras para dar sabor (como el perejil): 4 g"
+  },
+  "Pescadilla": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Pescado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 70,
+   "fuente": "envases",
+   "detalle": "Mediana de 8 envases: 70 g"
+  },
+  "Pez Gallo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Pez palo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Pistacho": {
+   "unidadMedida": "g",
+   "porcionReferencia": 15,
+   "fuente": "CAA",
+   "detalle": "Semillas oleaginosas: 15 g (1 cucharada)"
+  },
+  "Pizza y prepizza": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Masa para pizza: 40 g"
+  },
+  "Piñon de araucaria": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "FDA",
+   "detalle": "Frutos secos y semillas: 30 g"
+  },
+  "Polenta": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Harinas de cereales: 50 g"
+  },
+  "Pollo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 114,
+   "fuente": "USDA",
+   "detalle": "Cortes de carne o ave, crudos: 114 g"
+  },
+  "Pomelo": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 230,
+   "fuente": "UBA",
+   "detalle": "Pomelo mediano, 230 g"
+  },
+  "Poroto": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Poroto Alubia": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Poroto Carioca": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Poroto Colorado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Poroto Grand Berry": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Poroto Great Northern": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Poroto Negro": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Poroto Novy Bean": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Poroto Oval": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Poroto Pallares": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Poroto Small Red": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Postre": {
+   "unidadMedida": "g",
+   "porcionReferencia": 120,
+   "fuente": "CAA",
+   "detalle": "Postres lácteos: 120 g (1 unidad)"
+  },
+  "Premezcla": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "envases",
+   "detalle": "Mediana de 11 envases: 40 g"
+  },
+  "Puerro (bulbo, tallo y hojas)": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Puré de frutas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Pulpa de frutas para postres: 50 g"
+  },
+  "Queso": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Quesos (otros), untables y ricota: 30 g"
+  },
+  "Queso blanco descremado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Quesos (otros), untables y ricota: 30 g"
+  },
+  "Queso crema": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Quesos (otros), untables y ricota: 30 g"
+  },
+  "Quinua": {
+   "unidadMedida": "g",
+   "porcionReferencia": 45,
+   "fuente": "CAA",
+   "detalle": "Cereales integrales crudos: 45 g"
+  },
+  "Rabanito": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Radicheta": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Rana": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Carne de caza, cruda (misma cantidad que pescados): 110 g"
+  },
+  "Rebozados de pollo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 130,
+   "fuente": "CAA",
+   "detalle": "Preparaciones de carne con harinas o rebozadas: 130 g"
+  },
+  "Remolacha": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 80,
+   "fuente": "UBA",
+   "detalle": "Remolacha mediana, 80 g"
+  },
+  "Repollito Bruselas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Repollo blanco": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Ricota": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Quesos (otros), untables y ricota: 30 g"
+  },
+  "Rubio": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Salame": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Embutidos y fiambres: 40 g"
+  },
+  "Salchicha tipo Viena": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Chorizos y salchichas: 50 g"
+  },
+  "Salmón": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Atún, sardina, caballa y otros pescados (en conserva): 60 g"
+  },
+  "Salsa de tomate": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Salsa de tomate: 60 g (3 cucharadas)"
+  },
+  "Salsas y aderezos": {
+   "unidadMedida": "g",
+   "porcionReferencia": 12,
+   "fuente": "CAA",
+   "detalle": "Ketchup y mostaza: 12 g (1 cucharada)"
+  },
+  "Salsas y aderezos líquidos": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 12,
+   "fuente": "CAA",
+   "detalle": "Ketchup y mostaza: 12 g (1 cucharada)"
+  },
+  "Salsifí": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Salvado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 10,
+   "fuente": "CAA",
+   "detalle": "Salvado y germen de trigo: 10 g (1 cucharada)"
+  },
+  "Sandía": {
+   "unidadMedida": "g",
+   "porcionReferencia": 280,
+   "fuente": "FDA frutas",
+   "detalle": "1/18 de sandía mediana: 280 g"
+  },
+  "Sardina fueguina": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Sardinas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Atún, sardina, caballa y otros pescados (en conserva): 60 g"
+  },
+  "Semillas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 15,
+   "fuente": "CAA",
+   "detalle": "Semillas oleaginosas: 15 g (1 cucharada)"
+  },
+  "Snacks": {
+   "unidadMedida": "g",
+   "porcionReferencia": 25,
+   "fuente": "CAA",
+   "detalle": "Productos para copetín: 25 g"
+  },
+  "Soja": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Soja FT11": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Leguminosas secas: 60 g"
+  },
+  "Sopa": {
+   "unidadMedida": "g",
+   "porcionReferencia": 19,
+   "fuente": "envases",
+   "detalle": "Mediana de 9 envases: 19 g"
+  },
+  "Suplemento proteico": {
+   "unidadMedida": "g",
+   "porcionReferencia": 31,
+   "fuente": "envases",
+   "detalle": "Mediana de 33 envases: 31 g"
+  },
+  "Surubí": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Sábalo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Tapas para empanadas y tartas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Masa para empanadas y tartas: 30 g"
+  },
+  "Tapioca": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Tapioca: 30 g (2 cucharadas)"
+  },
+  "Tararira": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Testolin": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Pescados y mariscos, crudos: 110 g"
+  },
+  "Tofu": {
+   "unidadMedida": "g",
+   "porcionReferencia": 40,
+   "fuente": "CAA",
+   "detalle": "Tofu: 40 g (1 rebanada)"
+  },
+  "Tomate": {
+   "unidadMedida": "g",
+   "porcionReferencia": 150,
+   "fuente": "UBA",
+   "detalle": "Tomate redondo mediano, 150 g"
+  },
+  "Tomate envasado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 60,
+   "fuente": "CAA",
+   "detalle": "Puré o pulpa de vegetales, incluido tomate: 60 g"
+  },
+  "Tortillas y wraps": {
+   "unidadMedida": "g",
+   "porcionReferencia": 55,
+   "fuente": "envases",
+   "detalle": "Mediana de 15 envases: 55 g"
+  },
+  "Tostadas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 30,
+   "fuente": "CAA",
+   "detalle": "Tostadas: 30 g"
+  },
+  "Trigo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Harinas de cereales: 50 g"
+  },
+  "Ubajay": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  },
+  "Vacuno": {
+   "unidadMedida": "g",
+   "porcionReferencia": 114,
+   "fuente": "USDA",
+   "detalle": "Cortes de carne o ave, crudos: 114 g"
+  },
+  "Verdolaga": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Verduras congeladas": {
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "fuente": "envases",
+   "detalle": "Mediana de 7 envases: 100 g"
+  },
+  "Verduras en conserva": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Vegetales en conserva (hongos, palmitos, etc.): 50 g"
+  },
+  "Vinagre": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 10,
+   "fuente": "envases",
+   "detalle": "Mediana de 7 envases: 10 ml"
+  },
+  "Vizcacha": {
+   "unidadMedida": "g",
+   "porcionReferencia": 110,
+   "fuente": "FDA",
+   "detalle": "Carne de caza, cruda (misma cantidad que pescados): 110 g"
+  },
+  "Yema de huevo": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 15,
+   "fuente": "UBA",
+   "detalle": "Yema: 1 unidad, 15 g"
+  },
+  "Yerba mate": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "envases",
+   "detalle": "Mediana de 15 envases: 50 g"
+  },
+  "Yogur": {
+   "unidadMedida": "g",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Yogur bebible": {
+   "unidadMedida": "ml",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Leche fluida, bebida láctea y yogur: 200 g o ml (1 vaso)"
+  },
+  "Yogur natural": {
+   "unidadMedida": "g",
+   "porcionReferencia": 200,
+   "fuente": "CAA",
+   "detalle": "Yogur: 200 g (1 vaso)"
+  },
+  "Yuyo colorado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 85,
+   "fuente": "FDA",
+   "detalle": "Verduras frescas: 85 g"
+  },
+  "Zanahoria": {
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "fuente": "UBA",
+   "detalle": "Zanahoria mediana, 100 g"
+  },
+  "Zapallito": {
+   "unidadMedida": "unidad",
+   "porcionReferencia": 180,
+   "fuente": "UBA",
+   "detalle": "Zapallito mediano, 180 g"
+  },
+  "Zapallo": {
+   "unidadMedida": "g",
+   "porcionReferencia": 100,
+   "fuente": "UBA",
+   "detalle": "Calabaza: 1 rodaja mediana, 100 g"
+  },
+  "Ñandapirí": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "FDA",
+   "detalle": "Frutas frescas o congeladas: 140 g"
+  }
+ }
+}

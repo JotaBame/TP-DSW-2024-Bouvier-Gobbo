@@ -36,7 +36,7 @@ TP de Desarrollo de Software (UTN FRRo). Una app para armar comidas, repartirlas
 4. Copiar `frontend/.env.example` como `frontend/.env`.
 5. Crear las tablas con las migraciones: `pnpm --filter backend migration:up`
 6. Crear el primer administrador (usa `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`): `pnpm --filter backend admin:create`
-7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades, los alimentos de ARGENFOODS (ver [Datos de alimentos](#datos-de-alimentos)) y dos usuarios, cada uno con sus comidas y la dieta que sigue:
+7. Opcional, datos de prueba con el Seeder de MikroORM (`pnpm --filter backend seeder:run`, código en `backend/src/seeders/`): nutrientes, tipos de alimento con sus variedades, los alimentos de ARGENFOODS y los productos envasados de Open Food Facts (ver [Datos de alimentos](#datos-de-alimentos)) y dos usuarios, cada uno con sus comidas y la dieta que sigue:
    * `volumen@bizzfitness.local`, contraseña `Volumen123`: dieta de Volumen, con las mismas comidas todos los días y snacks que cambian según el día.
    * `definicion@bizzfitness.local`, contraseña `Definicion123`: dieta de Definición, con un menú distinto cada día.
 8. Levantar todo, cada uno en su terminal:
@@ -88,6 +88,10 @@ CREATE DATABASE bizz;
 ```
 
 ## Datos de alimentos
+
+**Unidad y porción de cada tipo:** salen de `backend/scripts/reference-portions.json`, que cita la fuente de cada valor: la tabla de porciones del Código Alimentario Argentino (cap. V, Res. GMC 47/03), los pesos por unidad de la Facultad de Medicina de la UBA y, donde no hay otra, la porción de los envases. Los tipos sin fuente quedan en 100 g y los informes de `backend/src/seeders/data/` los listan.
+
+Los productos envasados salen de **Open Food Facts** (https://world.openfoodfacts.org), una base colaborativa disponible bajo la [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/); cada dato, bajo la Database Contents License (DbCL). Los cargan voluntarios desde los envases, así que pueden faltar, estar incompletos o desactualizados. Se cargan solo los productos de Argentina con los valores del envase. A los que el envase no trae las kcal se les estiman (con proteínas, carbohidratos y grasas del envase si los trae, con la mediana de productos parecidos que sí tienen kcal, o con el alimento específico que dice su nombre según `backend/scripts/kcal-groups.json`, que cita de dónde sale cada valor). Los de tipos con kcal muy distintas entre productos (yogures, quesos, fiambres, café) entran con la mediana de su subtipo o su tipo y su variedad termina en "(kcal estimadas, posiblemente imprecisas)"; se cargan sin nutrientes y su variedad termina en "(kcal estimadas)". El informe dice cuántos entraron por cada método y cuánto erra la estimación; qué quedó afuera y por qué está en `backend/src/seeders/data/openfoodfacts-informe.md`, y el JSON lo arma `backend/scripts/import-openfoodfacts.py`. Ese JSON es una base derivada de Open Food Facts, así que se comparte bajo la misma licencia (ODbL).
 
 Los alimentos genéricos salen de **ARGENFOODS, Tabla de Composición de Alimentos, © 2024, Universidad Nacional de Luján**: https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm (actualizada el 12/9/2024). Compilación: Sara J. Closa, M.C. de Landeta. Programador y diseño web: Mariano Santinelli.
 

@@ -22,3 +22,7 @@ Thumbs.db
 !.vscode/settings.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# Respuestas de la API de Open Food Facts (las guarda backend/scripts/fetch-openfoodfacts.py)
+openfoodfacts-api.jsonl
+__pycache__/
