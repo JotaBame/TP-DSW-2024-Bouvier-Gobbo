@@ -75,3 +75,10 @@ Revisé la primera iteración del frontend generado por la IA. Descubrí un prob
 * Subí el modelo de dominio actualizado (19:43).
 * Agregué una regla de negocio: un alimento dado de baja se mantiene en las comidas ya armadas, aun cuando se copian, pero deja de aparecer en las listas y no puede agregarse a otras. Se notifica al usuario y se le sugiere cambiarlo.
 * La carga de Open Food Facts quedó en el PR #12, con 3.471 productos. Dejé pendientes los que no traen kcal.
+
+## 30/12/2026
+* Revisé código del backend y pedí tres cambios: avisar a los usuarios cuando se modifica un alimento de sus comidas, en lugar de pedirle confirmación al admin; que solo el admin vea si un alimento está activo; y bajar el margen del aviso de calorías del 5 % al 2 %.
+* Definí que las comidas que no se usan en ningún día se quitan solo de la dieta y siguen en Mis comidas, y que de cada alimento de una comida se guarda un solo dato, el total, por simplicidad.
+* Corregí el modelo de dominio: cada comida de la dieta puede tener muchos seguimientos (0..N).
+* Decidí sumar los productos que no traían kcal, con valores investigados y marcados como estimados o posiblemente imprecisos.
+* Mergeé los PR #13 (backend) y #14 (front) con los cambios que pedí el 29/12.
