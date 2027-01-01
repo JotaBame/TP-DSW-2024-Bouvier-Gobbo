@@ -20,14 +20,12 @@ export const schemaComida = camposComida.refine(sinRepetidos, mensajeRepetidos);
 export const schemaModificarComida = camposComida.partial().refine(sinRepetidos, mensajeRepetidos);
 export type DatosComida = Partial<z.infer<typeof camposComida>>;
 
-/** Filtros del modelo: vegana, vegetariana, y que tenga un micro o macronutriente. */
+/** Filtros del listado: por nombre, vegana y vegetariana. */
 export const schemaFiltroComidas = z.object({
   nombre: z.string().trim().optional(),
   /** Solo comidas con todos sus alimentos veganos. */
   vegana: z.stringbool().optional(),
   /** Solo comidas con todos sus alimentos vegetarianos. */
   vegetariana: z.stringbool().optional(),
-  /** Solo comidas que tienen este nutriente, de las que más tienen cada 100 g de comida a las que menos. */
-  nutriente: z.coerce.number().int().positive().optional(),
 });
 export type FiltroComidas = z.infer<typeof schemaFiltroComidas>;
