@@ -1032,7 +1032,7 @@ Listado de tus comidas.
 
 🔒 Pide iniciar sesión.
 
-Con `nutriente` (su id) salen solo las que lo tienen, de las que más tienen cada 100 g de comida a las que menos. Para esa cuenta, los alimentos por unidad pasan a gramos con su porción de referencia y 1 ml cuenta como 1 g.
+`nombre` busca en el nombre de la comida. Una comida sin alimentos no es vegana ni vegetariana.
 
 En la URL, opcionales:
 
@@ -1041,7 +1041,6 @@ En la URL, opcionales:
 | `nombre` | texto |
 | `vegana` | `true`, `false` |
 | `vegetariana` | `true`, `false` |
-| `nutriente` | entero |
 
 | Código | Respuesta |
 |:-|:-|

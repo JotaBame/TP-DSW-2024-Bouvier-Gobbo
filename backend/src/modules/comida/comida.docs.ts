@@ -72,8 +72,7 @@ export const docsComidas: DocsDeModulo = {
   rutas: {
     'GET /': {
       resumen: 'Listado de tus comidas.',
-      detalle:
-        'Con `nutriente` (su id) salen solo las que lo tienen, de las que más tienen cada 100 g de comida a las que menos. Para esa cuenta, los alimentos por unidad pasan a gramos con su porción de referencia y 1 ml cuenta como 1 g.',
+      detalle: '`nombre` busca en el nombre de la comida. Una comida sin alimentos no es vegana ni vegetariana.',
       respuestas: { 200: datos(z.array(respuestaComidaResumen)) },
     },
     'GET /avisos': {
