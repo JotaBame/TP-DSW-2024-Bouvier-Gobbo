@@ -38,10 +38,13 @@ export const docsTiposAlimento: DocsDeModulo = {
       resumen: 'Buscador de tipos de alimento (el de armar comida).',
       detalle:
         `${BUSQUEDA} Primero salen los tipos cuyo nombre coincide. Después, los que coinciden por una variedad, con esa variedad en \`coincidencia\`. ` +
-        'Quien no es admin no ve los tipos sin variedades activas. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
+        'Sin `orden`, cada grupo va del que mejor coincide al que peor; con `orden=asc` o `desc`, por nombre. Quien no es admin no ve los tipos sin variedades activas. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
       respuestas: {
         200: paginado(
           respuestaTipoAlimento.extend({
+            cantidadVariedades: z.number().meta({ description: 'Cuántas de sus variedades coinciden con la búsqueda (todas, si el nombre del tipo coincide).' }),
+            kcalMinima: z.number().nullable().meta({ description: 'Las kcal cada 100 g más bajas entre esas variedades. null si no tiene ninguna.' }),
+            kcalMaxima: z.number().nullable().meta({ description: 'Las kcal cada 100 g más altas entre esas variedades. null si no tiene ninguna.' }),
             coincidencia: z
               .object({ id: z.number(), variedad: z.string() })
               .optional()

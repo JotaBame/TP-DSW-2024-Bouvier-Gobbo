@@ -389,6 +389,25 @@ describe('búsqueda por partes de palabra', () => {
     const porNombreDeTipo = await request(app).get('/api/tipos-alimento?nombre=lente').expect(200);
     expect(porNombreDeTipo.body.datos.map((t: { nombre: string }) => t.nombre)).toEqual(['Prueba lentejas']);
     expect(porNombreDeTipo.body.datos[0]).not.toHaveProperty('coincidencia');
+
+    // Cuántas variedades coinciden y sus kcal, y el orden por nombre.
+    const resumen = (res: request.Response) =>
+      res.body.datos.map((t: { nombre: string; cantidadVariedades: number; kcalMinima: number; kcalMaxima: number }) => [
+        t.nombre,
+        t.cantidadVariedades,
+        t.kcalMinima,
+        t.kcalMaxima,
+      ]);
+    expect(resumen(await request(app).get('/api/tipos-alimento?nombre=prueba').expect(200))).toEqual([
+      ['Prueba hígado', 1, 100, 100],
+      ['Prueba lentejas', 3, 100, 100],
+    ]);
+    expect(resumen(await request(app).get('/api/tipos-alimento?nombre=prueba&orden=desc').expect(200)).map((t: string[]) => t[0])).toEqual([
+      'Prueba lentejas',
+      'Prueba hígado',
+    ]);
+    expect(resumen(await request(app).get('/api/tipos-alimento?nombre=prueba se').expect(200))).toEqual([['Prueba lentejas', 1, 100, 100]]);
+    await request(app).get('/api/tipos-alimento?orden=al-reves').expect(400);
   });
 
   it('un tipo sin variedades no sale en el buscador, salvo para el admin', async () => {
@@ -401,6 +420,8 @@ describe('búsqueda por partes de palabra', () => {
       'Prueba hígado',
       'Prueba lentejas',
     ]);
+    const vacio = (await request(app).get('/api/tipos-alimento?nombre=vacío').set(admin).expect(200)).body.datos[0];
+    expect(vacio).toMatchObject({ nombre: 'Prueba vacío', cantidadVariedades: 0, kcalMinima: null, kcalMaxima: null });
   });
 });
 

@@ -82,6 +82,7 @@ interface FilaVariedad {
   tipoNombre: string;
   id: number;
   variedad: string;
+  kcalPor100g: number;
 }
 
 /** Variedades que coinciden con la búsqueda (todas las palabras en "tipo + variedad"). */
@@ -89,7 +90,7 @@ async function variedadesQueCoinciden(em: EntityManager, filtro: FiltroBusqueda)
   const { sql, params } = condiciones(filtro, true);
   conPalabras("concat(t.nombre, ' ', a.variedad)", filtro.palabras, sql, params);
   return em.getConnection().execute<FilaVariedad[]>(
-    `select t.id as tipoId, t.nombre as tipoNombre, a.id, a.variedad
+    `select t.id as tipoId, t.nombre as tipoNombre, a.id, a.variedad, a.kcal_por100g as kcalPor100g
      from alimento a join tipo_alimento t on t.id = a.tipo_alimento_id ${donde(sql)}`,
     params,
   );
@@ -97,49 +98,81 @@ async function variedadesQueCoinciden(em: EntityManager, filtro: FiltroBusqueda)
 
 const porNombre = (x: string, y: string) => x.localeCompare(y, 'es', { sensitivity: 'base' });
 
+/** Orden del buscador de tipos: por lo que mejor coincide (sin `orden`) o por nombre. */
+export type OrdenTipos = 'asc' | 'desc';
+
 export interface TipoEncontrado {
   id: number;
   /** Solo si el tipo apareció por una de sus variedades: la que mejor coincide. */
   coincidencia?: { id: number; variedad: string };
+  /** Cuántas de sus variedades coinciden con la búsqueda, y sus kcal cada 100 g más baja y más alta (null si no tiene). */
+  cantidadVariedades: number;
+  kcalMinima: number | null;
+  kcalMaxima: number | null;
 }
 
 /**
  * Tipos de alimento que coinciden, ya ordenados: primero los de nombre que coincide y después los que
- * aparecen por una variedad, cada grupo del que mejor coincide al que peor.
- * Con `sinVariedades` false no trae los tipos que no tienen ninguna variedad activa.
+ * aparecen por una variedad. Dentro de cada grupo, del que mejor coincide al que peor, o por nombre si
+ * viene `orden`. Con `sinVariedades` false no trae los tipos que no tienen ninguna variedad activa.
  */
-export async function buscarTipos(em: EntityManager, filtro: FiltroBusqueda, sinVariedades: boolean): Promise<TipoEncontrado[]> {
+export async function buscarTipos(
+  em: EntityManager,
+  filtro: FiltroBusqueda,
+  sinVariedades: boolean,
+  orden?: OrdenTipos,
+): Promise<TipoEncontrado[]> {
   const { sql, params } = condiciones(filtro, false);
   conPalabras('t.nombre', filtro.palabras, sql, params);
   if (!sinVariedades) sql.push('exists (select 1 from alimento a where a.tipo_alimento_id = t.id and a.activo = 1)');
   const porTipo = await em
     .getConnection()
     .execute<{ id: number; nombre: string }[]>(`select t.id, t.nombre from tipo_alimento t ${donde(sql)}`, params);
-  if (!filtro.palabras.length) return porTipo.sort((x, y) => porNombre(x.nombre, y.nombre)).map(({ id }) => ({ id }));
+  const yaEstan = new Set(porTipo.map((t) => t.id));
+
+  // Las variedades que coinciden, por tipo: cuántas son, sus kcal, y la que mejor coincide si el tipo salió por ella.
+  const variedades = new Map<number, { tipoNombre: string; cantidad: number; min: number; max: number; mejor?: FilaVariedad & { puntos: number } }>();
+  for (const v of await variedadesQueCoinciden(em, filtro)) {
+    const kcal = Number(v.kcalPor100g);
+    const datos = variedades.get(v.tipoId) ?? { tipoNombre: v.tipoNombre, cantidad: 0, min: kcal, max: kcal };
+    datos.cantidad++;
+    datos.min = Math.min(datos.min, kcal);
+    datos.max = Math.max(datos.max, kcal);
+    if (!yaEstan.has(v.tipoId)) {
+      const puntos = puntaje(v.variedad, filtro.palabras);
+      const actual = datos.mejor;
+      if (!actual || (puntos - actual.puntos || v.variedad.length - actual.variedad.length || porNombre(v.variedad, actual.variedad)) < 0) {
+        datos.mejor = { ...v, puntos };
+      }
+    }
+    variedades.set(v.tipoId, datos);
+  }
+  const resumen = (id: number) => {
+    const v = variedades.get(id);
+    return { cantidadVariedades: v?.cantidad ?? 0, kcalMinima: v?.min ?? null, kcalMaxima: v?.max ?? null };
+  };
+  const porNombreSegun = (x: string, y: string) => (orden === 'desc' ? porNombre(y, x) : porNombre(x, y));
+
   const porNombreDeTipo = porTipo
     .map((t) => ({ ...t, puntos: puntaje(t.nombre, filtro.palabras) }))
-    .sort((x, y) => x.puntos - y.puntos || x.nombre.length - y.nombre.length || porNombre(x.nombre, y.nombre));
+    .sort((x, y) =>
+      orden || !filtro.palabras.length
+        ? porNombreSegun(x.nombre, y.nombre)
+        : x.puntos - y.puntos || x.nombre.length - y.nombre.length || porNombre(x.nombre, y.nombre),
+    )
+    .map(({ id }) => ({ id, ...resumen(id) }));
+  if (!filtro.palabras.length) return porNombreDeTipo;
 
-  // Los tipos que aparecen por una variedad: se queda con la variedad que mejor coincide de cada uno.
-  const yaEstan = new Set(porTipo.map((t) => t.id));
-  const mejores = new Map<number, FilaVariedad & { puntos: number }>();
-  for (const v of await variedadesQueCoinciden(em, filtro)) {
-    if (yaEstan.has(v.tipoId)) continue;
-    const puntos = puntaje(v.variedad, filtro.palabras);
-    const actual = mejores.get(v.tipoId);
-    const mejor =
-      !actual || (puntos - actual.puntos || v.variedad.length - actual.variedad.length || porNombre(v.variedad, actual.variedad)) < 0;
-    if (mejor) {
-      mejores.set(v.tipoId, { ...v, puntos });
-    }
-  }
-  const porVariedad = [...mejores.values()].sort(
-    (x, y) => x.puntos - y.puntos || x.variedad.length - y.variedad.length || porNombre(x.tipoNombre, y.tipoNombre),
-  );
-  return [
-    ...porNombreDeTipo.map(({ id }) => ({ id })),
-    ...porVariedad.map((v) => ({ id: v.tipoId, coincidencia: { id: v.id, variedad: v.variedad } })),
-  ];
+  const porVariedad = [...variedades.entries()]
+    .filter(([id]) => !yaEstan.has(id))
+    .map(([id, v]) => ({ id, tipoNombre: v.tipoNombre, mejor: v.mejor! }))
+    .sort((x, y) =>
+      orden
+        ? porNombreSegun(x.tipoNombre, y.tipoNombre)
+        : x.mejor.puntos - y.mejor.puntos || x.mejor.variedad.length - y.mejor.variedad.length || porNombre(x.tipoNombre, y.tipoNombre),
+    )
+    .map(({ id, mejor }) => ({ id, coincidencia: { id: mejor.id, variedad: mejor.variedad }, ...resumen(id) }));
+  return [...porNombreDeTipo, ...porVariedad];
 }
 
 /**
