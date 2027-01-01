@@ -623,7 +623,7 @@ Un tipo de alimento es el alimento en general (por ejemplo, "Banana"). Sus varie
 
 | Ruta |  | Qué hace |
 |:-|:-|:-|
-| [GET /api/tipos-alimento](#get-apitipos-alimento) |  | Listado de tipos de alimento. |
+| [GET /api/tipos-alimento](#get-apitipos-alimento) |  | Buscador de tipos de alimento (el de armar comida). |
 | [POST /api/tipos-alimento](#post-apitipos-alimento) | 🛡️ | Agrega un tipo de alimento. |
 | [GET /api/tipos-alimento/{id}](#get-apitipos-alimentoid) |  | Un tipo de alimento con sus variedades. |
 | [PUT /api/tipos-alimento/{id}](#put-apitipos-alimentoid) | 🛡️ | Reemplaza todos los datos de un tipo de alimento. |
@@ -633,11 +633,11 @@ Un tipo de alimento es el alimento en general (por ejemplo, "Banana"). Sus varie
 
 ### GET /api/tipos-alimento
 
-Listado de tipos de alimento.
+Buscador de tipos de alimento (el de armar comida).
 
 Sin cuenta. Si llega un token, se tiene en cuenta.
 
-`nombre` también trae el tipo si coincide con una de sus variedades. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.
+`nombre` busca por partes de palabra, sin importar tildes ni mayúsculas: cada palabra tiene que aparecer en el nombre del tipo o en su variedad, en cualquier orden (por ejemplo, "pure tomate arcor" encuentra "Tomate envasado: Puré de tomate (Arcor)"). Devuelve de a 20 por página (`pagina`, empieza en 1). Primero salen los tipos cuyo nombre coincide. Después, los que coinciden por una variedad, con esa variedad en `coincidencia`. Quien no es admin no ve los tipos sin variedades activas. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.
 
 En la URL, opcionales:
 
@@ -647,10 +647,11 @@ En la URL, opcionales:
 | `vegano` | `true`, `false` |
 | `vegetariano` | `true`, `false` |
 | `incluirInactivos` | `true`, `false` |
+| `pagina` | entero |
 
 | Código | Respuesta |
 |:-|:-|
-| 200 | Salió bien. `datos`: lista de [TipoAlimento](#tipoalimento). |
+| 200 | Salió bien. `datos`: lista de objeto. |
 | 400 | Datos inválidos: los detalles dicen qué campo. |
 
 ### POST /api/tipos-alimento
@@ -828,7 +829,7 @@ Listado de alimentos, sin sus nutrientes.
 
 Sin cuenta. Si llega un token, se tiene en cuenta.
 
-Hace falta `nombre` con al menos 2 letras o `tipoAlimento`: sin eso devuelve una lista vacía. Devuelve hasta 50, y `hayMas` dice si quedaron otros afuera. `nombre` busca en el tipo y en la variedad. `tipoAlimento` y `nutriente` van con su id. Con `nutriente` salen solo los que lo tienen, de los que más tienen cada 100 g a los que menos. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.
+Hace falta `nombre` con al menos 2 letras o `tipoAlimento`: sin eso devuelve una lista vacía. `nombre` busca por partes de palabra, sin importar tildes ni mayúsculas: cada palabra tiene que aparecer en el nombre del tipo o en su variedad, en cualquier orden (por ejemplo, "pure tomate arcor" encuentra "Tomate envasado: Puré de tomate (Arcor)"). Devuelve de a 20 por página (`pagina`, empieza en 1). Primero salen los de tipos cuyo nombre coincide y después los que coinciden por la variedad, del que mejor coincide al que peor. `tipoAlimento` va con su id. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.
 
 En la URL, opcionales:
 
@@ -838,8 +839,8 @@ En la URL, opcionales:
 | `tipoAlimento` | entero |
 | `vegano` | `true`, `false` |
 | `vegetariano` | `true`, `false` |
-| `nutriente` | entero |
 | `incluirInactivos` | `true`, `false` |
+| `pagina` | entero |
 
 | Código | Respuesta |
 |:-|:-|
@@ -1797,18 +1798,6 @@ Lo que devuelve la API cuando algo sale mal.
 |:-|:-|:-|
 | `token` | texto | JWT para el encabezado `Authorization: Bearer <token>`. |
 | `usuario` | [Usuario](#usuario) |  |
-
-### TipoAlimento
-
-| Campo | Tipo | Notas |
-|:-|:-|:-|
-| `id` | número |  |
-| `nombre` | texto |  |
-| `unidadMedida` | `g`, `ml`, `unidad` |  |
-| `porcionReferencia` | número | En g o ml. Si se mide por unidad, lo que pesa en promedio una unidad. |
-| `esVegetariano` | true o false |  |
-| `esVegano` | true o false |  |
-| `activo` | true o false | Solo lo ve el admin. A los demás no les llegan los dados de baja. |
 
 ### TipoAlimentoConVariedades
 

@@ -1,6 +1,6 @@
 // Documentación de las rutas de tipos de alimento: qué hace y qué devuelve cada una (ver src/docs).
 import { z } from 'zod';
-import { datos, datosConMensaje, SIN_CUERPO, type DocsDeModulo } from '../../docs/tipos.js';
+import { BUSQUEDA, datos, datosConMensaje, paginado, SIN_CUERPO, type DocsDeModulo } from '../../docs/tipos.js';
 import { UnidadAlimento } from './tipo-alimento.entity.js';
 
 export const respuestaTipoAlimento = z
@@ -35,9 +35,20 @@ export const docsTiposAlimento: DocsDeModulo = {
   descripcion: 'Un tipo de alimento es el alimento en general (por ejemplo, "Banana"). Sus variedades o marcas son los alimentos.',
   rutas: {
     'GET /': {
-      resumen: 'Listado de tipos de alimento.',
-      detalle: '`nombre` también trae el tipo si coincide con una de sus variedades. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
-      respuestas: { 200: datos(z.array(respuestaTipoAlimento)) },
+      resumen: 'Buscador de tipos de alimento (el de armar comida).',
+      detalle:
+        `${BUSQUEDA} Primero salen los tipos cuyo nombre coincide. Después, los que coinciden por una variedad, con esa variedad en \`coincidencia\`. ` +
+        'Quien no es admin no ve los tipos sin variedades activas. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
+      respuestas: {
+        200: paginado(
+          respuestaTipoAlimento.extend({
+            coincidencia: z
+              .object({ id: z.number(), variedad: z.string() })
+              .optional()
+              .meta({ description: 'Solo si el tipo salió por una variedad: la que mejor coincide. Con su id se la encuentra en `GET /{id}`.' }),
+          }),
+        ),
+      },
     },
     'GET /:id': {
       resumen: 'Un tipo de alimento con sus variedades.',

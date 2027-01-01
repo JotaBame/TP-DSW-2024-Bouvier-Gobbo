@@ -29,3 +29,11 @@ export const schemaCodigo = z.object({
     .max(20000, 'El código es demasiado largo')
     .meta({ description: 'El código entero: empieza con C1. (comida) o D1. (dieta) y distingue mayúsculas.' }),
 });
+
+/** Número de página de un listado, empieza en 1. */
+export const schemaPagina = z.coerce
+  .number('La página tiene que ser un número')
+  .int('La página va sin decimales')
+  .min(1, 'La página empieza en 1')
+  .default(1)
+  .meta({ description: 'Empieza en 1. Cada página trae hasta 20.' });
