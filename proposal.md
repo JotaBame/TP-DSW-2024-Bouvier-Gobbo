@@ -13,7 +13,14 @@
 * [#5 Docs: volver a levantarla y clases del modelo en proposal](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/5)
 * [#6 Alimentos de ARGENFOODS en el seeder](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/6)
 * [#7 Front con el modelo nuevo](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/7)
+* [#8 proposal: links al MD y al DER, variedades y lista de PRs](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/8)
 * [#9 Filtro por nutriente ordenado y 4 valores de ARGENFOODS corregidos](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/9)
+* [#10 docs: minutas, índice y evidencia de los tests](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/10)
+* [#11 Documentación de la API generada desde el código](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/11)
+* [#12 Carga los productos envasados de Open Food Facts](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/12)
+* [#13 Backend del feedback del 29/12: códigos que rearman comidas y dietas, búsqueda acotada, avisos y SeguimientoComida](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/13)
+* [#14 Front del feedback del 29/12, con el backend del PR #13](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/14)
+* [#15 Kcal estimadas para más productos de Open Food Facts](https://github.com/JotaBame/TP-DSW-2024-Bouvier-Gobbo/pull/15)
 
 ### Tecnologías
 * Backend: Node.js, Express, TypeScript, MikroORM (con migraciones) y MySQL.
