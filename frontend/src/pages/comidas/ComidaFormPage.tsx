@@ -1,11 +1,12 @@
 // Caso de uso "Usuario arma receta": crear o editar una comida con sus alimentos y cantidades.
-// Los alimentos en g o ml se cargan como tamaño de porción × cantidad de porciones; los que se
+// Los alimentos en g o ml se cargan como tamaño de porción × cantidad de porciones (el tamaño, vacío,
+// es la porción de referencia del alimento, que se ve en gris); los que se
 // miden por unidad, solo con la cantidad. Se guarda un solo dato, el total. Mientras se escribe se
 // ve lo que aporta cada alimento y el total de calorías y nutrientes, con la misma cuenta que el backend.
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, ChevronDown, Info, Plus, RotateCcw, Save, Trash2, TriangleAlert, X } from 'lucide-react';
-import { alimentosServicio, comidasServicio } from '../../api/servicios';
+import { alimentosServicio, comidasServicio, nutrientesServicio } from '../../api/servicios';
 import { useCarga, mensajeDeError } from '../../hooks/useCarga';
 import { useConfirmacion } from '../../hooks/useConfirmacion';
 import { CodigoCompartir } from '../../components/CodigoCompartir';
@@ -16,27 +17,30 @@ import { Cargando } from '../../components/ui/Cargando';
 import { Campo } from '../../components/ui/Campo';
 import { CampoConPasos } from '../../components/ui/CampoConPasos';
 import { Dialogo } from '../../components/ui/Dialogo';
+import { MarcaEstimada } from '../../components/ui/MarcaEstimada';
 import { EncabezadoPagina, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { gramosDe, kcalDe, UNIDADES_MAXIMAS_POR_COMIDA } from '../../lib/calorias';
 import { erroresPorCampo } from '../../lib/errores';
 import { abreviaturaUnidad, formatearKcal, formatearNumero, textoBase } from '../../lib/formato';
-import { conMayuscula } from '../../lib/texto';
-import type { Alimento, AlimentoDeComida, Comida } from '../../models';
+import { ordenarNutrientes } from '../../lib/nutrientes';
+import { nombreVariedad, separarEstimacion } from '../../lib/texto';
+import type { Alimento, AlimentoDeComida, Comida, TipoNutriente } from '../../models';
 
 /** kcalPor100g y cantidadPor100g se refieren a 100 g (o 100 ml). */
 const BASE_GRAMOS = 100;
-/** De cuánto en cuánto cambian los botones del tamaño de la porción (g o ml). */
-const PASO_PORCION = 10;
 /** La cantidad se guarda con hasta 2 decimales. */
 const redondear = (n: number) => Math.round(n * 100) / 100;
 
+/** Lo que hace falta de un alimento para las cuentas. Una ficha completa (Alimento) también sirve. */
+type AlimentoEnFila = Omit<Alimento, 'nutrientes'> & {
+  nutrientes: { id: number; nombre: string; unidadMedida: string; cantidadPor100g: number; tipo?: TipoNutriente }[];
+};
+
 /**
  * Un alimento dentro del formulario, con su detalle (para los nutrientes). Los valores quedan como
- * texto mientras se escriben. En los alimentos por unidad "porcion" no se usa y "porciones" son las unidades.
+ * texto mientras se escriben. "porcion" vacía es la porción de referencia del alimento. En los
+ * alimentos por unidad "porcion" no se usa y "porciones" son las unidades.
  */
-/** Lo que hace falta de un alimento para las cuentas. Una ficha completa (Alimento) también sirve. */
-type AlimentoEnFila = Omit<Alimento, 'nutrientes'> & { nutrientes: { id: number; nombre: string; unidadMedida: string; cantidadPor100g: number }[] };
-
 interface Fila {
   alimento: AlimentoEnFila;
   porcion: string;
@@ -51,12 +55,13 @@ interface Fila {
 
 const porUnidad = (a: AlimentoEnFila) => a.unidadMedida === 'unidad';
 /** Lo que se guarda: unidades, o tamaño × cantidad de porciones en g o ml. */
-const cantidadDe = (f: Fila) => (porUnidad(f.alimento) ? Number(f.porciones) || 0 : redondear((Number(f.porcion) || 0) * (Number(f.porciones) || 0)));
+const tamanioPorcion = (f: Fila) => Number(f.porcion) || f.alimento.porcionReferencia;
+const cantidadDe = (f: Fila) => (porUnidad(f.alimento) ? Number(f.porciones) || 0 : redondear(tamanioPorcion(f) * (Number(f.porciones) || 0)));
 const kcalDeFila = (f: Fila) => kcalDe(f.alimento, cantidadDe(f));
 
 /** Una fila nueva: 1 unidad o 1 porción de referencia. */
 function filaNueva(alimento: Alimento): Fila {
-  return { alimento, porcion: String(alimento.porcionReferencia), porciones: '1', dadoDeBaja: false, modificado: false, sinFicha: false };
+  return { alimento, porcion: '', porciones: '1', dadoDeBaja: false, modificado: false, sinFicha: false };
 }
 
 /**
@@ -92,10 +97,10 @@ function filaGuardada(guardado: AlimentoDeComida, ficha: Alimento | null): Fila 
   const alimento = ficha ?? alimentoDesdeComida(guardado);
   const cantidad = guardado.cantidadAlimento;
   const marcas = { dadoDeBaja: !guardado.activo, modificado: guardado.alimentoModificado, sinFicha: ficha === null };
-  if (porUnidad(alimento)) return { alimento, porcion: String(alimento.porcionReferencia), porciones: String(cantidad), ...marcas };
+  if (porUnidad(alimento)) return { alimento, porcion: '', porciones: String(cantidad), ...marcas };
   const porciones = cantidad / alimento.porcionReferencia;
   return Math.abs(redondear(porciones) * alimento.porcionReferencia - cantidad) < 1e-6
-    ? { alimento, porcion: String(alimento.porcionReferencia), porciones: String(redondear(porciones)), ...marcas }
+    ? { alimento, porcion: '', porciones: String(redondear(porciones)), ...marcas }
     : { alimento, porcion: String(cantidad), porciones: '1', ...marcas };
 }
 
@@ -167,16 +172,19 @@ export function ComidaFormPage() {
   }, [existente.datos, nombre, descripcion, filas]);
 
   const total = useMemo(() => filas.reduce((t, f) => t + kcalDeFila(f), 0), [filas]);
+  // Si macro o micro: lo trae la ficha del alimento; para los dados de baja sale de la lista de nutrientes.
+  const listaNutrientes = useCarga(() => nutrientesServicio.listar().catch(() => []), []);
+  const tipoNutriente = useMemo(() => new Map((listaNutrientes.datos ?? []).map((n) => [n.id, n.tipo])), [listaNutrientes.datos]);
   const nutrientesTotales = useMemo(() => {
-    const suma = new Map<number, { nombre: string; unidadMedida: string; cantidad: number }>();
+    const suma = new Map<number, { nombre: string; unidadMedida: string; tipo?: TipoNutriente; cantidad: number }>();
     for (const f of filas) {
       for (const n of nutrientesDeFila(f)) {
         const previo = suma.get(n.id);
-        suma.set(n.id, { nombre: n.nombre, unidadMedida: n.unidadMedida, cantidad: (previo?.cantidad ?? 0) + n.cantidad });
+        suma.set(n.id, { nombre: n.nombre, unidadMedida: n.unidadMedida, tipo: n.tipo ?? tipoNutriente.get(n.id), cantidad: (previo?.cantidad ?? 0) + n.cantidad });
       }
     }
-    return [...suma.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-  }, [filas]);
+    return ordenarNutrientes([...suma.values()]);
+  }, [filas, tipoNutriente]);
 
   async function agregar(idVariedad: number) {
     if (filas.some((f) => f.alimento.id === idVariedad)) return;
@@ -202,7 +210,7 @@ export function ComidaFormPage() {
       const resultado = await conConfirmacion((confirmar) => (esNueva ? comidasServicio.crear(datos) : comidasServicio.modificar(Number(id), datos, confirmar)));
       if (resultado.cancelado) return;
       avisar('exito', esNueva ? 'Comida creada.' : 'Comida guardada.');
-      navegar(esNueva ? `/comidas/${resultado.valor.id}` : '/comidas');
+      navegar('/comidas');
     } catch (err) {
       setErrores(erroresPorCampo(err));
       avisar('error', mensajeDeError(err));
@@ -259,7 +267,7 @@ export function ComidaFormPage() {
         <div role="alert" className="mb-6 flex gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200">
           <TriangleAlert className="size-5 shrink-0" />
           <p>
-            Ya no está {dadosDeBaja.map((f) => `${f.alimento.nombre} (${f.alimento.variedad})`).join(', ')}. Te sugerimos cambiarlo por otro alimento: si lo
+            Ya no está {dadosDeBaja.map((f) => `${f.alimento.nombre} (${nombreVariedad(f.alimento.variedad)})`).join(', ')}. Te sugerimos cambiarlo por otro alimento: si lo
             sacás, no lo vas a poder volver a agregar.
           </p>
         </div>
@@ -269,7 +277,7 @@ export function ComidaFormPage() {
         <div role="status" className="mb-6 flex gap-3 rounded-xl bg-sky-50 p-4 text-sm text-sky-900 ring-1 ring-sky-200">
           <Info className="size-5 shrink-0" />
           <p>
-            Cambió el valor nutricional de {modificados.map((f) => `${f.alimento.nombre} (${f.alimento.variedad})`).join(', ')}. Revisá las calorías y los nutrientes de esta
+            Cambió el valor nutricional de {modificados.map((f) => `${f.alimento.nombre} (${nombreVariedad(f.alimento.variedad)})`).join(', ')}. Revisá las calorías y los nutrientes de esta
             comida.
           </p>
         </div>
@@ -294,7 +302,7 @@ export function ComidaFormPage() {
               Alimentos <span className="text-sm font-normal text-slate-500">· total {formatearKcal(total)}</span>
             </h2>
             <Boton icono={<Plus className="size-4" />} onClick={() => setAgregando(true)}>
-              Añadir alimentos
+              Añadir alimento
             </Boton>
           </div>
           {errores.alimentos && <p className="mb-3 text-sm text-rose-600">{errores.alimentos}</p>}
@@ -312,6 +320,7 @@ export function ComidaFormPage() {
                 <FilaAlimento
                   key={f.alimento.id}
                   fila={f}
+                  tipoNutriente={tipoNutriente}
                   onCambio={(cambios) => setFilas(filas.map((x, j) => (j === i ? { ...x, ...cambios } : x)))}
                   onSacar={() => setFilas(filas.filter((_, j) => j !== i))}
                 />
@@ -365,10 +374,18 @@ export function ComidaFormPage() {
   );
 }
 
-function FilaAlimento({ fila, onCambio, onSacar }: { fila: Fila; onCambio: (cambios: Partial<Fila>) => void; onSacar: () => void }) {
+interface PropsFila {
+  fila: Fila;
+  /** Si cada nutriente es macro o micro, para ordenar lo que aporta. */
+  tipoNutriente: Map<number, TipoNutriente>;
+  onCambio: (cambios: Partial<Fila>) => void;
+  onSacar: () => void;
+}
+
+function FilaAlimento({ fila, tipoNutriente, onCambio, onSacar }: PropsFila) {
   const { alimento: a } = fila;
   const unidad = abreviaturaUnidad(a.unidadMedida);
-  const aporte = nutrientesDeFila(fila);
+  const aporte = ordenarNutrientes(nutrientesDeFila(fila).map((n) => ({ ...n, tipo: n.tipo ?? tipoNutriente.get(n.id) })));
   const [abierta, setAbierta] = useState(false);
   return (
     <li className="py-3">
@@ -381,9 +398,15 @@ function FilaAlimento({ fila, onCambio, onSacar }: { fila: Fila; onCambio: (camb
               {a.nombre} {fila.dadoDeBaja && <Insignia tono="ambar">Ya no está</Insignia>} {fila.modificado && <Insignia tono="azul">Cambió</Insignia>}
             </span>
             <span className="block truncate text-xs text-slate-500">
-              {conMayuscula(a.variedad)}
+              {nombreVariedad(a.variedad)}
               {/* Sin la ficha (dado de baja) no se sabe lo que pesa una unidad ni la porción: no se muestra. */}
-              {!fila.sinFicha && ` · ${formatearNumero(a.kcalPor100g)} kcal ${textoBase(a.unidadMedida)}`}
+              {!fila.sinFicha && (
+                <>
+                  {' · '}
+                  <MarcaEstimada estimacion={separarEstimacion(a.variedad).estimacion} />
+                  {formatearNumero(a.kcalPor100g)} kcal {textoBase(a.unidadMedida)}
+                </>
+              )}
               {!fila.sinFicha && porUnidad(a) && ` · 1 unidad = ${formatearNumero(a.porcionReferencia)} g`}
             </span>
           </span>
@@ -396,7 +419,7 @@ function FilaAlimento({ fila, onCambio, onSacar }: { fila: Fila; onCambio: (camb
           ) : (
             <>
               <div className="w-36">
-                <CampoConPasos etiqueta="Porción" etiquetaVisible valor={fila.porcion} onCambio={(porcion) => onCambio({ porcion })} paso={PASO_PORCION} minimo={PASO_PORCION} sufijo={unidad} />
+                <CampoPorcion valor={fila.porcion} porDefecto={a.porcionReferencia} unidad={unidad} onCambio={(porcion) => onCambio({ porcion })} />
               </div>
               <span className="pb-2 text-sm text-slate-400" aria-hidden>
                 ×
@@ -427,5 +450,35 @@ function FilaAlimento({ fila, onCambio, onSacar }: { fila: Fila; onCambio: (camb
         </p>
       )}
     </li>
+  );
+}
+
+/**
+ * El tamaño de la porción, escrito a mano. Vacío vale la porción de referencia del alimento, que se
+ * ve en gris: si se borra el número, vuelve a esa.
+ */
+function CampoPorcion({ valor, porDefecto, unidad, onCambio }: { valor: string; porDefecto: number; unidad: string; onCambio: (valor: string) => void }) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-xs font-medium text-slate-500">
+        Porción
+      </label>
+      <span className="relative block">
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min={0.01}
+          step="any"
+          placeholder={formatearNumero(porDefecto)}
+          value={valor}
+          onChange={(e) => onCambio(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+          className="h-9 w-full rounded-lg border-0 bg-white pr-8 pl-3 text-sm tabular-nums ring-1 ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-marca-500 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        />
+        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-slate-400">{unidad}</span>
+      </span>
+    </div>
   );
 }

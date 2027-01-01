@@ -7,7 +7,7 @@ const FUENTE = {
   url: 'https://www.argenfood.unlu.edu.ar/Tablas/Tabla.htm',
   nota: 'Todos los datos que contiene son analíticos o calculados a partir de esos valores.',
   estimadas:
-    'Las kcal de las variedades marcadas "(kcal estimadas)" no son de la tabla: las calculamos con los mismos factores que usa ARGENFOODS (proteínas y carbohidratos 4 kcal/g, lípidos 9 kcal/g).',
+    'Las kcal marcadas con ≈ no son de la tabla: son estimadas (las calculamos con los mismos factores que usa ARGENFOODS: proteínas y carbohidratos 4 kcal/g, lípidos 9 kcal/g). Con ≈ en naranja, pueden no ser exactas.',
   // Página de fuentes de la tabla, tal cual.
   fuentes: [
     'Centro de Investigación en Tecnología Pesquera (CITEP) - Mar del Plata',
@@ -55,8 +55,8 @@ export function FuenteDatos({ conBarraInferior = true }: { conBarraInferior?: bo
             Open Database License
           </a>
           . Los cargan voluntarios desde los envases: pueden faltar, estar incompletos o desactualizados. Si el envase no trae
-          las kcal, las estimamos a partir del propio envase o de productos parecidos, y el producto dice "(kcal estimadas)"
-          o, si la estimación puede errar bastante, "(kcal estimadas, posiblemente imprecisas)".
+          las kcal, las estimamos a partir del propio envase o de productos parecidos, y se marcan con ≈ (en naranja si la
+          estimación puede errar bastante).
         </p>
         <details className="mt-1">
           <summary className="cursor-pointer hover:text-slate-800">Fuentes de la tabla</summary>

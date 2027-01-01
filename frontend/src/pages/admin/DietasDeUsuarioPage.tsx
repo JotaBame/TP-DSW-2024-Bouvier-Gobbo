@@ -79,6 +79,11 @@ function Semana({ idUsuario, idDieta }: { idUsuario: number; idDieta: number }) 
             <span className={`text-sm tabular-nums ${dia.fueraDeMargen ? 'font-medium text-amber-700' : 'text-slate-500'}`}>
               {dia.fueraDeMargen && <TriangleAlert className="mr-1 inline size-4 align-[-3px]" />}
               {formatearKcal(dia.calorias)}
+              {dia.fueraDeMargen && dia.comidas.length > 0 && (
+                <span className="block text-xs">
+                  {dia.diferencia < 0 ? 'Faltan' : 'Sobran'} {formatearKcal(Math.abs(dia.diferencia))}
+                </span>
+              )}
             </span>
           </li>
         ))}

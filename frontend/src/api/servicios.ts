@@ -68,10 +68,31 @@ export interface FiltroTiposAlimento {
   vegano?: boolean;
   vegetariano?: boolean;
   incluirInactivos?: boolean;
+  /** Sin orden, del que mejor coincide al que peor; con orden, por nombre. */
+  orden?: 'asc' | 'desc';
+  /** De 1 en adelante; cada página trae hasta 20. */
+  pagina?: number;
+}
+
+/** Una fila del buscador de alimentos. */
+export interface TipoEncontrado extends TipoAlimentoResumen {
+  /** Si el tipo apareció por una de sus variedades: la que mejor coincide con lo buscado. */
+  coincidencia?: { id: number; variedad: string };
+  /** De las variedades que coinciden. Las kcal llegan en null si no tiene ninguna (solo lo ve el admin). */
+  cantidadVariedades?: number;
+  kcalMinima?: number | null;
+  kcalMaxima?: number | null;
 }
 
 export const tiposAlimentoServicio = {
-  listar: (filtro: FiltroTiposAlimento = {}) => api.get<TipoAlimentoResumen[]>('/api/tipos-alimento', { ...filtro }),
+  /**
+   * Búsqueda por partes de palabra, de a una página, primero lo que mejor coincide; "hayMas" avisa si hay otra.
+   * No trae los tipos sin variedades, salvo al admin.
+   */
+  buscar: async (filtro: FiltroTiposAlimento) => {
+    const { datos, hayMas = false } = await api.getCompleto<TipoEncontrado[]>('/api/tipos-alimento', { ...filtro });
+    return { datos, hayMas };
+  },
   obtener: (id: number) => api.get<TipoAlimento>(`/api/tipos-alimento/${id}`),
   crear: (datos: DatosTipoAlimento) => api.post<TipoAlimento>('/api/tipos-alimento', datos),
   modificar: (id: number, datos: DatosTipoAlimento) => api.put<TipoAlimento>(`/api/tipos-alimento/${id}`, datos),
@@ -80,21 +101,7 @@ export const tiposAlimentoServicio = {
   reactivar: (id: number) => api.post<TipoAlimento>(`/api/tipos-alimento/${id}/reactivar`),
 };
 
-export interface FiltroAlimentos {
-  nombre?: string;
-  tipoAlimento?: number;
-  vegano?: boolean;
-  vegetariano?: boolean;
-  nutriente?: number;
-  incluirInactivos?: boolean;
-}
-
 export const alimentosServicio = {
-  /** Sin un nombre de 2 letras o más (o un tipo) no trae nada. Trae hasta 50; "hayMas" avisa si quedaron afuera. */
-  listar: async (filtro: FiltroAlimentos = {}) => {
-    const { datos, hayMas = false } = await api.getCompleto<AlimentoResumen[]>('/api/alimentos', { ...filtro });
-    return { datos, hayMas };
-  },
   obtener: (id: number) => api.get<Alimento>(`/api/alimentos/${id}`),
   crear: (datos: DatosAlimento) => api.post<Alimento>('/api/alimentos', datos),
   modificar: (id: number, datos: DatosAlimento) => api.put<Alimento>(`/api/alimentos/${id}`, datos),
@@ -107,7 +114,6 @@ export interface FiltroComidas {
   nombre?: string;
   vegana?: boolean;
   vegetariana?: boolean;
-  nutriente?: number;
 }
 
 export const comidasServicio = {

@@ -1,15 +1,16 @@
-// Ventana para agregar alimentos a una comida: se busca igual que en la página Alimentos,
-// se elige primero el alimento y después sus variedades. Queda abierta para agregar varios.
+// Ventana para agregar un alimento a una comida: se busca igual que en la página Alimentos, se elige
+// primero el alimento y después la variedad. Elegir la variedad la agrega y cierra la ventana; al
+// abrirla de nuevo vuelve al buscador.
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronRight, Plus, Search, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, Search, X } from 'lucide-react';
 import { tiposAlimentoServicio } from '../../api/servicios';
 import { useCarga } from '../../hooks/useCarga';
 import { formatearNumero, textoBase, textoPorcion } from '../../lib/formato';
-import { conMayuscula } from '../../lib/texto';
-import { Boton } from '../ui/Boton';
+import { nombreVariedad, normalizar, separarEstimacion } from '../../lib/texto';
 import { Cargando } from '../ui/Cargando';
+import { MarcaEstimada } from '../ui/MarcaEstimada';
 import { EstadoVacio, MensajeError } from '../ui/Tarjeta';
-import { AvisoHayMas, ContenidoFilaTipo, FiltrosBusqueda, useBusquedaAlimentos } from './BusquedaAlimentos';
+import { ContenidoFilaTipo, FiltrosBusqueda, useBusquedaAlimentos, VerMas } from './BusquedaAlimentos';
 
 interface Props {
   abierto: boolean;
@@ -22,7 +23,13 @@ interface Props {
 export function DialogoAgregarAlimentos({ abierto, yaAgregados, onAgregar, onCerrar }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const busqueda = useBusquedaAlimentos();
-  const [idTipo, setIdTipo] = useState<number | null>(null);
+  // El alimento elegido, y la variedad que coincidió con la búsqueda (para mostrarla primero).
+  const [elegido, setElegido] = useState<{ idTipo: number; idVariedad?: number } | null>(null);
+
+  // Al cerrar vuelve al buscador, para la próxima vez.
+  useEffect(() => {
+    if (!abierto) setElegido(null);
+  }, [abierto]);
 
   useEffect(() => {
     const dialogo = ref.current;
@@ -49,7 +56,7 @@ export function DialogoAgregarAlimentos({ abierto, yaAgregados, onAgregar, onCer
     >
       <div className="flex items-center justify-between gap-3 border-b-4 border-gris bg-white px-5 py-4">
         <h2 id="titulo-agregar-alimentos" className="text-lg font-semibold text-slate-900">
-          Añadir alimentos
+          Añadir alimento
         </h2>
         <button type="button" onClick={onCerrar} aria-label="Cerrar" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <X className="size-5" />
@@ -57,7 +64,7 @@ export function DialogoAgregarAlimentos({ abierto, yaAgregados, onAgregar, onCer
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
-        {idTipo === null ? (
+        {elegido === null ? (
           <>
             <div className="mb-4 rounded-tarjeta bg-white p-4 shadow-sm ring-1 ring-slate-200/70">
               <FiltrosBusqueda busqueda={busqueda} autoFocus />
@@ -76,9 +83,8 @@ export function DialogoAgregarAlimentos({ abierto, yaAgregados, onAgregar, onCer
                   <li key={f.id}>
                     <button
                       type="button"
-                      disabled={f.variedades === 0}
-                      onClick={() => setIdTipo(f.id)}
-                      className="group flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-marca-50/60 disabled:cursor-not-allowed disabled:opacity-60"
+                      onClick={() => setElegido({ idTipo: f.id, idVariedad: f.variedadCoincidente?.id })}
+                      className="group flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-marca-50/60"
                     >
                       <ContenidoFilaTipo fila={f} />
                       <ChevronRight className="size-4 shrink-0 text-slate-300 group-hover:text-marca-600" />
@@ -87,25 +93,51 @@ export function DialogoAgregarAlimentos({ abierto, yaAgregados, onAgregar, onCer
                 ))}
               </ul>
             )}
-            <AvisoHayMas busqueda={busqueda} />
+            <VerMas busqueda={busqueda} />
           </>
         ) : (
-          <Variedades idTipo={idTipo} yaAgregados={yaAgregados} onAgregar={onAgregar} onVolver={() => setIdTipo(null)} />
+          <Variedades
+            idTipo={elegido.idTipo}
+            idDestacada={elegido.idVariedad}
+            yaAgregados={yaAgregados}
+            onElegir={(id) => {
+              onAgregar(id);
+              onCerrar();
+            }}
+            onVolver={() => setElegido(null)}
+          />
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-5 py-3">
-        <p className="text-sm text-slate-500">
-          {yaAgregados.size} {yaAgregados.size === 1 ? 'alimento' : 'alimentos'} en la comida
-        </p>
-        <Boton onClick={onCerrar}>Listo</Boton>
-      </div>
     </dialog>
   );
 }
 
-function Variedades({ idTipo, yaAgregados, onAgregar, onVolver }: { idTipo: number; yaAgregados: Set<number>; onAgregar: (id: number) => void; onVolver: () => void }) {
+/** Con más variedades que estas, se puede buscar entre ellas. */
+const VARIEDADES_PARA_BUSCAR = 6;
+
+interface PropsVariedades {
+  idTipo: number;
+  /** La variedad que coincidió con la búsqueda: se resalta y se muestra de entrada. */
+  idDestacada?: number;
+  yaAgregados: Set<number>;
+  onElegir: (idVariedad: number) => void;
+  onVolver: () => void;
+}
+
+function Variedades({ idTipo, idDestacada, yaAgregados, onElegir, onVolver }: PropsVariedades) {
   const { datos: tipo, cargando, error, recargar } = useCarga(() => tiposAlimentoServicio.obtener(idTipo), [idTipo]);
+  const [buscar, setBuscar] = useState('');
+  const lista = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    if (tipo && idDestacada) lista.current?.querySelector(`[data-variedad="${idDestacada}"]`)?.scrollIntoView({ block: 'center' });
+  }, [tipo, idDestacada]);
+
+  // Al admin le llegan también las dadas de baja: no se pueden agregar a una comida.
+  const activas = (tipo?.alimentos ?? []).filter((v) => v.activo !== false).sort((a, b) => nombreVariedad(a.variedad).localeCompare(nombreVariedad(b.variedad), 'es'));
+  const visibles = activas.filter((v) => normalizar(nombreVariedad(v.variedad)).includes(normalizar(buscar)));
+
   return (
     <>
       <button
@@ -121,36 +153,62 @@ function Variedades({ idTipo, yaAgregados, onAgregar, onVolver }: { idTipo: numb
         <Cargando />
       ) : (
         <>
-          <h3 className="text-lg font-semibold text-slate-900">{tipo.nombre}</h3>
-          <p className="mb-3 text-sm text-slate-500">Porción de referencia: {textoPorcion(tipo.unidadMedida, tipo.porcionReferencia)}. Elegí las variedades.</p>
-          <ul className="divide-y divide-slate-100 overflow-hidden rounded-tarjeta bg-white shadow-sm ring-1 ring-slate-200/70">
-            {tipo.alimentos
-              // Al admin le llegan también las dadas de baja: no se pueden agregar a una comida.
-              .filter((v) => v.activo !== false)
-              .sort((a, b) => a.variedad.localeCompare(b.variedad, 'es'))
-              .map((v) => {
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h3 className="text-lg font-semibold text-slate-900">{tipo.nombre}</h3>
+              <p className="text-sm text-slate-500">Porción de referencia: {textoPorcion(tipo.unidadMedida, tipo.porcionReferencia)}. Elegí la variedad.</p>
+            </div>
+            {activas.length > VARIEDADES_PARA_BUSCAR && (
+              <div className="relative min-w-52 flex-1 sm:max-w-xs">
+                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  aria-label="Buscar variedad"
+                  placeholder="Buscar variedad..."
+                  value={buscar}
+                  onChange={(e) => setBuscar(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+                  className="block w-full rounded-xl border-0 bg-white py-2 pr-3 pl-9 text-sm shadow-sm ring-1 ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-marca-500 focus:outline-none"
+                />
+              </div>
+            )}
+          </div>
+          {visibles.length === 0 ? (
+            <EstadoVacio icono={<Search className="size-6" />} titulo="Ninguna variedad coincide" texto="Probá con otra búsqueda." />
+          ) : (
+            <ul ref={lista} className="divide-y divide-slate-100 overflow-hidden rounded-tarjeta bg-white shadow-sm ring-1 ring-slate-200/70">
+              {visibles.map((v) => {
                 const agregado = yaAgregados.has(v.id);
+                const destacada = v.id === idDestacada;
                 return (
-                  <li key={v.id} className="flex items-center gap-3 px-4 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-slate-900">{conMayuscula(v.variedad)}</p>
-                      <p className="text-sm text-slate-500">
-                        {formatearNumero(v.kcalPor100g)} kcal {textoBase(tipo.unidadMedida)}
-                      </p>
-                    </div>
-                    {agregado ? (
-                      <span className="inline-flex items-center gap-1 text-sm text-marca-700">
-                        <Check className="size-4" /> Agregado
+                  <li key={v.id} data-variedad={v.id}>
+                    <button
+                      type="button"
+                      disabled={agregado}
+                      onClick={() => onElegir(v.id)}
+                      aria-label={`Agregar ${tipo.nombre}, ${nombreVariedad(v.variedad)}`}
+                      className={`group flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-marca-50/60 disabled:cursor-default disabled:hover:bg-transparent ${destacada ? 'bg-marca-50 ring-2 ring-marca-400 ring-inset' : ''}`}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium text-slate-900">{nombreVariedad(v.variedad)}</span>
+                        <span className="block text-sm text-slate-500">
+                          <MarcaEstimada estimacion={separarEstimacion(v.variedad).estimacion} />
+                          {formatearNumero(v.kcalPor100g)} kcal {textoBase(tipo.unidadMedida)}
+                        </span>
                       </span>
-                    ) : (
-                      <Boton tamanio="sm" variante="secundario" icono={<Plus className="size-4" />} onClick={() => onAgregar(v.id)} aria-label={`Agregar ${tipo.nombre}, ${v.variedad}`}>
-                        Agregar
-                      </Boton>
-                    )}
+                      {agregado ? (
+                        <span className="inline-flex items-center gap-1 text-sm text-marca-700">
+                          <Check className="size-4" /> Ya está en la comida
+                        </span>
+                      ) : (
+                        <ChevronRight className="size-4 shrink-0 text-slate-300 group-hover:text-marca-600" />
+                      )}
+                    </button>
                   </li>
                 );
               })}
-          </ul>
+            </ul>
+          )}
         </>
       )}
     </>
