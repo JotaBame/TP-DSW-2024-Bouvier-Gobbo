@@ -36,6 +36,8 @@ export const schemaFiltroTiposAlimento = z.object({
   vegetariano: z.stringbool().optional(),
   /** Los admins pueden ver también los dados de baja. */
   incluirInactivos: z.stringbool().optional(),
+  /** Sin orden, del que mejor coincide al que peor. Con orden, por nombre (siempre con los que coinciden por el nombre del tipo primero). */
+  orden: z.enum(['asc', 'desc'], 'El orden es asc o desc').optional(),
   pagina: schemaPagina,
 });
 export type FiltroTiposAlimento = z.infer<typeof schemaFiltroTiposAlimento>;

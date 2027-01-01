@@ -351,7 +351,7 @@ describe('validaciones', () => {
   });
 });
 
-describe('búsqueda por partes de palabra y filtro de comidas por nutriente', () => {
+describe('búsqueda por partes de palabra', () => {
   it('busca por partes de palabra sin importar tildes, con los tipos que coinciden primero', async () => {
     const auth = await login('admin@test.com', 'Admin12345');
     const nutriente = await request(app).post('/api/nutrientes').set(auth).send({ nombre: 'Hierro', unidadMedida: 'mg', tipo: 'micro' }).expect(201);
@@ -364,12 +364,10 @@ describe('búsqueda por partes de palabra y filtro de comidas por nutriente', ()
         .set(auth)
         .send({ tipoAlimentoId, variedad, kcalPor100g: 100, nutrientes: [{ nutrienteId: hierro, cantidadPor100g: cantidad }] })
         .expect(201);
-    const cocidas = (await cargar(lentejas.body.datos.id, 'Cocidas', 3.3)).body.datos.id;
-    const secas = (await cargar(lentejas.body.datos.id, 'Secas', 7.5)).body.datos.id;
-    const sinDato = (await cargar(lentejas.body.datos.id, 'Sin dato', 0)).body.datos.id;
-    const vacuno = (await cargar(carne.body.datos.id, 'Vacuno', 6.2)).body.datos.id;
-    ids.hierro = hierro;
-    Object.assign(ids, { cocidas, secas, sinDato, vacuno });
+    await cargar(lentejas.body.datos.id, 'Cocidas', 3.3);
+    await cargar(lentejas.body.datos.id, 'Secas', 7.5);
+    await cargar(lentejas.body.datos.id, 'Sin dato', 0);
+    await cargar(carne.body.datos.id, 'Vacuno', 6.2);
 
     const nombres = (res: request.Response) => res.body.datos.map((a: { nombre: string; variedad: string }) => `${a.nombre} ${a.variedad}`);
     // Sin texto de búsqueda no se lista nada.
@@ -391,6 +389,25 @@ describe('búsqueda por partes de palabra y filtro de comidas por nutriente', ()
     const porNombreDeTipo = await request(app).get('/api/tipos-alimento?nombre=lente').expect(200);
     expect(porNombreDeTipo.body.datos.map((t: { nombre: string }) => t.nombre)).toEqual(['Prueba lentejas']);
     expect(porNombreDeTipo.body.datos[0]).not.toHaveProperty('coincidencia');
+
+    // Cuántas variedades coinciden y sus kcal, y el orden por nombre.
+    const resumen = (res: request.Response) =>
+      res.body.datos.map((t: { nombre: string; cantidadVariedades: number; kcalMinima: number; kcalMaxima: number }) => [
+        t.nombre,
+        t.cantidadVariedades,
+        t.kcalMinima,
+        t.kcalMaxima,
+      ]);
+    expect(resumen(await request(app).get('/api/tipos-alimento?nombre=prueba').expect(200))).toEqual([
+      ['Prueba hígado', 1, 100, 100],
+      ['Prueba lentejas', 3, 100, 100],
+    ]);
+    expect(resumen(await request(app).get('/api/tipos-alimento?nombre=prueba&orden=desc').expect(200)).map((t: string[]) => t[0])).toEqual([
+      'Prueba lentejas',
+      'Prueba hígado',
+    ]);
+    expect(resumen(await request(app).get('/api/tipos-alimento?nombre=prueba se').expect(200))).toEqual([['Prueba lentejas', 1, 100, 100]]);
+    await request(app).get('/api/tipos-alimento?orden=al-reves').expect(400);
   });
 
   it('un tipo sin variedades no sale en el buscador, salvo para el admin', async () => {
@@ -403,22 +420,8 @@ describe('búsqueda por partes de palabra y filtro de comidas por nutriente', ()
       'Prueba hígado',
       'Prueba lentejas',
     ]);
-  });
-
-  it('ordena las comidas por cuánto tienen del nutriente cada 100 g de comida y deja afuera las que no tienen', async () => {
-    const auth = await login('admin@test.com', 'Admin12345');
-    const armar = (nombre: string, alimentos: { alimentoId: number; cantidadAlimento: number }[]) =>
-      request(app).post('/api/comidas').set(auth).send({ nombre, descripcion: '', alimentos }).expect(201);
-    // Guiso: 100 g con 7,5 mg y 100 g con 3,3 mg → 5,4 mg cada 100 g. Hígado: 6,2 mg cada 100 g.
-    await armar('Guiso', [
-      { alimentoId: ids.secas, cantidadAlimento: 100 },
-      { alimentoId: ids.cocidas, cantidadAlimento: 100 },
-    ]);
-    await armar('Hígado', [{ alimentoId: ids.vacuno, cantidadAlimento: 100 }]);
-    await armar('Sin hierro', [{ alimentoId: ids.sinDato, cantidadAlimento: 100 }]);
-
-    const res = await request(app).get(`/api/comidas?nutriente=${ids.hierro}`).set(auth).expect(200);
-    expect(res.body.datos.map((c: { nombre: string }) => c.nombre)).toEqual(['Hígado', 'Guiso']);
+    const vacio = (await request(app).get('/api/tipos-alimento?nombre=vacío').set(admin).expect(200)).body.datos[0];
+    expect(vacio).toMatchObject({ nombre: 'Prueba vacío', cantidadVariedades: 0, kcalMinima: null, kcalMaxima: null });
   });
 });
 

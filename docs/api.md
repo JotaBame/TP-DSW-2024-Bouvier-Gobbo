@@ -637,7 +637,7 @@ Buscador de tipos de alimento (el de armar comida).
 
 Sin cuenta. Si llega un token, se tiene en cuenta.
 
-`nombre` busca por partes de palabra, sin importar tildes ni mayúsculas: cada palabra tiene que aparecer en el nombre del tipo o en su variedad, en cualquier orden (por ejemplo, "pure tomate arcor" encuentra "Tomate envasado: Puré de tomate (Arcor)"). Devuelve de a 20 por página (`pagina`, empieza en 1). Primero salen los tipos cuyo nombre coincide. Después, los que coinciden por una variedad, con esa variedad en `coincidencia`. Quien no es admin no ve los tipos sin variedades activas. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.
+`nombre` busca por partes de palabra, sin importar tildes ni mayúsculas: cada palabra tiene que aparecer en el nombre del tipo o en su variedad, en cualquier orden (por ejemplo, "pure tomate arcor" encuentra "Tomate envasado: Puré de tomate (Arcor)"). Devuelve de a 20 por página (`pagina`, empieza en 1). Primero salen los tipos cuyo nombre coincide. Después, los que coinciden por una variedad, con esa variedad en `coincidencia`. Sin `orden`, cada grupo va del que mejor coincide al que peor; con `orden=asc` o `desc`, por nombre. Quien no es admin no ve los tipos sin variedades activas. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.
 
 En la URL, opcionales:
 
@@ -647,6 +647,7 @@ En la URL, opcionales:
 | `vegano` | `true`, `false` |
 | `vegetariano` | `true`, `false` |
 | `incluirInactivos` | `true`, `false` |
+| `orden` | `asc`, `desc` |
 | `pagina` | entero |
 
 | Código | Respuesta |
@@ -1032,7 +1033,7 @@ Listado de tus comidas.
 
 🔒 Pide iniciar sesión.
 
-Con `nutriente` (su id) salen solo las que lo tienen, de las que más tienen cada 100 g de comida a las que menos. Para esa cuenta, los alimentos por unidad pasan a gramos con su porción de referencia y 1 ml cuenta como 1 g.
+`nombre` busca en el nombre de la comida. Una comida sin alimentos no es vegana ni vegetariana.
 
 En la URL, opcionales:
 
@@ -1041,7 +1042,6 @@ En la URL, opcionales:
 | `nombre` | texto |
 | `vegana` | `true`, `false` |
 | `vegetariana` | `true`, `false` |
-| `nutriente` | entero |
 
 | Código | Respuesta |
 |:-|:-|

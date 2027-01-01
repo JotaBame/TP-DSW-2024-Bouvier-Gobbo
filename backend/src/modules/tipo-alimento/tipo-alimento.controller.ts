@@ -30,12 +30,14 @@ export async function listar(_req: Request, res: Response) {
       vegetariano: filtro.vegetariano,
     },
     esAdmin,
+    filtro.orden,
   );
   const { items, hayMas } = pagina(encontrados, filtro.pagina);
   const porId = new Map((await em.find(TipoAlimento, { id: { $in: items.map((t) => t.id) } })).map((t) => [t.id, t]));
   res.json({
-    datos: items.map(({ id, coincidencia }) => ({
+    datos: items.map(({ id, coincidencia, ...variedades }) => ({
       ...sinActivoSiNoEsAdmin(presentarTipoAlimentoResumen(porId.get(id)!), esAdmin),
+      ...variedades,
       ...(coincidencia && { coincidencia }),
     })),
     hayMas,
