@@ -2,7 +2,7 @@
 // Alta, cambio y baja: solo admins (casos de uso "Admin añade alimento" y "Admin elimina alimento").
 // Listado con filtros y detalle: cualquier usuario logueado.
 import type { Request, Response } from 'express';
-import type { EntityManager, FilterQuery } from '@mikro-orm/core';
+import type { EntityManager } from '@mikro-orm/core';
 import { orm } from '../../shared/db/orm.js';
 import { ErrorHttp, noEncontrado } from '../../shared/http/errores.js';
 import { sinActivoSiNoEsAdmin } from '../../shared/http/solo-admin.js';
@@ -11,67 +11,34 @@ import { Nutriente } from '../nutriente/nutriente.entity.js';
 import { TipoAlimento } from '../tipo-alimento/tipo-alimento.entity.js';
 import { AlimentoComida } from '../comida/alimento-comida.entity.js';
 import { Alimento } from './alimento.entity.js';
+import { buscarAlimentos, LETRAS_MINIMAS_BUSQUEDA, pagina, palabrasDe } from './busqueda.js';
 import { NutrienteAlimento } from './nutriente-alimento.entity.js';
 import { presentarAlimento, presentarAlimentoResumen } from './alimento.presentar.js';
 import type { DatosAlimento, FiltroAlimentos } from './alimento.schemas.js';
-
-/** Para no listar miles de alimentos: hay que buscar al menos esta cantidad de letras, o elegir un tipo. */
-export const LETRAS_MINIMAS_BUSQUEDA = 2;
-/** Como mucho se devuelven estos alimentos por búsqueda; "hayMas" avisa si quedaron afuera. */
-export const LIMITE_RESULTADOS = 50;
-
-/** Escapa % y _ para que se busquen como texto y no como comodines de LIKE. */
-const comoTexto = (s: string) => `%${s.replace(/[\\%_]/g, '\\$&')}%`;
 
 export async function listar(_req: Request, res: Response) {
   const filtro = res.locals.query as FiltroAlimentos;
   const esAdmin = res.locals.usuario?.esAdmin === true;
   // Sin un texto de búsqueda (o un tipo elegido) no se lista nada: son miles de alimentos.
   if ((filtro.nombre ?? '').length < LETRAS_MINIMAS_BUSQUEDA && !filtro.tipoAlimento) {
-    res.json({ datos: [], hayMas: false });
+    res.json({ datos: [], hayMas: false, pagina: filtro.pagina });
     return;
   }
-  const where: FilterQuery<Alimento> = {};
-  const tipo: FilterQuery<TipoAlimento> = {};
-  if (!(esAdmin && filtro.incluirInactivos)) {
-    where.activo = true;
-    tipo.activo = true;
-  }
-  if (filtro.tipoAlimento) tipo.id = filtro.tipoAlimento;
-  if (filtro.vegano) tipo.esVegano = true;
-  if (filtro.vegetariano) tipo.esVegetariano = true;
-  if (filtro.nombre) where.$or = [{ variedad: { $like: comoTexto(filtro.nombre) } }, { tipoAlimento: { nombre: { $like: comoTexto(filtro.nombre) } } }];
-  if (Object.keys(tipo).length) where.tipoAlimento = tipo;
-  // Se pide uno más que el límite para saber si quedaron alimentos afuera.
-  const encontrados = filtro.nutriente
-    ? await conMasDelNutriente(orm().em, filtro.nutriente, where, LIMITE_RESULTADOS + 1)
-    : await orm().em.find(Alimento, where, {
-        populate: ['tipoAlimento'],
-        orderBy: { tipoAlimento: { nombre: 'asc' }, variedad: 'asc' },
-        limit: LIMITE_RESULTADOS + 1,
-      });
-  const alimentos = encontrados.slice(0, LIMITE_RESULTADOS);
-  res.json({
-    datos: alimentos.map((a) => sinActivoSiNoEsAdmin(presentarAlimentoResumen(a), esAdmin)),
-    hayMas: encontrados.length > LIMITE_RESULTADOS,
+  const em = orm().em;
+  const ids = await buscarAlimentos(em, {
+    palabras: palabrasDe(filtro.nombre),
+    soloActivos: !(esAdmin && filtro.incluirInactivos),
+    vegano: filtro.vegano,
+    vegetariano: filtro.vegetariano,
+    tipoAlimento: filtro.tipoAlimento,
   });
-}
-
-/**
- * Filtro por nutriente: los alimentos que cumplen los demás filtros y tienen ese nutriente (más de 0),
- * ordenados de los que más tienen a los que menos, comparando la cantidad cada 100 g.
- */
-async function conMasDelNutriente(em: EntityManager, nutriente: number, alimento: FilterQuery<Alimento>, limite: number) {
-  const filas = await em.find(
-    NutrienteAlimento,
-    { nutriente, cantidadPor100g: { $gt: 0 }, alimento },
-    {
-      populate: ['alimento.tipoAlimento'],
-      orderBy: { cantidadPor100g: 'desc', alimento: { tipoAlimento: { nombre: 'asc' }, variedad: 'asc' } },
-      limit: limite,
-    },
-  );
-  return filas.map((f) => f.alimento);
+  const { items, hayMas } = pagina(ids, filtro.pagina);
+  const porId = new Map((await em.find(Alimento, { id: { $in: items } }, { populate: ['tipoAlimento'] })).map((a) => [a.id, a]));
+  res.json({
+    datos: items.map((id) => sinActivoSiNoEsAdmin(presentarAlimentoResumen(porId.get(id)!), esAdmin)),
+    hayMas,
+    pagina: filtro.pagina,
+  });
 }
 
 async function buscarConNutrientes(em: EntityManager, id: number) {

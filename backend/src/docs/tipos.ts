@@ -32,6 +32,18 @@ export const datos = <T extends z.ZodType>(schema: T) => z.object({ datos: schem
 /** Como datos(), con un mensaje para mostrarle al usuario. */
 export const datosConMensaje = <T extends z.ZodType>(schema: T) => z.object({ datos: schema, mensaje: z.string() });
 
+/** Una página de un listado: hasta 20 por página, con `hayMas` para saber si hay otra. */
+export const paginado = <T extends z.ZodType>(schema: T) =>
+  z.object({
+    datos: z.array(schema),
+    hayMas: z.boolean().meta({ description: 'true si hay otra página: se pide con `pagina` + 1.' }),
+    pagina: z.number().meta({ description: 'La página que se devolvió (empieza en 1).' }),
+  });
+
+/** Cómo busca el texto de `nombre` en alimentos y tipos de alimento. */
+export const BUSQUEDA =
+  '`nombre` busca por partes de palabra, sin importar tildes ni mayúsculas: cada palabra tiene que aparecer en el nombre del tipo o en su variedad, en cualquier orden (por ejemplo, "pure tomate arcor" encuentra "Tomate envasado: Puré de tomate (Arcor)"). Devuelve de a 20 por página (`pagina`, empieza en 1).';
+
 /** Lo que devuelve la API cuando algo sale mal (ver shared/http/errores.ts). */
 export const respuestaError = z
   .object({

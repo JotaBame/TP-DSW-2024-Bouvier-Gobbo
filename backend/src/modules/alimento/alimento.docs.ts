@@ -1,6 +1,6 @@
 // Documentación de las rutas de alimentos: qué hace y qué devuelve cada una (ver src/docs).
 import { z } from 'zod';
-import { datos, datosConMensaje, SIN_CUERPO, type DocsDeModulo } from '../../docs/tipos.js';
+import { BUSQUEDA, datos, datosConMensaje, paginado, SIN_CUERPO, type DocsDeModulo } from '../../docs/tipos.js';
 import { respuestaNutriente } from '../nutriente/nutriente.docs.js';
 import { respuestaTipoAlimento } from '../tipo-alimento/tipo-alimento.docs.js';
 
@@ -40,13 +40,10 @@ export const docsAlimentos: DocsDeModulo = {
     'GET /': {
       resumen: 'Listado de alimentos, sin sus nutrientes.',
       detalle:
-        'Hace falta `nombre` con al menos 2 letras o `tipoAlimento`: sin eso devuelve una lista vacía. Devuelve hasta 50, y `hayMas` dice si quedaron otros afuera. `nombre` busca en el tipo y en la variedad. `tipoAlimento` y `nutriente` van con su id. Con `nutriente` salen solo los que lo tienen, de los que más tienen cada 100 g a los que menos. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
-      respuestas: {
-        200: z.object({
-          datos: z.array(respuestaAlimentoResumen),
-          hayMas: z.boolean().meta({ description: 'true si hay más de 50 y quedaron afuera: hay que buscar con más detalle.' }),
-        }),
-      },
+        'Hace falta `nombre` con al menos 2 letras o `tipoAlimento`: sin eso devuelve una lista vacía. ' +
+        `${BUSQUEDA} Primero salen los de tipos cuyo nombre coincide y después los que coinciden por la variedad, del que mejor coincide al que peor. ` +
+        '`tipoAlimento` va con su id. `incluirInactivos` solo lo tiene en cuenta si lo pide un admin.',
+      respuestas: { 200: paginado(respuestaAlimentoResumen) },
     },
     'GET /:id': {
       resumen: 'Un alimento con su valor nutricional.',

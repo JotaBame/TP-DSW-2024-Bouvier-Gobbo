@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { schemaPagina } from '../../shared/http/schemas-comunes.js';
 import { KCAL_MAXIMAS } from './alimento.entity.js';
 
 const nutrienteDelAlimento = z.object({
@@ -27,14 +28,13 @@ export const schemaModificarAlimento = camposAlimento.partial().refine(sinRepeti
 export type DatosAlimento = Partial<z.infer<typeof camposAlimento>>;
 
 export const schemaFiltroAlimentos = z.object({
-  /** Busca en el nombre del tipo y en la variedad. */
+  /** Busca por partes de palabra en el nombre del tipo y en la variedad. */
   nombre: z.string().trim().optional(),
   tipoAlimento: z.coerce.number().int().positive().optional(),
   vegano: z.stringbool().optional(),
   vegetariano: z.stringbool().optional(),
-  /** Solo alimentos que tienen este nutriente, de los que más tienen cada 100 g a los que menos. */
-  nutriente: z.coerce.number().int().positive().optional(),
   /** Los admins pueden ver también los dados de baja. */
   incluirInactivos: z.stringbool().optional(),
+  pagina: schemaPagina,
 });
 export type FiltroAlimentos = z.infer<typeof schemaFiltroAlimentos>;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { schemaPagina } from '../../shared/http/schemas-comunes.js';
 import { UnidadAlimento } from './tipo-alimento.entity.js';
 
 /** Tope de la porción de referencia, en g o ml. */
@@ -35,6 +36,7 @@ export const schemaFiltroTiposAlimento = z.object({
   vegetariano: z.stringbool().optional(),
   /** Los admins pueden ver también los dados de baja. */
   incluirInactivos: z.stringbool().optional(),
+  pagina: schemaPagina,
 });
 export type FiltroTiposAlimento = z.infer<typeof schemaFiltroTiposAlimento>;
 

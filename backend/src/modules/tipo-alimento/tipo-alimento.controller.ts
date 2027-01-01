@@ -2,8 +2,8 @@
 // Alta, cambio, baja y reactivación: solo admins. Listado y detalle: cualquier usuario logueado.
 // El estado de cada Alimento va atado al de su tipo: dar de baja o reactivar un tipo hace lo mismo con todas sus variedades.
 import type { Request, Response } from 'express';
-import type { FilterQuery } from '@mikro-orm/core';
 import { orm } from '../../shared/db/orm.js';
+import { buscarTipos, pagina, palabrasDe } from '../alimento/busqueda.js';
 import { noEncontrado } from '../../shared/http/errores.js';
 import type { ParamId } from '../../shared/http/schemas-comunes.js';
 import { Alimento } from '../alimento/alimento.entity.js';
@@ -13,23 +13,34 @@ import { PORCION_POR_DEFECTO, TipoAlimento } from './tipo-alimento.entity.js';
 import { presentarTipoAlimento, presentarTipoAlimentoResumen } from './tipo-alimento.presentar.js';
 import type { DatosTipoAlimento, FiltroTiposAlimento } from './tipo-alimento.schemas.js';
 
-const comoTexto = (s: string) => `%${s.replace(/[\\%_]/g, '\\$&')}%`;
-
+/**
+ * Buscador de tipos de alimento (el de "armar comida"). Si el tipo aparece por una de sus variedades,
+ * trae en `coincidencia` la que mejor coincide. Quien no es admin no ve los tipos sin variedades activas.
+ */
 export async function listar(_req: Request, res: Response) {
   const filtro = res.locals.query as FiltroTiposAlimento;
   const esAdmin = res.locals.usuario?.esAdmin === true;
-  const where: FilterQuery<TipoAlimento> = {};
-  if (!(esAdmin && filtro.incluirInactivos)) where.activo = true;
-  // Si el texto coincide con una variedad, aparece también su tipo.
-  if (filtro.nombre) {
-    const variedad: FilterQuery<Alimento> = { variedad: { $like: comoTexto(filtro.nombre) } };
-    if (!(esAdmin && filtro.incluirInactivos)) variedad.activo = true;
-    where.$or = [{ nombre: { $like: comoTexto(filtro.nombre) } }, { alimentos: variedad }];
-  }
-  if (filtro.vegano) where.esVegano = true;
-  if (filtro.vegetariano) where.esVegetariano = true;
-  const tipos = await orm().em.find(TipoAlimento, where, { orderBy: { nombre: 'asc' } });
-  res.json({ datos: tipos.map((t) => sinActivoSiNoEsAdmin(presentarTipoAlimentoResumen(t), esAdmin)) });
+  const em = orm().em;
+  const encontrados = await buscarTipos(
+    em,
+    {
+      palabras: palabrasDe(filtro.nombre),
+      soloActivos: !(esAdmin && filtro.incluirInactivos),
+      vegano: filtro.vegano,
+      vegetariano: filtro.vegetariano,
+    },
+    esAdmin,
+  );
+  const { items, hayMas } = pagina(encontrados, filtro.pagina);
+  const porId = new Map((await em.find(TipoAlimento, { id: { $in: items.map((t) => t.id) } })).map((t) => [t.id, t]));
+  res.json({
+    datos: items.map(({ id, coincidencia }) => ({
+      ...sinActivoSiNoEsAdmin(presentarTipoAlimentoResumen(porId.get(id)!), esAdmin),
+      ...(coincidencia && { coincidencia }),
+    })),
+    hayMas,
+    pagina: filtro.pagina,
+  });
 }
 
 /** Quien no es admin no ve las variedades dadas de baja ni el dato "activo". */

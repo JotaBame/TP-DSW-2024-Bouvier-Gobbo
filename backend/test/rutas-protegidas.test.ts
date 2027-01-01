@@ -351,8 +351,8 @@ describe('validaciones', () => {
   });
 });
 
-describe('filtro de alimentos por nutriente', () => {
-  it('muestra los que tienen el nutriente, de los que más tienen cada 100 g a los que menos, con los demás filtros', async () => {
+describe('búsqueda por partes de palabra y filtro de comidas por nutriente', () => {
+  it('busca por partes de palabra sin importar tildes, con los tipos que coinciden primero', async () => {
     const auth = await login('admin@test.com', 'Admin12345');
     const nutriente = await request(app).post('/api/nutrientes').set(auth).send({ nombre: 'Hierro', unidadMedida: 'mg', tipo: 'micro' }).expect(201);
     const hierro = nutriente.body.datos.id;
@@ -373,14 +373,36 @@ describe('filtro de alimentos por nutriente', () => {
 
     const nombres = (res: request.Response) => res.body.datos.map((a: { nombre: string; variedad: string }) => `${a.nombre} ${a.variedad}`);
     // Sin texto de búsqueda no se lista nada.
-    const sinBusqueda = await request(app).get(`/api/alimentos?nutriente=${hierro}`).expect(200);
-    expect(sinBusqueda.body).toEqual({ datos: [], hayMas: false });
-    const todos = await request(app).get(`/api/alimentos?nutriente=${hierro}&nombre=prueba`).expect(200);
-    expect(nombres(todos)).toEqual(['Prueba lentejas Secas', 'Prueba hígado Vacuno', 'Prueba lentejas Cocidas']);
-    const veganos = await request(app).get(`/api/alimentos?nutriente=${hierro}&vegano=true&nombre=prueba`).expect(200);
-    expect(nombres(veganos)).toEqual(['Prueba lentejas Secas', 'Prueba lentejas Cocidas']);
-    const porNombre = await request(app).get(`/api/alimentos?nutriente=${hierro}&nombre=coc`).expect(200);
-    expect(nombres(porNombre)).toEqual(['Prueba lentejas Cocidas']);
+    expect((await request(app).get('/api/alimentos').expect(200)).body).toEqual({ datos: [], hayMas: false, pagina: 1 });
+    // Los tipos que coinciden por nombre van primero, y dentro de cada tipo, sus variedades en orden.
+    const todos = await request(app).get('/api/alimentos?nombre=prueba').expect(200);
+    expect(nombres(todos)).toEqual(['Prueba hígado Vacuno', 'Prueba lentejas Cocidas', 'Prueba lentejas Secas', 'Prueba lentejas Sin dato']);
+    const veganos = await request(app).get('/api/alimentos?vegano=true&nombre=prueba').expect(200);
+    expect(nombres(veganos)).toEqual(['Prueba lentejas Cocidas', 'Prueba lentejas Secas', 'Prueba lentejas Sin dato']);
+    // Partes de palabra, sin tildes, en cualquier orden y repartidas entre el tipo y la variedad.
+    expect(nombres(await request(app).get('/api/alimentos?nombre=HIGA').expect(200))).toEqual(['Prueba hígado Vacuno']);
+    expect(nombres(await request(app).get('/api/alimentos?nombre=sec lent').expect(200))).toEqual(['Prueba lentejas Secas']);
+
+    // En el buscador de tipos, el que aparece por una variedad trae la que mejor coincide.
+    const tipos = await request(app).get('/api/tipos-alimento?nombre=prueba vacu').expect(200);
+    expect(tipos.body.datos.map((t: { nombre: string; coincidencia?: { variedad: string } }) => [t.nombre, t.coincidencia?.variedad])).toEqual([
+      ['Prueba hígado', 'Vacuno'],
+    ]);
+    const porNombreDeTipo = await request(app).get('/api/tipos-alimento?nombre=lente').expect(200);
+    expect(porNombreDeTipo.body.datos.map((t: { nombre: string }) => t.nombre)).toEqual(['Prueba lentejas']);
+    expect(porNombreDeTipo.body.datos[0]).not.toHaveProperty('coincidencia');
+  });
+
+  it('un tipo sin variedades no sale en el buscador, salvo para el admin', async () => {
+    const admin = await login('admin@test.com', 'Admin12345');
+    await request(app).post('/api/tipos-alimento').set(admin).send({ nombre: 'Prueba vacío', unidadMedida: 'g', esVegetariano: true, esVegano: true }).expect(201);
+    const nombres = (res: request.Response) => res.body.datos.map((t: { nombre: string }) => t.nombre);
+    expect(nombres(await request(app).get('/api/tipos-alimento?nombre=prueba').expect(200))).toEqual(['Prueba hígado', 'Prueba lentejas']);
+    expect(nombres(await request(app).get('/api/tipos-alimento?nombre=prueba').set(admin).expect(200))).toEqual([
+      'Prueba vacío',
+      'Prueba hígado',
+      'Prueba lentejas',
+    ]);
   });
 
   it('ordena las comidas por cuánto tienen del nutriente cada 100 g de comida y deja afuera las que no tienen', async () => {
@@ -500,9 +522,9 @@ describe('búsqueda de alimentos y "activo" solo para el admin', () => {
     await request(app).get(`/api/tipos-alimento/${tipo.body.datos.id}`).set(admin).expect(200);
   });
 
-  it('sin al menos 2 letras o un tipo no lista nada, y devuelve hasta 50 avisando si hay más', async () => {
+  it('sin al menos 2 letras o un tipo no lista nada, y devuelve de a 20 por página avisando si hay más', async () => {
     const admin = await login('admin@test.com', 'Admin12345');
-    expect((await request(app).get('/api/alimentos?nombre=y').expect(200)).body).toEqual({ datos: [], hayMas: false });
+    expect((await request(app).get('/api/alimentos?nombre=y').expect(200)).body).toEqual({ datos: [], hayMas: false, pagina: 1 });
     const tipo = await request(app).post('/api/tipos-alimento').set(admin).send({ nombre: 'Galletita', unidadMedida: 'g', esVegetariano: true, esVegano: false }).expect(201);
     for (let i = 1; i <= 51; i++) {
       await request(app)
@@ -511,11 +533,17 @@ describe('búsqueda de alimentos y "activo" solo para el admin', () => {
         .send({ tipoAlimentoId: tipo.body.datos.id, variedad: `Marca ${String(i).padStart(2, '0')}`, kcalPor100g: 450, nutrientes: [] })
         .expect(201);
     }
+    const variedades = (res: request.Response) => res.body.datos.map((a: { variedad: string }) => a.variedad);
     const porTipo = await request(app).get(`/api/alimentos?tipoAlimento=${tipo.body.datos.id}`).expect(200);
-    expect(porTipo.body.datos).toHaveLength(50);
-    expect(porTipo.body.hayMas).toBe(true);
+    expect(porTipo.body.datos).toHaveLength(20);
+    expect(porTipo.body).toMatchObject({ hayMas: true, pagina: 1 });
+    const tercera = await request(app).get(`/api/alimentos?tipoAlimento=${tipo.body.datos.id}&pagina=3`).expect(200);
+    expect(variedades(tercera)).toEqual(Array.from({ length: 11 }, (_, i) => `Marca ${41 + i}`));
+    expect(tercera.body).toMatchObject({ hayMas: false, pagina: 3 });
+    await request(app).get(`/api/alimentos?tipoAlimento=${tipo.body.datos.id}&pagina=0`).expect(400);
+    // "5" como parte de palabra: primero donde empieza una palabra, después donde está en el medio.
     const acotado = await request(app).get('/api/alimentos?nombre=marca 5').expect(200);
-    expect(acotado.body.datos.map((a: { variedad: string }) => a.variedad)).toEqual(['Marca 50', 'Marca 51']);
+    expect(variedades(acotado)).toEqual(['Marca 50', 'Marca 51', 'Marca 05', 'Marca 15', 'Marca 25', 'Marca 35', 'Marca 45']);
     expect(acotado.body.hayMas).toBe(false);
   });
 
