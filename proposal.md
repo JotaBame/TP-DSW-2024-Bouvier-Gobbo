@@ -46,7 +46,9 @@ Atributos derivados:
 * /kcalPorPorcion de Alimento y /cantidadPorPorcion de nutriente_alimento: lo que corresponde a una porcionReferencia de su TipoAlimento.
 * /kcalDiarias de Dieta: ecuación de Mifflin-St Jeor con los datos del Usuario y su último peso, por su nivel de actividad, con 500 kcal menos o más según el pesoObjetivo (ver el README).
 
-Fuera de alcance: funcionalidades de red social (publicar dietas y comidas para otros usuarios, buscar las de otros, likes, comentarios y guardar recetas de otros).
+Fuera de alcance:
+* Funcionalidades de red social (publicar dietas y comidas para otros usuarios, buscar las de otros, likes, comentarios y guardar recetas de otros).
+* La posibilidad de que un usuario reporte datos de alimentos imprecisos, porque Open Food Facts ya tiene la funcionalidad de actualizar estos datos.
 
 Reglas de Negocio:
 * Cada tipo de alimento tiene su unidad de medida y una porción de referencia realista, que es el tamaño default de la porción. Los que se comen por unidad, como el huevo, se cargan por cantidad de unidades.
