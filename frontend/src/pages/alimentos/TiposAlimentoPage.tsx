@@ -51,13 +51,13 @@ export function TiposAlimentoPage() {
       </Tarjeta>
 
       {!busqueda.buscando ? (
-        <EstadoVacio icono={<Search className="size-6" />} titulo="Escribí el nombre de un alimento" texto="Por ejemplo banana, avena o una marca. Alcanza con parte de las palabras." />
+        <EstadoVacio icono={<Search className="size-5" />} titulo="Escribí el nombre de un alimento" />
       ) : busqueda.error ? (
         <MensajeError mensaje={busqueda.error} onReintentar={busqueda.recargar} />
       ) : busqueda.cargando ? (
         <Cargando />
       ) : filas.length === 0 ? (
-        <EstadoVacio icono={<Search className="size-6" />} titulo="No hay alimentos que coincidan" texto="Probá con otra búsqueda o sacá algún filtro." />
+        <EstadoVacio icono={<Search className="size-4" />} titulo="No hay alimentos que coincidan" />
       ) : (
         <>
           <Tarjeta className="divide-y divide-slate-100 overflow-hidden">

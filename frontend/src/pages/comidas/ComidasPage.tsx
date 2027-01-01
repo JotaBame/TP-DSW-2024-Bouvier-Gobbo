@@ -34,7 +34,6 @@ export function ComidasPage() {
     <>
       <EncabezadoPagina
         titulo="Mis comidas"
-        descripcion="Tus recetas, armadas con alimentos."
         acciones={
           <>
             <CopiarPorCodigo
@@ -57,12 +56,12 @@ export function ComidasPage() {
       />
       <AvisoAlimentosModificados />
       {/* Sin ninguna comida no hay nada que buscar: los filtros aparecen cuando hay al menos una. */}
-      {(hayFiltros || (datos?.length ?? 0) > 0) && <FiltrosComidas valores={filtro} onCambio={setFiltro} placeholder="Nombre de la comida" />}
+      {(hayFiltros || (datos?.length ?? 0) > 0) && <FiltrosComidas valores={filtro} onCambio={setFiltro} placeholder="Busca por nombre..." />}
 
       {error && <MensajeError mensaje={error} onReintentar={recargar} />}
       {cargando && !datos && <Cargando />}
       {datos && datos.length === 0 && hayFiltros && (
-        <EstadoVacio icono={<UtensilsCrossed className="size-6" />} titulo="Ninguna comida cumple los filtros" texto="Probá sacando algún filtro." />
+        <EstadoVacio icono={<UtensilsCrossed className="size-6" />} titulo="No se encontraron comidas." />
       )}
       {datos && datos.length === 0 && !hayFiltros && (
         <EstadoVacio

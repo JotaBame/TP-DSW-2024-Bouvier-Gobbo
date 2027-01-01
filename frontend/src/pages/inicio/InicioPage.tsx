@@ -86,7 +86,6 @@ export function InicioPage() {
           <EstadoVacio
             icono={<CalendarPlus className="size-6" />}
             titulo="Todavía no seguís ninguna dieta"
-            texto="Armá una con tus comidas de cada día, o seguí una que ya tengas. Acá vas a ver cuánto llevás comido y tu próxima comida."
             accion={
               <div className="flex flex-wrap justify-center gap-3">
                 <BotonEnlace to="/dietas/nueva" icono={<CalendarPlus className="size-4" />}>
@@ -134,7 +133,7 @@ export function InicioPage() {
             </div>
             <div className="space-y-4">
               <div>
-                <p className="text-sm text-slate-500">Dieta que seguís</p>
+                <p className="text-sm text-slate-500">Dieta actual</p>
                 <p className="text-xl font-semibold text-slate-900">{seguida.objetivoDieta}</p>
                 <p className="mt-1 text-sm text-slate-500">
                   {textoTiempoConDieta(diasConLaDieta)} con esta dieta
@@ -149,7 +148,7 @@ export function InicioPage() {
                   </dd>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-3">
-                  <dt className="text-xs text-slate-500">Lo que suma tu dieta hoy</dt>
+                  <dt className="text-xs text-slate-500">Calorías de hoy</dt>
                   <dd className="text-lg font-semibold text-slate-900">{formatearKcal(hoy.caloriasDelDia)}</dd>
                 </div>
               </dl>
@@ -180,7 +179,7 @@ export function InicioPage() {
             ) : (
               <Tarjeta className="flex items-center gap-3 p-5 text-sm text-slate-500">
                 <CalendarCheck className="size-5 text-marca-600" />
-                {hoy.comidasDelDia === 0 ? 'Hoy tu dieta no tiene comidas.' : 'No te quedan comidas por hoy.'}
+                {hoy.comidasDelDia === 0 ? 'Hoy no hay comidas.' : 'Cumpliste con todas tus comidas.'}
               </Tarjeta>
             )}
           </section>
@@ -188,7 +187,7 @@ export function InicioPage() {
           {hoy.comidas.length > 0 && (
             <section aria-label="Comidas de hoy">
               <h2 className="mb-3 flex items-center gap-2 font-medium text-slate-900">
-                <UtensilsCrossed className="size-4" /> Todas las de hoy
+                <UtensilsCrossed className="size-4" /> Comidas de hoy
               </h2>
               <Tarjeta className="divide-y divide-slate-100">
                 {hoy.comidas.map((c) => {

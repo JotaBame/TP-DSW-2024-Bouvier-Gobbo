@@ -35,7 +35,7 @@ export function HistorialPage() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Historial" descripcion={`Lo que marcaste cada día, de los últimos ${MESES_GUARDADOS} meses.`} />
+      <EncabezadoPagina titulo="Historial" descripcion={`De los últimos ${MESES_GUARDADOS} meses.`} />
 
       <Tarjeta className="mb-6 flex flex-wrap items-end gap-3 p-4">
         <Boton variante="secundario" aria-label="Día anterior" onClick={() => irA(sumarDias(fecha, -1))} disabled={fecha <= primerDia}>
@@ -55,9 +55,10 @@ export function HistorialPage() {
       ) : cargando && !datos ? (
         <Cargando />
       ) : !datos || datos.comidas.length === 0 ? (
-        <EstadoVacio icono={<History className="size-6" />} titulo="Ese día no hay comidas registradas" texto="Solo quedan los días en los que seguías una dieta." />
+        <EstadoVacio icono={<History className="size-6" />} titulo="No hay comidas registradas" />
       ) : (
-        <div className={`grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr] ${cargando ? 'opacity-60' : ''}`}>
+        <div className={`grid grid-cols-1 items-start gap-6 lg:grid-cols-[18rem_1fr] ${cargando ? 'opacity-60' : ''}`}>
+          {/* CAJA 1: anillo y calorías (columna izquierda) */}
           <Tarjeta className="flex flex-col items-center gap-4 p-6">
             <AnilloProgreso porcentaje={datos.porcentajeDeComidas} titulo={`${datos.comidasConsumidas} de ${datos.comidasDelDia}`} subtitulo="comidas" tamanio={150} />
             <dl className="w-full space-y-2 text-sm">
@@ -66,49 +67,52 @@ export function HistorialPage() {
                 <dd className="font-semibold text-slate-900">{formatearKcal(datos.caloriasConsumidas)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">Tenías en la dieta</dt>
+                <dt className="text-slate-500">De la dieta</dt>
                 <dd className="font-medium text-slate-700">{formatearKcal(datos.caloriasDelDia)}</dd>
               </div>
             </dl>
           </Tarjeta>
-          <div className="space-y-6">
-            <Tarjeta className="divide-y divide-slate-100">
-              {datos.comidas.map((c) => {
-                const estado = ESTADO[c.estado];
-                const Icono = estado.icono;
-                return (
-                  <div key={c.seguimientoId} className="flex items-center gap-4 px-5 py-3">
-                    <p className="w-12 shrink-0 font-medium tabular-nums text-slate-900">{c.horario}</p>
-                    <div className="min-w-0 flex-1">
-                      <Link to={`/comidas/${c.comidaId}`} className="block truncate text-slate-900 hover:text-marca-700 hover:underline">
-                        {c.nombre}
-                      </Link>
-                      <p className="text-xs text-slate-500">{formatearKcal(c.calorias)}</p>
-                    </div>
-                    <span className={`flex items-center gap-1.5 text-sm ${estado.clase}`}>
-                      <Icono className="size-4" /> {estado.texto}
-                    </span>
+
+          {/* CAJA 2: lista de comidas (columna derecha) */}
+          <Tarjeta className="divide-y divide-slate-100">
+            {datos.comidas.map((c) => {
+              const estado = ESTADO[c.estado];
+              const Icono = estado.icono;
+              return (
+                <div key={c.seguimientoId} className="flex items-center gap-4 px-5 py-3">
+                  <p className="w-12 shrink-0 font-medium tabular-nums text-slate-900">{c.horario}</p>
+                  <div className="min-w-0 flex-1">
+                    <Link to={`/comidas/${c.comidaId}`} className="block truncate text-slate-900 hover:text-marca-700 hover:underline">
+                      {c.nombre}
+                    </Link>
+                    <p className="text-xs text-slate-500">{formatearKcal(c.calorias)}</p>
                   </div>
-                );
-              })}
+                  <span className={`flex items-center gap-1.5 text-sm ${estado.clase}`}>
+                    <Icono className="size-4" /> {estado.texto}
+                  </span>
+                </div>
+              );
+            })}
+          </Tarjeta>
+
+          {/* CAJA 3: nutrientes (abajo, a todo lo ancho) */}
+          {datos.nutrientesConsumidos.length > 0 && (
+            <Tarjeta className="p-5 lg:col-span-2">
+              <h2 className="mb-3 font-medium text-slate-900">Nutrientes de lo que comiste</h2>
+              <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+                {ordenarNutrientes(datos.nutrientesConsumidos).map((n) => (
+                  <div key={n.id} className="flex justify-between gap-3 border-b border-slate-100 pb-1">
+                    <dt className="text-slate-600">{n.nombre}</dt>
+                    <dd className="font-medium tabular-nums text-slate-900">
+                      {formatearNumero(n.cantidad)} {n.unidadMedida}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </Tarjeta>
-            {datos.nutrientesConsumidos.length > 0 && (
-              <Tarjeta className="p-5">
-                <h2 className="mb-3 font-medium text-slate-900">Nutrientes de lo que comiste</h2>
-                <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-                  {ordenarNutrientes(datos.nutrientesConsumidos).map((n) => (
-                    <div key={n.id} className="flex justify-between gap-3 border-b border-slate-100 pb-1">
-                      <dt className="text-slate-600">{n.nombre}</dt>
-                      <dd className="font-medium tabular-nums text-slate-900">
-                        {formatearNumero(n.cantidad)} {n.unidadMedida}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </Tarjeta>
-            )}
-          </div>
+          )}
         </div>
+ 
       )}
     </>
   );

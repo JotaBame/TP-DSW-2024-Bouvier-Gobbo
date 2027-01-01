@@ -61,7 +61,6 @@ export function DietasPage() {
     <>
       <EncabezadoPagina
         titulo="Mis dietas"
-        descripcion="Cada dieta es una semana que se repite. La que seguís es la del inicio y el calendario."
         acciones={
           <>
             <CopiarPorCodigo

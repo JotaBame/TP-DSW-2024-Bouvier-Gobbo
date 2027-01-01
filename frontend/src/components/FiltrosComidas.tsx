@@ -19,7 +19,7 @@ interface Props {
 export function FiltrosComidas({ valores, onCambio, placeholder }: Props) {
   const cambiar = <K extends keyof ValoresFiltro>(clave: K, valor: ValoresFiltro[K]) => onCambio({ ...valores, [clave]: valor });
   return (
-    <div className="mb-6 space-y-3 rounded-tarjeta bg-white p-4 shadow-tarjeta ring-1 ring-slate-900/5">
+    <div className="mb-6 space-y-5 rounded-tarjeta bg-white p-4 shadow-tarjeta ring-1 ring-slate-900/5">
       <div className="relative">
         <label htmlFor="buscar-comida" className="sr-only">
           Buscar
@@ -34,7 +34,7 @@ export function FiltrosComidas({ valores, onCambio, placeholder }: Props) {
           className="block w-full rounded-xl border-0 bg-white py-3 pr-3 pl-11 text-base text-slate-800 shadow-sm ring-1 ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-marca-500 focus:outline-none"
         />
       </div>
-      <div className="flex justify-end gap-5">
+      <div className="flex justify-left gap-5">
         <Casilla etiqueta="Vegana" checked={valores.vegano} onChange={(e) => cambiar('vegano', e.target.checked)} />
         <Casilla etiqueta="Vegetariana" checked={valores.vegetariano} onChange={(e) => cambiar('vegetariano', e.target.checked)} />
       </div>

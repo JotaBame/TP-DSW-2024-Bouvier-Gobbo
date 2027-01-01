@@ -178,7 +178,7 @@ export function PerfilPage() {
                 <KeyRound className="size-4" /> Cambiar contraseña
               </h2>
               <CampoContraseña etiqueta="Contraseña actual" autoComplete="current-password" required value={actual} onChange={(e) => setActual(e.target.value)} error={erroresClave.contraseñaActual} />
-              <CampoContraseña etiqueta="Contraseña nueva" autoComplete="new-password" required minLength={8} maxLength={72} value={nueva} onChange={(e) => setNueva(e.target.value)} error={erroresClave.contraseñaNueva} ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número. Distinta de la actual." />
+              <CampoContraseña etiqueta="Contraseña nueva" autoComplete="new-password" required minLength={8} maxLength={72} value={nueva} onChange={(e) => setNueva(e.target.value)} error={erroresClave.contraseñaNueva} ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número." />
               <Boton type="submit" variante="secundario" cargando={cambiando} className="w-full">
                 Cambiar contraseña
               </Boton>
