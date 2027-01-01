@@ -68,6 +68,8 @@ export interface FiltroTiposAlimento {
   vegano?: boolean;
   vegetariano?: boolean;
   incluirInactivos?: boolean;
+  /** Sin orden, del que mejor coincide al que peor; con orden, por nombre. */
+  orden?: 'asc' | 'desc';
   /** De 1 en adelante; cada página trae hasta 20. */
   pagina?: number;
 }
@@ -76,10 +78,10 @@ export interface FiltroTiposAlimento {
 export interface TipoEncontrado extends TipoAlimentoResumen {
   /** Si el tipo apareció por una de sus variedades: la que mejor coincide con lo buscado. */
   coincidencia?: { id: number; variedad: string };
-  /** Por ahora el backend no los manda: si llegan, se muestran. */
+  /** De las variedades que coinciden. Las kcal llegan en null si no tiene ninguna (solo lo ve el admin). */
   cantidadVariedades?: number;
-  kcalMinima?: number;
-  kcalMaxima?: number;
+  kcalMinima?: number | null;
+  kcalMaxima?: number | null;
 }
 
 export const tiposAlimentoServicio = {

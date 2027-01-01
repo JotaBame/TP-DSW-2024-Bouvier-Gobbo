@@ -5,7 +5,7 @@
 // muestra en verde al lado.
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Leaf, Search, Sprout } from 'lucide-react';
+import { ArrowDownAZ, ArrowDownWideNarrow, ArrowUpAZ, Leaf, Search, Sprout } from 'lucide-react';
 import { tiposAlimentoServicio, type TipoEncontrado } from '../../api/servicios';
 import { mensajeDeError } from '../../hooks/useCarga';
 import { useDemorado } from '../../hooks/useDemorado';
@@ -19,6 +19,16 @@ import { Insignia } from '../ui/Tarjeta';
 
 /** Letras que hay que escribir para que empiece la búsqueda. */
 const LETRAS_MINIMAS = 2;
+
+/** Los órdenes posibles, en el orden en que los recorre el botón. Vacío = los que más se parecen primero. */
+const ORDENES = ['', 'az', 'za'] as const;
+type Orden = (typeof ORDENES)[number];
+
+const ORDEN: Record<Orden, { texto: string; Icono: typeof ArrowDownAZ; api?: 'asc' | 'desc' }> = {
+  '': { texto: 'Los más parecidos primero', Icono: ArrowDownWideNarrow },
+  az: { texto: 'Nombre: A a Z', Icono: ArrowDownAZ, api: 'asc' },
+  za: { texto: 'Nombre: Z a A', Icono: ArrowUpAZ, api: 'desc' },
+};
 
 /** Un alimento de la lista. */
 export interface FilaTipo {
@@ -62,6 +72,8 @@ export function useBusquedaAlimentos({ verDadosDeBaja = false, enDireccion = fal
   const [texto, setTexto] = useValor('buscar', enDireccion);
   const [vegano, setVegano] = useValor('vegano', enDireccion);
   const [vegetariano, setVegetariano] = useValor('vegetariano', enDireccion);
+  const [ordenEnTexto, setOrden] = useValor('orden', enDireccion);
+  const orden: Orden = (ORDENES as readonly string[]).includes(ordenEnTexto) ? (ordenEnTexto as Orden) : '';
   const nombre = useDemorado(texto.trim());
   const buscando = nombre.length >= LETRAS_MINIMAS;
 
@@ -72,7 +84,7 @@ export function useBusquedaAlimentos({ verDadosDeBaja = false, enDireccion = fal
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
-  const filtro = JSON.stringify({ nombre, vegano, vegetariano, verDadosDeBaja });
+  const filtro = JSON.stringify({ nombre, vegano, vegetariano, verDadosDeBaja, orden });
 
   // Una búsqueda nueva vuelve a la primera página.
   useEffect(() => {
@@ -96,6 +108,7 @@ export function useBusquedaAlimentos({ verDadosDeBaja = false, enDireccion = fal
         vegano: vegano === '1' || undefined,
         vegetariano: vegetariano === '1' || undefined,
         incluirInactivos: verDadosDeBaja || undefined,
+        orden: ORDEN[orden].api,
         pagina,
       })
       .then(({ datos, hayMas: mas }) => {
@@ -125,6 +138,8 @@ export function useBusquedaAlimentos({ verDadosDeBaja = false, enDireccion = fal
     setVegano: (si: boolean) => setVegano(si ? '1' : ''),
     vegetariano: vegetariano === '1',
     setVegetariano: (si: boolean) => setVegetariano(si ? '1' : ''),
+    orden,
+    cambiarOrden: () => setOrden(ORDENES[(ORDENES.indexOf(orden) + 1) % ORDENES.length]),
     buscando,
     filas,
     hayMas,
@@ -150,8 +165,8 @@ function aFila(t: TipoEncontrado): FilaTipo {
     esVegetariano: t.esVegetariano,
     dadoDeBaja: t.activo === false,
     variedades: t.cantidadVariedades,
-    kcalMinima: t.kcalMinima,
-    kcalMaxima: t.kcalMaxima,
+    kcalMinima: t.kcalMinima ?? undefined,
+    kcalMaxima: t.kcalMaxima ?? undefined,
     variedadCoincidente: t.coincidencia
       ? {
           id: t.coincidencia.id,
@@ -162,8 +177,9 @@ function aFila(t: TipoEncontrado): FilaTipo {
   };
 }
 
-/** El buscador y las casillas. "extra" va con las casillas. */
+/** El buscador, el orden y las casillas. "extra" va con las casillas. */
 export function FiltrosBusqueda({ busqueda: b, extra, autoFocus = false }: { busqueda: BusquedaAlimentos; extra?: React.ReactNode; autoFocus?: boolean }) {
+  const { texto, Icono } = ORDEN[b.orden];
   return (
     <div className="space-y-3">
       <div className="relative">
@@ -183,10 +199,20 @@ export function FiltrosBusqueda({ busqueda: b, extra, autoFocus = false }: { bus
           className="block w-full rounded-xl border-0 bg-white py-3 pr-3 pl-11 text-base text-slate-800 shadow-sm ring-1 ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-marca-500 focus:outline-none"
         />
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-5 px-1">
-        {extra}
-        <Casilla etiqueta="Vegano" checked={b.vegano} onChange={(e) => b.setVegano(e.target.checked)} />
-        <Casilla etiqueta="Vegetariano" checked={b.vegetariano} onChange={(e) => b.setVegetariano(e.target.checked)} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={b.cambiarOrden}
+          className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          aria-label={`Cambiar el orden. Ahora: ${texto}`}
+        >
+          <Icono className="size-4" /> {texto}
+        </button>
+        <div className="flex flex-wrap items-center gap-5">
+          {extra}
+          <Casilla etiqueta="Vegano" checked={b.vegano} onChange={(e) => b.setVegano(e.target.checked)} />
+          <Casilla etiqueta="Vegetariano" checked={b.vegetariano} onChange={(e) => b.setVegetariano(e.target.checked)} />
+        </div>
       </div>
     </div>
   );
