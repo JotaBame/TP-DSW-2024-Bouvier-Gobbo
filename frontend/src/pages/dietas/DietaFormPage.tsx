@@ -206,7 +206,6 @@ export function DietaFormPage() {
               value={objetivoDieta}
               onChange={(e) => setObjetivoDieta(e.target.value)}
               error={errores.objetivoDieta}
-              ayuda={`Si lo dejás vacío se llama "${nombreSiVacio}".`}
             />
             <Campo className="w-36" etiqueta="Peso objetivo" sufijo="kg" type="number" required min="1" max="500" step="0.1" value={pesoObjetivo} onChange={(e) => setPesoObjetivo(e.target.value)} error={errores.pesoObjetivo} />
             <Campo
@@ -222,7 +221,6 @@ export function DietaFormPage() {
               value={duracion}
               onChange={(e) => setDuracion(e.target.value)}
               error={errores.duracionEnDias}
-              ayuda="Vacío: sin fin."
             />
           </div>
           {kcalObjetivo !== null && (
@@ -273,13 +271,14 @@ export function DietaFormPage() {
 
       <Dialogo
         abierto={aCopiar !== null}
-        titulo={`¿Poner ${(copiada && comidaPorId.get(copiada.comidaId)?.nombre) ?? 'esta comida'} todos los días a las ${copiada?.horario ?? ''}?`}
+        titulo={`¿Copiar ${(copiada && comidaPorId.get(copiada.comidaId)?.nombre) ?? 'esta comida'} a todos los días?`}
         textoConfirmar="Reemplazar"
         onConfirmar={() => aCopiar && copiarATodos(aCopiar.clave)}
         onCancelar={() => setACopiar(null)}
       >
-        A esa hora ya hay otra comida el{' '}
-        {aCopiar?.pisa.map((x) => `${NOMBRE_DIA[x.diaSemana].toLowerCase()} (${comidaPorId.get(x.comidaId)?.nombre ?? 'comida'})`).join(', ')}. Se reemplaza por esta.
+        Se sobrepone con {' '}
+        {aCopiar?.pisa.map((x) => `${comidaPorId.get(x.comidaId)?.nombre ?? 'comida'} los ${NOMBRE_DIA[x.diaSemana].toLowerCase()}`)}
+        {''}.
       </Dialogo>
       {dialogoConfirmacion}
     </>
@@ -330,12 +329,12 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId
   // (cambian al cargar la dieta o al copiar una comida a todos los días).
   const [horarioElegido, setHorarioElegido] = useState('');
   const horario = horarioElegido || horarioLibre(filas);
-  // No puede haber dos comidas el mismo día a la misma hora.
+  // No puede haber dos comidas el mismo día a la misma hora. DEBERIA PODERSE - JUAN
   const horarioOcupado = filas.some((f) => f.horario === horario);
   const calorias = filas.reduce((t, f) => t + (comidaPorId.get(f.comidaId)?.calorias ?? 0), 0);
   const fuera = kcalObjetivo !== null && filas.length > 0 && fueraDeMargen(calorias, kcalObjetivo);
   // Cuánto le falta o le sobra al día para el objetivo, para decirlo en el aviso.
-  const diferencia = kcalObjetivo === null ? 0 : calorias - kcalObjetivo;
+  const diferencia = kcalObjetivo === null ? 0 : calorias - kcalObjetivo ;
   const textoDiferencia = `${diferencia < 0 ? 'Faltan' : 'Sobran'} ${formatearKcal(Math.abs(diferencia))}`;
   const nutrientes = useMemo(() => {
     const suma = new Map<number, { nombre: string; unidadMedida: string; tipo: TipoNutriente; cantidad: number }>();
@@ -355,7 +354,7 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId
         <button type="button" onClick={onAlternar} aria-expanded={abierto} aria-controls={idPanel} className="group flex min-w-0 flex-1 items-center gap-3 py-4 pr-2 pl-4 text-left hover:bg-slate-50 sm:pl-5">
           <ChevronDown className={`size-5 shrink-0 text-slate-400 transition group-hover:text-slate-700 ${abierto ? 'rotate-180' : ''}`} />
           <span className="font-semibold text-slate-900 sm:w-24">{NOMBRE_DIA[dia]}</span>
-          <span className="hidden text-sm text-slate-500 sm:inline">
+          <span className="hidden text-sm text-slate-700 sm:inline">
             {filas.length === 0 ? 'Sin comidas' : `${filas.length} ${filas.length === 1 ? 'comida' : 'comidas'}`}
           </span>
           <span className="ml-auto flex flex-col items-end text-right">
@@ -373,7 +372,7 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId
           {fuera && (
             <p className="flex items-start gap-1.5 text-sm text-amber-700">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-              {diferencia < 0 ? 'Le faltan' : 'Le sobran'} {formatearKcal(Math.abs(diferencia))} para llegar a tus {formatearKcal(kcalObjetivo!)} diarias.
+              {diferencia < 0 ? 'Faltan' : 'Sobran'} {formatearKcal(Math.abs(diferencia))}.
             </p>
           )}
 
@@ -429,7 +428,7 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId
               <Boton
                 variante="secundario"
                 icono={<Plus className="size-4" />}
-                disabled={!comidaId || horarioOcupado}
+                disabled={!comidaId}
                 onClick={() => {
                   onAgregar(Number(comidaId), horario);
                   setComidaId('');
@@ -438,7 +437,7 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId
               >
                 Agregar al {NOMBRE_DIA[dia].toLowerCase()}
               </Boton>
-              {horarioOcupado && <p className="w-full text-xs text-amber-700">A las {horario} ya hay una comida este día. Elegí otro horario.</p>}
+     
             </div>
           )}
 
