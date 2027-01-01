@@ -1,8 +1,8 @@
 // Casos de uso "Usuario arma dieta" y "Usuario consulta dieta semanal".
-// Primero se eligen las comidas de la dieta; después, día por día, en qué horario va cada una.
+// Día por día se eligen las comidas, de las que armó el usuario, y el horario de cada una. Una comida se
+// puede copiar a todos los días a la misma hora.
 // La semana se edita en pantalla y se guarda entera al final. Cada día se compara con las
 // calorías diarias que necesita el usuario: si se aleja más del margen (2%) se avisa, sin impedir guardarla.
-// Las comidas que no quedan en ningún día se sacan de la dieta al guardar (siguen en Mis comidas).
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, ChevronDown, Copy, Plus, Save, TriangleAlert, UtensilsCrossed, X } from 'lucide-react';
@@ -21,7 +21,8 @@ import { SelectorHorario } from '../../components/ui/SelectorHorario';
 import { EncabezadoPagina, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { erroresPorCampo } from '../../lib/errores';
 import { DIAS, formatearKcal, formatearNumero, hoyLocal, NOMBRE_DIA } from '../../lib/formato';
-import type { Comida, ComidaResumen, DiaSemana } from '../../models';
+import { ordenarNutrientes } from '../../lib/nutrientes';
+import type { Comida, ComidaResumen, DiaSemana, TipoNutriente } from '../../models';
 
 /** Una ComidaDieta en el formulario. "clave" identifica la fila en pantalla aunque todavía no tenga id. */
 interface FilaComidaDieta {
@@ -32,19 +33,21 @@ interface FilaComidaDieta {
   horario: string;
 }
 
-/** Horario que se propone al agregar una comida a un día. */
-const HORARIO_INICIAL = '08:00';
+/** Desde qué hora se propone un horario al agregar una comida a un día. */
+const HORA_INICIAL = 8;
+
+/** El primer horario en punto, desde las 8, que el día todavía no usa. */
+function horarioLibre(filas: FilaComidaDieta[]): string {
+  const usados = new Set(filas.map((f) => f.horario));
+  for (let i = 0; i < 24; i++) {
+    const horario = `${String((HORA_INICIAL + i) % 24).padStart(2, '0')}:00`;
+    if (!usados.has(horario)) return horario;
+  }
+  return `${String(HORA_INICIAL).padStart(2, '0')}:00`;
+}
 
 let siguienteClave = 0;
 const nuevaClave = () => `nuevo-${++siguienteClave}`;
-
-/** Lo que tiene un día, para compararlo con otro: qué comida a qué hora. */
-const firmaDelDia = (filas: FilaComidaDieta[], dia: DiaSemana) =>
-  filas
-    .filter((f) => f.diaSemana === dia)
-    .map((f) => `${f.comidaId}@${f.horario}`)
-    .sort()
-    .join(',');
 
 /** Los nombres que pone el backend a una dieta sin objetivo. */
 const NOMBRE_GENERICO = /^Dieta \d+$/;
@@ -76,15 +79,12 @@ export function DietaFormPage() {
   const [pesoObjetivo, setPesoObjetivo] = useState('');
   const [objetivoDieta, setObjetivoDieta] = useState('');
   const [duracion, setDuracion] = useState('');
-  /** Las comidas de la dieta, en el orden en que se agregaron. */
-  const [comidasDieta, setComidasDieta] = useState<number[]>([]);
   const [filas, setFilas] = useState<FilaComidaDieta[]>([]);
   const [abiertos, setAbiertos] = useState<Set<DiaSemana>>(new Set(['lunes']));
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
-  const [comidaAAgregar, setComidaAAgregar] = useState('');
-  const [aCopiar, setACopiar] = useState<DiaSemana | null>(null);
-  const [aSacar, setASacar] = useState<number | null>(null);
+  /** Una comida que se va a copiar a todos los días pisando otras del mismo horario: espera confirmación. */
+  const [aCopiar, setACopiar] = useState<{ clave: string; pisa: FilaComidaDieta[] } | null>(null);
 
   useEffect(() => {
     if (!dieta.datos) return;
@@ -93,12 +93,11 @@ export function DietaFormPage() {
     setDuracion(dieta.datos.duracionEnDias === null ? '' : String(dieta.datos.duracionEnDias));
     const guardadas = dieta.datos.semana.flatMap((d) => d.comidas.map((c) => ({ clave: `id-${c.id}`, id: c.id, comidaId: c.comidaId, diaSemana: d.diaSemana, horario: c.horario })));
     setFilas(guardadas);
-    setComidasDieta([...new Set(guardadas.map((f) => f.comidaId))]);
     setAbiertos(new Set());
   }, [dieta.datos]);
 
   const comidaPorId = useMemo(() => new Map((misComidas.datos ?? []).map((c) => [c.id, c])), [misComidas.datos]);
-  const detalles = useDetallesDeComidas(comidasDieta);
+  const detalles = useDetallesDeComidas([...new Set(filas.map((f) => f.comidaId))]);
 
   // Las calorías diarias con el peso objetivo que se está escribiendo (sin peso cargado, el backend usa el objetivo).
   const objetivo = Number(pesoObjetivo);
@@ -107,49 +106,37 @@ export function DietaFormPage() {
     (misDietas.datos ?? []).map((d) => d.objetivoDieta),
     dieta.datos?.objetivoDieta,
   );
-  const sinUsar = comidasDieta.filter((c) => !filas.some((f) => f.comidaId === c));
-
-  function agregarComida() {
-    const comidaId = Number(comidaAAgregar);
-    if (!comidaId || comidasDieta.includes(comidaId)) return;
-    setComidasDieta([...comidasDieta, comidaId]);
-    setComidaAAgregar('');
-    setErrores(({ comidas: _, ...resto }) => resto);
-  }
-
-  function sacarComida(comidaId: number) {
-    setComidasDieta(comidasDieta.filter((c) => c !== comidaId));
-    setFilas(filas.filter((f) => f.comidaId !== comidaId));
-    setASacar(null);
-  }
 
   const agregarADia = (diaSemana: DiaSemana, comidaId: number, horario: string) => setFilas([...filas, { clave: nuevaClave(), comidaId, diaSemana, horario }]);
   const cambiarHorario = (clave: string, horario: string) => setFilas(filas.map((f) => (f.clave === clave ? { ...f, horario } : f)));
   const sacarDeDia = (clave: string) => setFilas(filas.filter((f) => f.clave !== clave));
 
-  /** Pide confirmación solo si algún otro día tiene comidas distintas: si no, no se pierde nada. */
-  function pedirCopia(dia: DiaSemana) {
-    const firma = firmaDelDia(filas, dia);
-    const hayDistintos = DIAS.some((d) => d !== dia && firmaDelDia(filas, d) !== '' && firmaDelDia(filas, d) !== firma);
-    if (hayDistintos) setACopiar(dia);
-    else copiarATodos(dia);
+  /**
+   * Copia una comida a los otros seis días, a la misma hora. Donde ya está a esa hora no cambia nada.
+   * Si otro día tiene otra comida a esa hora, primero pide confirmación para reemplazarla.
+   */
+  function pedirCopia(clave: string) {
+    const f = filas.find((x) => x.clave === clave);
+    if (!f) return;
+    const pisa = filas.filter((x) => x.diaSemana !== f.diaSemana && x.horario === f.horario && x.comidaId !== f.comidaId);
+    if (pisa.length > 0) setACopiar({ clave, pisa });
+    else copiarATodos(clave);
   }
 
-  /** Copia un día a los otros seis. Lo que ya estaba igual (misma comida, mismo horario) se conserva. */
-  function copiarATodos(origen: DiaSemana) {
-    const modelo = filas.filter((f) => f.diaSemana === origen);
-    const nuevas = filas.filter((f) => f.diaSemana === origen);
-    for (const dia of DIAS) {
-      if (dia === origen) continue;
-      const previas = filas.filter((f) => f.diaSemana === dia);
-      for (const m of modelo) {
-        const igual = previas.find((p) => p.comidaId === m.comidaId && p.horario === m.horario && !nuevas.includes(p));
-        nuevas.push(igual ?? { clave: nuevaClave(), comidaId: m.comidaId, diaSemana: dia, horario: m.horario });
-      }
-    }
-    setFilas(nuevas);
+  function copiarATodos(clave: string) {
+    const f = filas.find((x) => x.clave === clave);
+    if (!f) return;
+    // Sale lo que había a esa hora en los otros días (otra comida), y entra la copia donde falte.
+    const quedan = filas.filter((x) => x.diaSemana === f.diaSemana || x.horario !== f.horario || x.comidaId === f.comidaId);
+    const nuevas = DIAS.filter((d) => d !== f.diaSemana && !quedan.some((x) => x.diaSemana === d && x.horario === f.horario)).map((diaSemana) => ({
+      clave: nuevaClave(),
+      comidaId: f.comidaId,
+      diaSemana,
+      horario: f.horario,
+    }));
+    setFilas([...quedan, ...nuevas]);
     setACopiar(null);
-    avisar('exito', `${NOMBRE_DIA[origen]} copiado a toda la semana.`);
+    avisar('exito', `${comidaPorId.get(f.comidaId)?.nombre ?? 'La comida'} quedó todos los días a las ${f.horario}.`);
   }
 
   const alternar = (dia: DiaSemana) =>
@@ -173,15 +160,13 @@ export function DietaFormPage() {
       // Vacío: el backend le pone "Dieta 1", "Dieta 2"...
       objetivoDieta: objetivoDieta.trim(),
       duracionEnDias: duracion === '' ? null : Number(duracion),
-      // Las comidas sin día no se mandan: así salen de la dieta.
       comidas: filas.map(({ id: idComidaDieta, comidaId, diaSemana, horario }) => ({ id: idComidaDieta, comidaId, diaSemana, horario })),
     };
     try {
       const resultado = await conConfirmacion((confirmar) => (esNueva ? dietasServicio.crear(datos) : dietasServicio.modificar(Number(id), datos, confirmar)));
       if (resultado.cancelado) return;
+      // Los días que se alejan del margen ya se ven marcados en cada día, con cuánto falta o sobra.
       avisar('exito', esNueva ? 'Dieta creada.' : 'Dieta guardada.');
-      // El aviso del margen no impide guardar: se muestra después, para que lo tenga en cuenta.
-      if (resultado.valor.avisos.length > 0) avisar('advertencia', resultado.valor.avisos.join(' '));
       navegar(`/dietas/${resultado.valor.id}`);
     } catch (err) {
       setErrores(erroresPorCampo(err));
@@ -194,9 +179,7 @@ export function DietaFormPage() {
   if (misComidas.cargando || dieta.cargando) return <Cargando />;
   const error = misComidas.error ?? dieta.error;
   if (error) return <MensajeError mensaje={error} onReintentar={() => (misComidas.error ? misComidas.recargar() : dieta.recargar())} />;
-  const paraAgregar = (misComidas.datos ?? []).filter((c) => !comidasDieta.includes(c.id));
-  const comidaASacar = aSacar === null ? undefined : comidaPorId.get(aSacar);
-  const diasDeLaQueSale = aSacar === null ? 0 : new Set(filas.filter((f) => f.comidaId === aSacar).map((f) => f.diaSemana)).size;
+  const copiada = aCopiar && filas.find((x) => x.clave === aCopiar.clave);
 
   return (
     <>
@@ -247,64 +230,18 @@ export function DietaFormPage() {
           )}
         </Tarjeta>
 
-        <Tarjeta className="p-5">
-          <h2 className="font-medium text-slate-900">1. Comidas de la dieta</h2>
-          <p className="mb-4 text-sm text-slate-500">Elegí de tus comidas las que vas a usar. Después las ponés en cada día.</p>
-          {comidasDieta.length > 0 && (
-            <ul className="mb-4 flex flex-wrap gap-2">
-              {comidasDieta.map((c) => {
-                const comida = comidaPorId.get(c);
-                const usada = filas.some((f) => f.comidaId === c);
-                return (
-                  <li key={c} className={`inline-flex items-center gap-2 rounded-xl py-1.5 pr-1.5 pl-3 text-sm ring-1 ${usada ? 'bg-white ring-slate-200' : 'bg-amber-50 ring-amber-300'}`}>
-                    {!usada && <TriangleAlert className="size-4 text-amber-600" aria-label="No está en ningún día" />}
-                    <span className="font-medium text-slate-800">{comida?.nombre ?? 'Comida'}</span>
-                    <span className="text-xs tabular-nums text-slate-500">{comida && formatearKcal(comida.calorias)}</span>
-                    <button type="button" onClick={() => (usada ? setASacar(c) : sacarComida(c))} aria-label={`Sacar ${comida?.nombre ?? 'la comida'} de la dieta`} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600">
-                      <X className="size-3.5" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {misComidas.datos?.length === 0 ? (
-            <p className="text-sm text-slate-500">
+        <section>
+          <h2 className="mb-1 font-medium text-slate-900">Los días de la semana</h2>
+          <p className="mb-3 text-sm text-slate-500">Abrí cada día y poné tus comidas en el horario que quieras.</p>
+          {misComidas.datos?.length === 0 && (
+            <p className="mb-3 text-sm text-slate-600">
               No tenés comidas todavía.{' '}
               <Link to="/comidas/nueva" className="font-medium text-marca-700 hover:underline">
                 Armá tu primera comida
               </Link>
               .
             </p>
-          ) : (
-            <div className="flex flex-wrap items-end gap-3">
-              <Selector className="min-w-56 flex-1 sm:max-w-md" etiqueta="Agregar una comida" value={comidaAAgregar} onChange={(e) => setComidaAAgregar(e.target.value)}>
-                <option value="">{paraAgregar.length === 0 ? 'Ya agregaste todas tus comidas' : 'Elegí una de tus comidas'}</option>
-                {paraAgregar.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nombre} ({formatearKcal(c.calorias)})
-                  </option>
-                ))}
-              </Selector>
-              <Boton variante="secundario" icono={<Plus className="size-4" />} onClick={agregarComida} disabled={!comidaAAgregar}>
-                Agregar
-              </Boton>
-            </div>
           )}
-          {sinUsar.length > 0 && (
-            <p role="alert" className="mt-4 flex gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 ring-1 ring-amber-200">
-              <TriangleAlert className="size-5 shrink-0" />
-              <span>
-                {sinUsar.map((c) => comidaPorId.get(c)?.nombre ?? 'Una comida').join(', ')} {sinUsar.length === 1 ? 'no está' : 'no están'} en ningún día. Al guardar se{' '}
-                {sinUsar.length === 1 ? 'saca' : 'sacan'} de esta dieta, pero {sinUsar.length === 1 ? 'sigue' : 'siguen'} en Mis comidas.
-              </span>
-            </p>
-          )}
-        </Tarjeta>
-
-        <section>
-          <h2 className="mb-1 font-medium text-slate-900">2. Los días de la semana</h2>
-          <p className="mb-3 text-sm text-slate-500">Abrí cada día y poné tus comidas en el horario que quieras.</p>
           {errores.comidas && <p className="mb-3 text-sm text-rose-600">{errores.comidas}</p>}
           <div className="space-y-3">
             {DIAS.map((dia) => (
@@ -314,14 +251,14 @@ export function DietaFormPage() {
                 filas={filas.filter((f) => f.diaSemana === dia).sort((a, b) => a.horario.localeCompare(b.horario))}
                 abierto={abiertos.has(dia)}
                 onAlternar={() => alternar(dia)}
-                comidasDieta={comidasDieta}
+                misComidas={misComidas.datos ?? []}
                 comidaPorId={comidaPorId}
                 detalles={detalles}
                 kcalObjetivo={kcalObjetivo}
                 onAgregar={(comidaId, horario) => agregarADia(dia, comidaId, horario)}
                 onHorario={cambiarHorario}
                 onSacar={sacarDeDia}
-                onCopiar={() => pedirCopia(dia)}
+                onCopiar={pedirCopia}
               />
             ))}
           </div>
@@ -336,22 +273,13 @@ export function DietaFormPage() {
 
       <Dialogo
         abierto={aCopiar !== null}
-        titulo={aCopiar ? `¿Copiar el ${NOMBRE_DIA[aCopiar].toLowerCase()} a toda la semana?` : ''}
-        textoConfirmar="Copiar"
-        onConfirmar={() => aCopiar && copiarATodos(aCopiar)}
+        titulo={`¿Poner ${(copiada && comidaPorId.get(copiada.comidaId)?.nombre) ?? 'esta comida'} todos los días a las ${copiada?.horario ?? ''}?`}
+        textoConfirmar="Reemplazar"
+        onConfirmar={() => aCopiar && copiarATodos(aCopiar.clave)}
         onCancelar={() => setACopiar(null)}
       >
-        Hay días con otras comidas. Van a quedar todos iguales al {aCopiar && NOMBRE_DIA[aCopiar].toLowerCase()}.
-      </Dialogo>
-      <Dialogo
-        abierto={aSacar !== null}
-        titulo={`¿Sacar ${comidaASacar?.nombre ?? 'esta comida'} de la dieta?`}
-        textoConfirmar="Sacar"
-        peligroso
-        onConfirmar={() => aSacar !== null && sacarComida(aSacar)}
-        onCancelar={() => setASacar(null)}
-      >
-        También sale de {diasDeLaQueSale === 1 ? 'el día' : `los ${diasDeLaQueSale} días`} en que está. Sigue en Mis comidas.
+        A esa hora ya hay otra comida el{' '}
+        {aCopiar?.pisa.map((x) => `${NOMBRE_DIA[x.diaSemana].toLowerCase()} (${comidaPorId.get(x.comidaId)?.nombre ?? 'comida'})`).join(', ')}. Se reemplaza por esta.
       </Dialogo>
       {dialogoConfirmacion}
     </>
@@ -384,32 +312,40 @@ interface PropsDia {
   filas: FilaComidaDieta[];
   abierto: boolean;
   onAlternar: () => void;
-  comidasDieta: number[];
+  /** Todas las comidas del usuario, para elegir. */
+  misComidas: ComidaResumen[];
   comidaPorId: Map<number, ComidaResumen>;
   detalles: Map<number, Comida>;
   kcalObjetivo: number | null;
   onAgregar: (comidaId: number, horario: string) => void;
   onHorario: (clave: string, horario: string) => void;
   onSacar: (clave: string) => void;
-  onCopiar: () => void;
+  /** Copia una comida de este día a todos los demás, a la misma hora. */
+  onCopiar: (clave: string) => void;
 }
 
-function DiaDeLaDieta({ dia, filas, abierto, onAlternar, comidasDieta, comidaPorId, detalles, kcalObjetivo, onAgregar, onHorario, onSacar, onCopiar }: PropsDia) {
+function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId, detalles, kcalObjetivo, onAgregar, onHorario, onSacar, onCopiar }: PropsDia) {
   const [comidaId, setComidaId] = useState('');
-  const [horario, setHorario] = useState(HORARIO_INICIAL);
+  // Vacío mientras la persona no elige una hora: se propone la primera libre con las comidas que el día tiene ahora
+  // (cambian al cargar la dieta o al copiar una comida a todos los días).
+  const [horarioElegido, setHorarioElegido] = useState('');
+  const horario = horarioElegido || horarioLibre(filas);
   // No puede haber dos comidas el mismo día a la misma hora.
   const horarioOcupado = filas.some((f) => f.horario === horario);
   const calorias = filas.reduce((t, f) => t + (comidaPorId.get(f.comidaId)?.calorias ?? 0), 0);
   const fuera = kcalObjetivo !== null && filas.length > 0 && fueraDeMargen(calorias, kcalObjetivo);
+  // Cuánto le falta o le sobra al día para el objetivo, para decirlo en el aviso.
+  const diferencia = kcalObjetivo === null ? 0 : calorias - kcalObjetivo;
+  const textoDiferencia = `${diferencia < 0 ? 'Faltan' : 'Sobran'} ${formatearKcal(Math.abs(diferencia))}`;
   const nutrientes = useMemo(() => {
-    const suma = new Map<number, { nombre: string; unidadMedida: string; cantidad: number }>();
+    const suma = new Map<number, { nombre: string; unidadMedida: string; tipo: TipoNutriente; cantidad: number }>();
     for (const f of filas) {
       for (const n of detalles.get(f.comidaId)?.nutrientes ?? []) {
         const previo = suma.get(n.id);
-        suma.set(n.id, { nombre: n.nombre, unidadMedida: n.unidadMedida, cantidad: (previo?.cantidad ?? 0) + n.cantidad });
+        suma.set(n.id, { nombre: n.nombre, unidadMedida: n.unidadMedida, tipo: n.tipo, cantidad: (previo?.cantidad ?? 0) + n.cantidad });
       }
     }
-    return [...suma.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    return ordenarNutrientes([...suma.values()]);
   }, [filas, detalles]);
   const idPanel = `dia-${dia}`;
 
@@ -422,16 +358,14 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, comidasDieta, comidaPor
           <span className="hidden text-sm text-slate-500 sm:inline">
             {filas.length === 0 ? 'Sin comidas' : `${filas.length} ${filas.length === 1 ? 'comida' : 'comidas'}`}
           </span>
-          <span className={`ml-auto text-sm whitespace-nowrap tabular-nums ${fuera ? 'font-medium text-amber-700' : 'text-slate-600'}`}>
-            {fuera && <TriangleAlert className="mr-1 inline size-4 align-[-3px]" />}
-            {formatearKcal(calorias)}
+          <span className="ml-auto flex flex-col items-end text-right">
+            <span className={`text-sm whitespace-nowrap tabular-nums ${fuera ? 'font-medium text-amber-700' : 'text-slate-600'}`}>
+              {fuera && <TriangleAlert className="mr-1 inline size-4 align-[-3px]" />}
+              {formatearKcal(calorias)}
+            </span>
+            {fuera && <span className="text-xs whitespace-nowrap text-amber-700">{textoDiferencia}</span>}
           </span>
         </button>
-        {filas.length > 0 && (
-          <Boton variante="fantasma" tamanio="sm" icono={<Copy className="size-4" />} onClick={onCopiar} aria-label={`Copiar el ${NOMBRE_DIA[dia].toLowerCase()} a todos los días`}>
-            <span className="hidden sm:inline">Copiar a todos</span>
-          </Boton>
-        )}
       </div>
 
       {abierto && (
@@ -439,7 +373,7 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, comidasDieta, comidaPor
           {fuera && (
             <p className="flex items-start gap-1.5 text-sm text-amber-700">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-              {calorias < kcalObjetivo! ? 'Le faltan' : 'Se pasa por'} {formatearKcal(Math.abs(calorias - kcalObjetivo!))} para tu objetivo.
+              {diferencia < 0 ? 'Le faltan' : 'Le sobran'} {formatearKcal(Math.abs(diferencia))} para llegar a tus {formatearKcal(kcalObjetivo!)} diarias.
             </p>
           )}
 
@@ -449,8 +383,8 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, comidasDieta, comidaPor
                 const comida = comidaPorId.get(f.comidaId);
                 return (
                   // En el celular el horario va abajo del nombre; en la compu, a la izquierda.
-                  <li key={f.clave} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 gap-y-1.5 py-2 sm:grid-cols-[auto_1fr_auto_auto]">
-                    <div className="order-last col-span-3 sm:order-none sm:col-span-1">
+                  <li key={f.clave} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-2 gap-y-1.5 py-2 sm:grid-cols-[auto_1fr_auto_auto_auto] sm:gap-x-3">
+                    <div className="order-last col-span-4 sm:order-none sm:col-span-1">
                       <SelectorHorario etiqueta={`Horario de ${comida?.nombre ?? 'la comida'}`} valor={f.horario} onCambio={(h) => onHorario(f.clave, h)} />
                     </div>
                     <span className="min-w-0 font-medium text-slate-800">
@@ -458,6 +392,16 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, comidasDieta, comidaPor
                       {comida?.tieneAlimentosDadosDeBaja && <TriangleAlert className="ml-1 inline size-4 text-amber-600" aria-label="Tiene un alimento que ya no está" />}
                     </span>
                     <span className="text-sm tabular-nums text-slate-500">{comida && formatearKcal(comida.calorias)}</span>
+                    <button
+                      type="button"
+                      onClick={() => onCopiar(f.clave)}
+                      title="Poner esta comida todos los días a esta hora"
+                      aria-label={`Poner ${comida?.nombre ?? 'la comida'} todos los días a las ${f.horario}`}
+                      className="inline-flex items-center gap-1 rounded-lg p-1.5 text-xs font-medium text-slate-500 hover:bg-marca-50 hover:text-marca-700"
+                    >
+                      <Copy className="size-4" />
+                      <span className="hidden md:inline">Copiar a todos</span>
+                    </button>
                     <button type="button" onClick={() => onSacar(f.clave)} aria-label={`Sacar ${comida?.nombre ?? 'la comida'} del ${NOMBRE_DIA[dia].toLowerCase()}`} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-rose-600">
                       <X className="size-4" />
                     </button>
@@ -467,21 +411,21 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, comidasDieta, comidaPor
             </ul>
           )}
 
-          {comidasDieta.length === 0 ? (
+          {misComidas.length === 0 ? (
             <p className="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-500">
-              <UtensilsCrossed className="size-4" /> Primero agregá comidas a la dieta, arriba.
+              <UtensilsCrossed className="size-4" /> Primero armá una comida en Mis comidas.
             </p>
           ) : (
             <div className="flex flex-wrap items-end gap-3 rounded-xl bg-slate-50 p-3">
               <Selector className="min-w-48 flex-1" etiqueta="Comida" value={comidaId} onChange={(e) => setComidaId(e.target.value)}>
                 <option value="">Elegí una comida</option>
-                {comidasDieta.map((c) => (
-                  <option key={c} value={c}>
-                    {comidaPorId.get(c)?.nombre ?? 'Comida'}
+                {misComidas.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre} ({formatearKcal(c.calorias)})
                   </option>
                 ))}
               </Selector>
-              <SelectorHorario etiqueta="Horario" etiquetaVisible valor={horario} onCambio={setHorario} />
+              <SelectorHorario etiqueta="Horario" etiquetaVisible valor={horario} onCambio={setHorarioElegido} />
               <Boton
                 variante="secundario"
                 icono={<Plus className="size-4" />}
@@ -489,6 +433,7 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, comidasDieta, comidaPor
                 onClick={() => {
                   onAgregar(Number(comidaId), horario);
                   setComidaId('');
+                  setHorarioElegido('');
                 }}
               >
                 Agregar al {NOMBRE_DIA[dia].toLowerCase()}

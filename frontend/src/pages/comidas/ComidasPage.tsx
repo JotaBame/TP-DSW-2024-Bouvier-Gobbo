@@ -1,4 +1,4 @@
-// Listado de las comidas del usuario, con los filtros del modelo, y copia de una comida con su código.
+// Listado de las comidas del usuario, con búsqueda por nombre y filtros vegana y vegetariana, e importar una comida con su código.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Plus, TriangleAlert, UtensilsCrossed } from 'lucide-react';
@@ -11,7 +11,7 @@ import { BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { AvisoAlimentosModificados } from '../../components/AvisoAlimentosModificados';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
-import { FILTRO_VACIO, FiltrosNutricionales } from '../../components/FiltrosNutricionales';
+import { FILTRO_VACIO, FiltrosComidas } from '../../components/FiltrosComidas';
 import { formatearKcal } from '../../lib/formato';
 
 export function ComidasPage() {
@@ -25,7 +25,6 @@ export function ComidasPage() {
         nombre: f.nombre || undefined,
         vegana: f.vegano || undefined,
         vegetariana: f.vegetariano || undefined,
-        nutriente: f.nutriente ? Number(f.nutriente) : undefined,
       }),
     [f],
   );
@@ -58,7 +57,7 @@ export function ComidasPage() {
       />
       <AvisoAlimentosModificados />
       {/* Sin ninguna comida no hay nada que buscar: los filtros aparecen cuando hay al menos una. */}
-      {(hayFiltros || (datos?.length ?? 0) > 0) && <FiltrosNutricionales valores={filtro} onCambio={setFiltro} placeholder="Nombre de la comida" />}
+      {(hayFiltros || (datos?.length ?? 0) > 0) && <FiltrosComidas valores={filtro} onCambio={setFiltro} placeholder="Nombre de la comida" />}
 
       {error && <MensajeError mensaje={error} onReintentar={recargar} />}
       {cargando && !datos && <Cargando />}

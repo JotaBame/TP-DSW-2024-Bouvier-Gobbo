@@ -1,7 +1,9 @@
 // Un tipo de alimento con sus variedades: calorías y nutrientes cada 100 g (o ml) y por porción.
 // Se ve sin cuenta. Los admins editan acá el tipo y cada variedad, las dan de baja o las borran.
-import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+// Hay alimentos con cientos de variedades: se muestran de a tandas, y los nutrientes de cada una se
+// piden recién cuando se abren.
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, ChevronDown, Leaf, Pencil, Plus, RotateCcw, Search, Sprout, Trash2 } from 'lucide-react';
 import { alimentosServicio, tiposAlimentoServicio } from '../../api/servicios';
 import { useSesion } from '../../auth/SesionContext';
@@ -15,20 +17,22 @@ import { Dialogo } from '../../components/ui/Dialogo';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { erroresPorCampo } from '../../lib/errores';
 import { formatearNumero, NOMBRE_UNIDAD, textoBase, textoPorcion } from '../../lib/formato';
-import { conMayuscula, normalizar } from '../../lib/texto';
-import type { Alimento, DatosTipoAlimento, TipoAlimento } from '../../models';
+import { nombreVariedad, normalizar, separarEstimacion } from '../../lib/texto';
+import { ordenarNutrientes } from '../../lib/nutrientes';
+import { MarcaEstimada } from '../../components/ui/MarcaEstimada';
+import type { EstadoVolver } from './TiposAlimentoPage';
+import type { Alimento, DatosTipoAlimento, TipoAlimento, VariedadDeTipo } from '../../models';
 
-/** Qué variedad se está editando: una existente (por id) o una nueva. */
-type Edicion = { tipo: 'variedad'; id: number } | { tipo: 'nueva' } | { tipo: 'alimento' } | null;
+/** Qué se está editando: una variedad existente (con su detalle, para el formulario), una nueva o el alimento. */
+type Edicion = { tipo: 'variedad'; variedad: Alimento } | { tipo: 'nueva' } | { tipo: 'alimento' } | null;
 /** Lo que se va a borrar o dar de baja, para el diálogo. */
-type ABorrar = { tipo: 'alimento' } | { tipo: 'variedad'; variedad: Alimento } | null;
+type ABorrar = { tipo: 'alimento' } | { tipo: 'variedad'; variedad: VariedadDeTipo } | null;
 
-async function cargar(id: number): Promise<{ tipo: TipoAlimento; variedades: Alimento[] }> {
-  const tipo = await tiposAlimentoServicio.obtener(id);
-  // El tipo trae solo el resumen de cada variedad; los nutrientes vienen en el detalle.
-  const variedades = await Promise.all(tipo.alimentos.map((a) => alimentosServicio.obtener(a.id)));
-  return { tipo, variedades };
-}
+/** De a cuántas variedades se muestran. */
+const VARIEDADES_POR_TANDA = 20;
+
+/** Con más variedades que estas, se puede buscar entre ellas. */
+const VARIEDADES_PARA_BUSCAR = 6;
 
 export function TipoAlimentoPage() {
   const id = Number(useParams().id);
@@ -36,19 +40,42 @@ export function TipoAlimentoPage() {
   const { usuario } = useSesion();
   const esAdmin = usuario?.esAdmin ?? false;
   const avisar = useAvisos();
-  const { datos, error, cargando, recargar } = useCarga(() => cargar(id), [id]);
+  // El tipo trae el resumen de cada variedad (nombre y kcal); los nutrientes se piden al abrirla.
+  const { datos: tipoCargado, error, cargando, recargar } = useCarga(() => tiposAlimentoServicio.obtener(id), [id]);
+  const [mostrar, setMostrar] = useState(VARIEDADES_POR_TANDA);
   const [edicion, setEdicion] = useState<Edicion>(null);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
   const [aBorrar, setABorrar] = useState<ABorrar>(null);
   const [buscarVariedad, setBuscarVariedad] = useState('');
+  // Volver a Alimentos con la misma búsqueda; y si se llegó por una variedad, mostrarla.
+  const { state, hash } = useLocation();
+  const volverA = `/alimentos${(state as EstadoVolver | null)?.volverA ?? ''}`;
+  const idDestacada = /^#variedad-(\d+)$/.exec(hash)?.[1];
+  useEffect(() => {
+    if (!tipoCargado || !idDestacada) return;
+    // Que la tanda a la vista llegue hasta la variedad buscada.
+    const posicion = tipoCargado.alimentos.findIndex((v) => String(v.id) === idDestacada);
+    if (posicion >= 0) setMostrar((m) => Math.max(m, posicion + 1));
+    window.setTimeout(() => document.getElementById(`variedad-${idDestacada}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0);
+  }, [tipoCargado, idDestacada]);
 
-  if (cargando && !datos) return <Cargando />;
-  if (error) return <MensajeError mensaje={error} onReintentar={recargar} />;
-  const { tipo, variedades: todas } = datos!;
+  if (cargando && !tipoCargado) return <Cargando />;
+  if (error || !tipoCargado) return <MensajeError mensaje={error ?? 'No se encontró el alimento.'} onReintentar={recargar} />;
+  const tipo = tipoCargado;
   // A quien no es admin el backend ya le manda solo las variedades activas.
-  const visibles = todas;
-  const variedades = visibles.filter((v) => normalizar(v.variedad).includes(normalizar(buscarVariedad)));
+  const visibles = [...tipo.alimentos].sort((a, b) => nombreVariedad(a.variedad).localeCompare(nombreVariedad(b.variedad), 'es'));
+  const coinciden = visibles.filter((v) => normalizar(nombreVariedad(v.variedad)).includes(normalizar(buscarVariedad)));
+  const variedades = coinciden.slice(0, mostrar);
+
+  async function editarVariedad(idVariedad: number) {
+    setErrores({});
+    try {
+      setEdicion({ tipo: 'variedad', variedad: await alimentosServicio.obtener(idVariedad) });
+    } catch (e) {
+      avisar('error', mensajeDeError(e));
+    }
+  }
 
   // Solo el admin guarda. No se le pide confirmación: a quienes tienen el alimento en una comida les llega un aviso.
   async function guardar(accion: () => Promise<unknown>, exito: string) {
@@ -116,7 +143,7 @@ export function TipoAlimentoPage() {
   return (
     <>
       <Link
-        to="/alimentos"
+        to={volverA}
         className="mb-6 flex w-full items-center gap-2 rounded-xl bg-gris/20 px-4 py-3 text-sm font-medium text-slate-700 ring-1 ring-gris/40 transition hover:bg-gris/35 hover:text-slate-900"
       >
         <ArrowLeft className="size-4" /> Volver a Alimentos
@@ -170,7 +197,7 @@ export function TipoAlimentoPage() {
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-medium text-slate-900">Variedades {visibles.length > 1 && <span className="font-normal text-slate-500">({visibles.length})</span>}</h2>
-        {visibles.length > 1 && (
+        {visibles.length > VARIEDADES_PARA_BUSCAR && (
           <div className="relative min-w-56 flex-1 sm:max-w-sm">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -178,7 +205,10 @@ export function TipoAlimentoPage() {
               aria-label="Buscar variedad"
               placeholder="Buscar variedad..."
               value={buscarVariedad}
-              onChange={(e) => setBuscarVariedad(e.target.value)}
+              onChange={(e) => {
+                setBuscarVariedad(e.target.value);
+                setMostrar(VARIEDADES_POR_TANDA);
+              }}
               className="block w-full rounded-xl border-0 bg-white py-2 pr-3 pl-9 text-sm shadow-sm ring-1 ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-marca-500 focus:outline-none"
             />
           </div>
@@ -198,16 +228,20 @@ export function TipoAlimentoPage() {
 
       {visibles.length === 0 && edicion?.tipo !== 'nueva' ? (
         <EstadoVacio icono={<Leaf className="size-6" />} titulo="Todavía no tiene variedades" texto={esAdmin ? 'Agregale la primera.' : undefined} />
-      ) : variedades.length === 0 && edicion?.tipo !== 'nueva' ? (
+      ) : coinciden.length === 0 && edicion?.tipo !== 'nueva' ? (
         <EstadoVacio icono={<Search className="size-6" />} titulo="Ninguna variedad coincide" texto="Probá con otra búsqueda." />
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-2">
           {variedades.map((v) =>
-            edicion?.tipo === 'variedad' && edicion.id === v.id ? (
+            edicion?.tipo === 'variedad' && edicion.variedad.id === v.id ? (
               <FormVariedad
                 key={v.id}
                 unidadMedida={tipo.unidadMedida}
-                inicial={{ variedad: v.variedad, kcalPor100g: v.kcalPor100g, nutrientes: v.nutrientes.map((n) => ({ nutrienteId: n.id, cantidadPor100g: n.cantidadPor100g })) }}
+                inicial={{
+                  variedad: edicion.variedad.variedad,
+                  kcalPor100g: edicion.variedad.kcalPor100g,
+                  nutrientes: edicion.variedad.nutrientes.map((n) => ({ nutrienteId: n.id, cantidadPor100g: n.cantidadPor100g })),
+                }}
                 guardando={guardando}
                 errores={errores}
                 onGuardar={(valores) => guardarVariedad(valores, v.id)}
@@ -218,13 +252,21 @@ export function TipoAlimentoPage() {
                 key={v.id}
                 tipo={tipo}
                 variedad={v}
+                destacada={String(v.id) === idDestacada}
                 esAdmin={esAdmin}
-                onEditar={() => { setErrores({}); setEdicion({ tipo: 'variedad', id: v.id }); }}
+                onEditar={() => void editarVariedad(v.id)}
                 onBorrar={() => setABorrar({ tipo: 'variedad', variedad: v })}
                 onReactivar={() => reactivar(() => alimentosServicio.reactivar(v.id), 'Variedad reactivada.')}
               />
             ),
           )}
+        </div>
+      )}
+      {coinciden.length > mostrar && (
+        <div className="mt-4 flex justify-center">
+          <Boton variante="secundario" onClick={() => setMostrar((m) => m + VARIEDADES_POR_TANDA)}>
+            Ver más variedades ({coinciden.length - mostrar})
+          </Boton>
         </div>
       )}
 
@@ -247,16 +289,22 @@ export function TipoAlimentoPage() {
 
 type Columna = 'nombre' | 'cantidad';
 
+/** kcalPor100g se refiere a 100 g (o 100 ml). */
+const BASE_GRAMOS = 100;
+
 function TarjetaVariedad({
   tipo,
   variedad: v,
+  destacada,
   esAdmin,
   onEditar,
   onBorrar,
   onReactivar,
 }: {
   tipo: TipoAlimento;
-  variedad: Alimento;
+  variedad: VariedadDeTipo;
+  /** Se llegó buscando esta variedad: se resalta. */
+  destacada: boolean;
   esAdmin: boolean;
   onEditar: () => void;
   onBorrar: () => void;
@@ -264,29 +312,36 @@ function TarjetaVariedad({
 }) {
   const base = textoBase(tipo.unidadMedida);
   const porcion = textoPorcion(tipo.unidadMedida, tipo.porcionReferencia);
+  // La porción de referencia está en g o ml (en los que van por unidad, lo que pesa una unidad).
+  const kcalPorPorcion = (v.kcalPor100g * tipo.porcionReferencia) / BASE_GRAMOS;
+  // Los nutrientes se piden la primera vez que se abre la lista.
+  const [abierta, setAbierta] = useState(false);
+  const detalle = useCarga(() => (abierta ? alimentosServicio.obtener(v.id) : Promise.resolve(null)), [abierta, v.id]);
   // Orden de la tabla: click en una columna ordena por ella; otro click invierte el sentido.
   const [orden, setOrden] = useState<{ columna: Columna; ascendente: boolean }>({ columna: 'nombre', ascendente: true });
   const nutrientes = useMemo(() => {
     const sentido = orden.ascendente ? 1 : -1;
-    return [...v.nutrientes].sort((a, b) =>
+    // Siempre primero los macro y después los micro; dentro de cada grupo, por la columna elegida.
+    return ordenarNutrientes(detalle.datos?.nutrientes ?? [], (a, b) =>
       orden.columna === 'nombre' ? a.nombre.localeCompare(b.nombre, 'es') * sentido : (a.cantidadPor100g - b.cantidadPor100g) * sentido,
     );
-  }, [v.nutrientes, orden]);
+  }, [detalle.datos, orden]);
   const ordenarPor = (columna: Columna) => setOrden((o) => ({ columna, ascendente: o.columna === columna ? !o.ascendente : columna === 'nombre' }));
 
   return (
-    <Tarjeta className={`overflow-hidden ${v.activo === false ? 'opacity-70' : ''}`}>
+    <Tarjeta id={`variedad-${v.id}`} className={`scroll-mt-24 overflow-hidden transition ${v.activo === false ? 'opacity-70' : ''} ${destacada ? 'ring-2 ring-marca-400' : ''}`}>
       <div className="flex items-start justify-between gap-3 p-5 pb-4">
         <div>
           <p className="font-medium text-slate-900">
-            {conMayuscula(v.variedad)} {v.activo === false && <Insignia tono="rojo">Dada de baja</Insignia>}
+            {nombreVariedad(v.variedad)} {v.activo === false && <Insignia tono="rojo">Dada de baja</Insignia>}
           </p>
           <p className="mt-2 inline-flex flex-wrap items-baseline gap-x-2 rounded-lg bg-marca-50 px-2.5 py-1 font-semibold text-marca-800 ring-1 ring-marca-200">
             <span className="text-lg">
+              <MarcaEstimada estimacion={separarEstimacion(v.variedad).estimacion} />
               {formatearNumero(v.kcalPor100g)} kcal {base}
             </span>
             <span className="text-sm font-medium text-marca-700">
-              · {formatearNumero(v.kcalPorPorcion)} kcal por porción ({porcion})
+              · {formatearNumero(kcalPorPorcion)} kcal por porción ({porcion})
             </span>
           </p>
         </div>
@@ -311,14 +366,18 @@ function TarjetaVariedad({
           </div>
         )}
       </div>
-      {v.nutrientes.length === 0 ? (
-        <p className="border-t border-slate-100 px-5 py-3 text-sm text-slate-500">Sin nutrientes cargados.</p>
-      ) : (
-        <details className="group border-t border-slate-100">
-          <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
-            Nutrientes ({v.nutrientes.length})
-            <ChevronDown className="size-4 text-slate-400 transition group-open:rotate-180" />
-          </summary>
+      <details className="group border-t border-slate-100" onToggle={(e) => e.currentTarget.open && setAbierta(true)}>
+        <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+          Nutrientes{detalle.datos && ` (${detalle.datos.nutrientes.length})`}
+          <ChevronDown className="size-4 text-slate-400 transition group-open:rotate-180" />
+        </summary>
+        {detalle.error ? (
+          <p className="px-5 pb-3 text-sm text-rose-600">{detalle.error}</p>
+        ) : !detalle.datos ? (
+          <p className="px-5 pb-3 text-sm text-slate-500">Cargando…</p>
+        ) : nutrientes.length === 0 ? (
+          <p className="px-5 pb-3 text-sm text-slate-500">Sin nutrientes cargados.</p>
+        ) : (
           <table className="w-full text-sm">
             <thead className="border-y border-slate-100 bg-slate-50 text-xs text-slate-500">
               <tr>
@@ -345,8 +404,8 @@ function TarjetaVariedad({
               ))}
             </tbody>
           </table>
-        </details>
-      )}
+        )}
+      </details>
     </Tarjeta>
   );
 }

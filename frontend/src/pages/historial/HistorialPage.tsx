@@ -11,6 +11,7 @@ import { Cargando } from '../../components/ui/Cargando';
 import { Campo } from '../../components/ui/Campo';
 import { EncabezadoPagina, EstadoVacio, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { formatearFecha, formatearKcal, formatearNumero, hoyLocal, NOMBRE_DIA, restarMeses, sumarDias } from '../../lib/formato';
+import { ordenarNutrientes } from '../../lib/nutrientes';
 import type { EstadoSeguimiento } from '../../models';
 
 /** Cuántos meses se guardan los seguimientos (igual que en el backend). */
@@ -95,7 +96,7 @@ export function HistorialPage() {
               <Tarjeta className="p-5">
                 <h2 className="mb-3 font-medium text-slate-900">Nutrientes de lo que comiste</h2>
                 <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-                  {datos.nutrientesConsumidos.map((n) => (
+                  {ordenarNutrientes(datos.nutrientesConsumidos).map((n) => (
                     <div key={n.id} className="flex justify-between gap-3 border-b border-slate-100 pb-1">
                       <dt className="text-slate-600">{n.nombre}</dt>
                       <dd className="font-medium tabular-nums text-slate-900">
