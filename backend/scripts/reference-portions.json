@@ -280,10 +280,10 @@
    "detalle": "Azúcar: 5 g (1 cucharita)"
   },
   "Banana": {
-   "unidadMedida": "g",
+   "unidadMedida": "unidad",
    "porcionReferencia": 130,
    "fuente": "UBA",
-   "detalle": "Banana mediana, 130 g"
+   "detalle": "Banana mediana: 130 g"
   },
   "Barra de cereal": {
    "unidadMedida": "g",
@@ -484,10 +484,10 @@
    "detalle": "Cereales para desayuno livianos: 30 g"
   },
   "Cereza": {
-   "unidadMedida": "g",
-   "porcionReferencia": 140,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 6.67,
    "fuente": "FDA frutas",
-   "detalle": "21 cerezas: 140 g"
+   "detalle": "21 cerezas: 140 g (6,67 g cada una)"
   },
   "Chaucha": {
    "unidadMedida": "g",
@@ -520,10 +520,16 @@
    "detalle": "Chorizos y salchichas: 50 g"
   },
   "Ciruela": {
-   "unidadMedida": "g",
+   "unidadMedida": "unidad",
    "porcionReferencia": 60,
    "fuente": "UBA",
-   "detalle": "Ciruela mediana, 60 g"
+   "detalle": "Ciruela mediana: 60 g"
+  },
+  "Ciruela pasa": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Frutas deshidratadas: 50 g"
   },
   "Clara de huevo": {
    "unidadMedida": "unidad",
@@ -628,10 +634,16 @@
    "detalle": "Dulces de corte: 40 g (1 rebanada)"
   },
   "Durazno": {
-   "unidadMedida": "g",
+   "unidadMedida": "unidad",
    "porcionReferencia": 150,
    "fuente": "UBA",
-   "detalle": "Durazno mediano, 150 g"
+   "detalle": "Durazno mediano: 150 g"
+  },
+  "Durazno envasado": {
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "fuente": "CAA",
+   "detalle": "Frutas en conserva: 140 g"
   },
   "Escarola crespa": {
    "unidadMedida": "g",
@@ -694,10 +706,10 @@
    "detalle": "Frutas en conserva: 140 g"
   },
   "Frutilla": {
-   "unidadMedida": "g",
-   "porcionReferencia": 147,
-   "fuente": "FDA frutas",
-   "detalle": "8 frutillas medianas: 147 g"
+   "unidadMedida": "unidad",
+   "porcionReferencia": 10,
+   "fuente": "UBA",
+   "detalle": "Frutilla mediana: 10 g"
   },
   "Frutos rojos": {
    "unidadMedida": "g",
@@ -1179,6 +1191,18 @@
    "fuente": "CAA",
    "detalle": "Semillas oleaginosas: 15 g (1 cucharada)"
   },
+  "Orejones de durazno": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Frutas deshidratadas: 50 g"
+  },
+  "Orejones de pera": {
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "fuente": "CAA",
+   "detalle": "Frutas deshidratadas: 50 g"
+  },
   "Palometa": {
    "unidadMedida": "g",
    "porcionReferencia": 110,
@@ -1282,7 +1306,7 @@
    "detalle": "Pepino mediano, 150 g"
   },
   "Pera": {
-   "unidadMedida": "g",
+   "unidadMedida": "unidad",
    "porcionReferencia": 166,
    "fuente": "FDA frutas",
    "detalle": "1 pera mediana: 166 g"

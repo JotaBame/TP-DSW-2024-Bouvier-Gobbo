@@ -125,6 +125,9 @@ NOT_A_VALUE = {'...', '…'}  # "..." en la tabla: no determinado, no se guarda
 # y la variedad es el nombre completo de la tabla, sin tocar.
 TYPE_BY_PREFIX = [
     # (grupo o None para cualquiera, el nombre empieza con, tipo)
+    # Las frutas frescas van por unidad: las secas y las envasadas van aparte, porque una unidad no pesa lo mismo.
+    (None, 'Ciruela, pasa', 'Ciruela pasa'), (None, 'Durazno orejón', 'Orejones de durazno'),
+    (None, 'Pera, orejón', 'Orejones de pera'), (None, 'Durazno, pulpa, envasado', 'Durazno envasado'),
     ('Cereales', 'Trigo, pan', 'Pan'), ('Cereales', 'Centeno, pan', 'Pan'), ('Cereales', 'Maiz, pan', 'Pan'),
     ('Cereales', 'Trigo, galleta', 'Galletitas'), ('Cereales', 'Trigo, grisines', 'Galletitas'),
     ('Cereales', 'Trigo, galletitas', 'Galletitas'),
