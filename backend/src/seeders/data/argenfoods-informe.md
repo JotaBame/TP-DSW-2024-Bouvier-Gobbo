@@ -1,6 +1,6 @@
 # ARGENFOODS: informe de la carga
 
-Se cargan 193 tipos de alimento con 471 variedades y 36 nutrientes.
+Se cargan 197 tipos de alimento con 471 variedades y 36 nutrientes.
 Este archivo lo arma `backend/scripts/import-food-data.py`; no se edita a mano.
 
 ## Unidad, porción y vegano o vegetariano por tipo
@@ -36,7 +36,7 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Arveja | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
 | Avellana | g | 15 | CAA: Semillas oleaginosas: 15 g (1 cucharada) | sí | sí |
 | Avena | g | 30 | CAA: Avena arrollada: 30 g (2 cucharadas) | sí | sí |
-| Banana | g | 130 | UBA: Banana mediana, 130 g | sí | sí |
+| Banana | unidad | 130 | UBA: Banana mediana: 130 g | sí | sí |
 | Batata | g | 180 | UBA: Batata mediana, 180 g | sí | sí |
 | Berenjena | unidad | 250 | UBA: Berenjena mediana, 250 g | sí | sí |
 | Berro (hojas y tallo) | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
@@ -57,10 +57,11 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Centeno | g | 50 | CAA: Harinas de cereales: 50 g | sí | sí |
 | Centolla | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Cerdo | g | 114 | USDA: Cortes de carne o ave, crudos: 114 g | no | no |
-| Cereza | g | 140 | FDA frutas: 21 cerezas: 140 g | sí | sí |
+| Cereza | unidad | 6.67 | FDA frutas: 21 cerezas: 140 g (6,67 g cada una) | sí | sí |
 | Chaucha | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Chocolatín | g | 25 | CAA: Chocolates y bombones: 25 g | sí | no |
-| Ciruela | g | 60 | UBA: Ciruela mediana, 60 g | sí | sí |
+| Ciruela | unidad | 60 | UBA: Ciruela mediana: 60 g | sí | sí |
+| Ciruela pasa | g | 50 | CAA: Frutas deshidratadas: 50 g | sí | sí |
 | Clara de huevo | unidad | 35 | UBA: Clara: 1 unidad, 35 g | sí | no |
 | Coco | g | 100 | sin fuente | sí | sí |
 | Coliflor | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
@@ -75,12 +76,13 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Dorado | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Dulce de batata | g | 40 | CAA: Dulces de corte: 40 g (1 rebanada) | sí | sí |
 | Dulce de leche | g | 20 | CAA: Dulces en pasta, incluido el de leche: 20 g (1 cucharada) | sí | no |
-| Durazno | g | 150 | UBA: Durazno mediano, 150 g | sí | sí |
+| Durazno | unidad | 150 | UBA: Durazno mediano: 150 g | sí | sí |
+| Durazno envasado | g | 140 | CAA: Frutas en conserva: 140 g | sí | sí |
 | Escarola crespa | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Esparrago | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Espinaca | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Fideos | g | 80 | CAA: Fideos y pastas secas: 80 g | sí | no |
-| Frutilla | g | 147 | FDA frutas: 8 frutillas medianas: 147 g | sí | sí |
+| Frutilla | unidad | 10 | UBA: Frutilla mediana: 10 g | sí | sí |
 | Galletitas | g | 30 | CAA: Galletitas saladas o dulces: 30 g | no | no |
 | Garbanzo | g | 60 | CAA: Leguminosas secas: 60 g | sí | sí |
 | Gatuso | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
@@ -134,6 +136,8 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Mortadela | g | 40 | CAA: Embutidos y fiambres: 40 g | no | no |
 | Nabo | g | 85 | FDA: Verduras frescas: 85 g | sí | sí |
 | Nuez | g | 15 | CAA: Semillas oleaginosas: 15 g (1 cucharada) | sí | sí |
+| Orejones de durazno | g | 50 | CAA: Frutas deshidratadas: 50 g | sí | sí |
+| Orejones de pera | g | 50 | CAA: Frutas deshidratadas: 50 g | sí | sí |
 | Palometa | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Palta | g | 50 | FDA: Palta (como ingrediente): 50 g | sí | sí |
 | Pan | g | 50 | CAA: Panes envasados: 50 g | no | no |
@@ -144,7 +148,7 @@ Unidad y porción salen de `backend/scripts/reference-portions.json`, que dice l
 | Pejerrey agua dulce | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Pejerrey mar | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Pepino | unidad | 150 | UBA: Pepino mediano, 150 g | sí | sí |
-| Pera | g | 166 | FDA frutas: 1 pera mediana: 166 g | sí | sí |
+| Pera | unidad | 166 | FDA frutas: 1 pera mediana: 166 g | sí | sí |
 | Perejil | g | 4 | FDA: Verduras para dar sabor (como el perejil): 4 g | sí | sí |
 | Pescadilla | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |
 | Pez Gallo | g | 110 | FDA: Pescados y mariscos, crudos: 110 g | no | no |

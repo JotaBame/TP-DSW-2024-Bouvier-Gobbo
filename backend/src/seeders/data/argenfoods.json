@@ -1563,7 +1563,7 @@
   },
   {
    "nombre": "Banana",
-   "unidadMedida": "g",
+   "unidadMedida": "unidad",
    "porcionReferencia": 130,
    "esVegetariano": true,
    "esVegano": true,
@@ -2688,8 +2688,8 @@
   },
   {
    "nombre": "Cereza",
-   "unidadMedida": "g",
-   "porcionReferencia": 140,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 6.67,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -2785,13 +2785,46 @@
   },
   {
    "nombre": "Ciruela",
-   "unidadMedida": "g",
+   "unidadMedida": "unidad",
    "porcionReferencia": 60,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
     {
-     "variedad": "pasa, cruda",
+     "variedad": "pulpa, fresca",
+     "kcalPor100g": 56,
+     "nutrientes": {
+      "Agua": 85.7,
+      "Proteínas": 0.7,
+      "Grasas": 0.2,
+      "Carbohidratos totales": 12.9,
+      "Cenizas": 0.5,
+      "Sodio": 2.0,
+      "Potasio": 261.0,
+      "Calcio": 24.0,
+      "Fósforo": 16.0,
+      "Hierro": 0.4,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.1,
+      "Niacina": 0.8,
+      "Vitamina C": 4.2
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 124
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Ciruela pasa",
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Ciruela, pasa, cruda",
      "kcalPor100g": 255,
      "nutrientes": {
       "Agua": 32.9,
@@ -2815,7 +2848,7 @@
      }
     },
     {
-     "variedad": "pasa, hervida",
+     "variedad": "Ciruela, pasa, hervida",
      "kcalPor100g": 165,
      "nutrientes": {
       "Agua": 56.4,
@@ -2832,30 +2865,6 @@
      "argenfoods": {
       "grupo": "Frutas",
       "numero": 126
-     }
-    },
-    {
-     "variedad": "pulpa, fresca",
-     "kcalPor100g": 56,
-     "nutrientes": {
-      "Agua": 85.7,
-      "Proteínas": 0.7,
-      "Grasas": 0.2,
-      "Carbohidratos totales": 12.9,
-      "Cenizas": 0.5,
-      "Sodio": 2.0,
-      "Potasio": 261.0,
-      "Calcio": 24.0,
-      "Fósforo": 16.0,
-      "Hierro": 0.4,
-      "Tiamina": 0.0,
-      "Riboflavina": 0.1,
-      "Niacina": 0.8,
-      "Vitamina C": 4.2
-     },
-     "argenfoods": {
-      "grupo": "Frutas",
-      "numero": 124
      }
     }
    ]
@@ -3525,54 +3534,11 @@
   },
   {
    "nombre": "Durazno",
-   "unidadMedida": "g",
+   "unidadMedida": "unidad",
    "porcionReferencia": 150,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
-    {
-     "variedad": "Durazno orejón, pulpa y piel, hervido",
-     "kcalPor100g": 40,
-     "nutrientes": {
-      "Agua": 89.3,
-      "Proteínas": 2.5,
-      "Carbohidratos totales": 7.5,
-      "Cenizas": 0.7,
-      "Sodio": 14.0,
-      "Potasio": 276.0,
-      "Calcio": 20.0,
-      "Fósforo": 43.0,
-      "Hierro": 2.8
-     },
-     "argenfoods": {
-      "grupo": "Frutas",
-      "numero": 131
-     }
-    },
-    {
-     "variedad": "pulpa, envasado al natural",
-     "kcalPor100g": 75,
-     "nutrientes": {
-      "Agua": 80.9,
-      "Proteínas": 0.4,
-      "Grasas": 0.1,
-      "Carbohidratos totales": 18.2,
-      "Cenizas": 0.4,
-      "Sodio": 1.0,
-      "Potasio": 151.0,
-      "Calcio": 4.0,
-      "Fósforo": 10.0,
-      "Hierro": 1.9,
-      "Tiamina": 0.0,
-      "Riboflavina": 0.0,
-      "Niacina": 1.0,
-      "Vitamina C": 3.6
-     },
-     "argenfoods": {
-      "grupo": "Frutas",
-      "numero": 130
-     }
-    },
     {
      "variedad": "pulpa, fresco, crudo",
      "kcalPor100g": 51,
@@ -3595,6 +3561,39 @@
      "argenfoods": {
       "grupo": "Frutas",
       "numero": 129
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Durazno envasado",
+   "unidadMedida": "g",
+   "porcionReferencia": 140,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Durazno, pulpa, envasado al natural",
+     "kcalPor100g": 75,
+     "nutrientes": {
+      "Agua": 80.9,
+      "Proteínas": 0.4,
+      "Grasas": 0.1,
+      "Carbohidratos totales": 18.2,
+      "Cenizas": 0.4,
+      "Sodio": 1.0,
+      "Potasio": 151.0,
+      "Calcio": 4.0,
+      "Fósforo": 10.0,
+      "Hierro": 1.9,
+      "Tiamina": 0.0,
+      "Riboflavina": 0.0,
+      "Niacina": 1.0,
+      "Vitamina C": 3.6
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 130
      }
     }
    ]
@@ -3742,8 +3741,8 @@
   },
   {
    "nombre": "Frutilla",
-   "unidadMedida": "g",
-   "porcionReferencia": 147,
+   "unidadMedida": "unidad",
+   "porcionReferencia": 10,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
@@ -6059,6 +6058,62 @@
    ]
   },
   {
+   "nombre": "Orejones de durazno",
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Durazno orejón, pulpa y piel, hervido",
+     "kcalPor100g": 40,
+     "nutrientes": {
+      "Agua": 89.3,
+      "Proteínas": 2.5,
+      "Carbohidratos totales": 7.5,
+      "Cenizas": 0.7,
+      "Sodio": 14.0,
+      "Potasio": 276.0,
+      "Calcio": 20.0,
+      "Fósforo": 43.0,
+      "Hierro": 2.8
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 131
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Orejones de pera",
+   "unidadMedida": "g",
+   "porcionReferencia": 50,
+   "esVegetariano": true,
+   "esVegano": true,
+   "variedades": [
+    {
+     "variedad": "Pera, orejón, crudo",
+     "kcalPor100g": 299,
+     "nutrientes": {
+      "Agua": 24.0,
+      "Proteínas": 2.3,
+      "Grasas": 0.4,
+      "Carbohidratos totales": 71.6,
+      "Cenizas": 1.7,
+      "Tiamina": 0.1,
+      "Riboflavina": 0.1,
+      "Niacina": 1.3,
+      "Vitamina C": 9.2
+     },
+     "argenfoods": {
+      "grupo": "Frutas",
+      "numero": 145
+     }
+    }
+   ]
+  },
+  {
    "nombre": "Palometa",
    "unidadMedida": "g",
    "porcionReferencia": 110,
@@ -6806,30 +6861,11 @@
   },
   {
    "nombre": "Pera",
-   "unidadMedida": "g",
+   "unidadMedida": "unidad",
    "porcionReferencia": 166,
    "esVegetariano": true,
    "esVegano": true,
    "variedades": [
-    {
-     "variedad": "Pera, orejón, crudo",
-     "kcalPor100g": 299,
-     "nutrientes": {
-      "Agua": 24.0,
-      "Proteínas": 2.3,
-      "Grasas": 0.4,
-      "Carbohidratos totales": 71.6,
-      "Cenizas": 1.7,
-      "Tiamina": 0.1,
-      "Riboflavina": 0.1,
-      "Niacina": 1.3,
-      "Vitamina C": 9.2
-     },
-     "argenfoods": {
-      "grupo": "Frutas",
-      "numero": 145
-     }
-    },
     {
      "variedad": "pulpa, fresca, cruda",
      "kcalPor100g": 70,

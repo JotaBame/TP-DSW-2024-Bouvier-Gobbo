@@ -56,7 +56,7 @@ export const TIPOS_ALIMENTO: TipoAlimentoDemo[] = [
   // Por unidad: un huevo pesa en promedio unos 50 g.
   { nombre: 'Huevo', unidadMedida: UNIDAD, porcionReferencia: 50, esVegetariano: true, esVegano: false, variedades: [{ variedad: 'De gallina', kcalPor100g: 144, nutrientes: { Proteínas: 12.6, Grasas: 9.6, Hierro: 1.8 } }] },
   {
-    nombre: 'Banana', unidadMedida: GRAMO, porcionReferencia: 130, esVegetariano: true, esVegano: true,
+    nombre: 'Banana', unidadMedida: UNIDAD, porcionReferencia: 130, esVegetariano: true, esVegano: true,
     variedades: [
       { variedad: 'Ecuatoriana', kcalPor100g: 89, nutrientes: { Proteínas: 1.1, Carbohidratos: 22.8, Fibra: 2.6, Potasio: 358, 'Vitamina C': 8.7 } },
       { variedad: 'Boliviana', kcalPor100g: 92, nutrientes: { Proteínas: 1.1, Carbohidratos: 23.5, Fibra: 2.4, Potasio: 350, 'Vitamina C': 8.5 } },
@@ -139,11 +139,11 @@ const VOLUMEN: UsuarioDemo = {
   fechaNacimiento: '1999-08-20',
   dieta: { objetivoDieta: 'Volumen', pesoObjetivo: 76 },
   comidas: {
-    'Avena con banana y maní': { descripcion: 'Desayuno', alimentos: [['Avena arrollada', 80], ['Leche descremada', 300], ['Banana', 120], ['Mantequilla de maní', 20]] },
+    'Avena con banana y maní': { descripcion: 'Desayuno', alimentos: [['Avena arrollada', 80], ['Leche descremada', 300], ['Banana', 1], ['Mantequilla de maní', 20]] },
     'Pollo con arroz': { descripcion: 'Almuerzo', alimentos: [['Pechuga de pollo', 200], ['Arroz blanco cocido', 300], ['Aceite de oliva', 10]] },
     'Tostadas con queso y huevo': { descripcion: 'Merienda', alimentos: [['Pan integral', 80], ['Queso blanco descremado', 60], ['Huevo', 2]] },
     'Fideos con carne': { descripcion: 'Cena', alimentos: [['Fideos cocidos', 300], ['Carne vacuna magra', 180], ['Tomate', 100], ['Aceite de oliva', 10]] },
-    'Snack: banana': { descripcion: 'Snack', alimentos: [['Banana', 120]] },
+    'Snack: banana': { descripcion: 'Snack', alimentos: [['Banana', 1]] },
     'Snack: huevos duros': { descripcion: 'Snack', alimentos: [['Huevo', 2]] },
     'Snack: almendras': { descripcion: 'Snack', alimentos: [['Almendras', 30]] },
   },
