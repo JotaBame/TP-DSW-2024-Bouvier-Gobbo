@@ -11,7 +11,7 @@ import { Boton } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { Campo } from '../../components/ui/Campo';
 import { EncabezadoPagina, EstadoVacio, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
-import { formatearFecha, formatearKcal, formatearNumero, hoyLocal, NOMBRE_DIA, restarMeses, sumarDias } from '../../lib/formato';
+import { formatearFecha, formatearKcal, formatearNumero, hoyLocal, NOMBRE_DIA, restarMeses, sumarDias, porHorarioYCalorias } from '../../lib/formato';
 import { macrosDe, macrosDiarios } from '../../lib/macros';
 import { colorNutriente, ordenarNutrientes } from '../../lib/nutrientes';
 import { MacrosDelDia } from '../../components/MacrosDelDia';
@@ -82,7 +82,7 @@ export function HistorialPage() {
 
           {/* CAJA 2: lista de comidas (columna derecha) */}
           <Tarjeta className="divide-y divide-slate-100">
-            {datos.comidas.map((c) => {
+            {porHorarioYCalorias(datos.comidas, (c) => c.calorias).map((c) => {
               const estado = ESTADO[c.estado];
               const Icono = estado.icono;
               return (

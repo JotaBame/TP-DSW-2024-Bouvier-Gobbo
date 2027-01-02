@@ -1,15 +1,16 @@
 // Proteínas, carbohidratos y grasas de un día, debajo de las kcal: cuánto hay contra cuánto hace falta.
-// Sin "actual" muestra solo lo que hace falta.
+// Sin "actual" muestra solo lo que hace falta. "enFila": los tres uno al lado del otro (en pantallas anchas).
 import { formatearNumero } from '../lib/formato';
 import { MACROS, type ClaveMacro } from '../lib/macros';
 
 interface Props {
   objetivo: Record<ClaveMacro, number>;
   actual?: Record<ClaveMacro, number>;
+  enFila?: boolean;
   className?: string;
 }
 
-export function MacrosDelDia({ objetivo, actual, className = '' }: Props) {
+export function MacrosDelDia({ objetivo, actual, enFila = false, className = '' }: Props) {
   if (!actual) {
     return (
       <p className={`flex flex-wrap gap-x-4 gap-y-1 text-sm ${className}`}>
@@ -22,7 +23,7 @@ export function MacrosDelDia({ objetivo, actual, className = '' }: Props) {
     );
   }
   return (
-    <dl className={`grid gap-2 text-sm ${className}`}>
+    <dl className={`grid gap-2 text-sm ${enFila ? 'sm:grid-cols-3 sm:gap-x-6' : ''} ${className}`}>
       {MACROS.map((m) => {
         const porcentaje = objetivo[m.clave] > 0 ? Math.min(100, (actual[m.clave] / objetivo[m.clave]) * 100) : 0;
         return (

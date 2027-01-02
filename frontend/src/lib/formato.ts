@@ -119,3 +119,11 @@ export function restarMeses(fecha: string, meses: number): string {
   return new Date(Date.UTC(a, m - 1 - meses, d)).toISOString().slice(0, 10);
 }
 
+
+/**
+ * Ordena comidas por horario y, si dos caen a la misma hora, primero la de más calorías.
+ * "calorias" dice de dónde sacar las kcal de cada una.
+ */
+export function porHorarioYCalorias<T extends { horario: string }>(lista: T[], calorias: (x: T) => number): T[] {
+  return [...lista].sort((a, b) => a.horario.localeCompare(b.horario) || calorias(b) - calorias(a));
+}

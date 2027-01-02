@@ -7,7 +7,7 @@ import { useCarga } from '../../hooks/useCarga';
 import { BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { EncabezadoPagina, EstadoVacio, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
-import { diaDeHoy, formatearKcal, NOMBRE_DIA } from '../../lib/formato';
+import { diaDeHoy, formatearKcal, NOMBRE_DIA, porHorarioYCalorias } from '../../lib/formato';
 
 export function CalendarioPage() {
   const { datos: dieta, error, cargando, recargar } = useCarga(() => dietasServicio.seguida(), []);
@@ -72,7 +72,7 @@ export function CalendarioPage() {
                 </p>
               )}
               <ul className="space-y-2">
-                {d.comidas.map((c) => (
+                {porHorarioYCalorias(d.comidas, (c) => c.calorias).map((c) => (
                   <li key={c.id} className="rounded-lg bg-slate-50 p-2">
                     <p className="text-xs font-medium tabular-nums text-slate-500">{c.horario}</p>
                     <p className="text-sm leading-tight font-medium text-slate-800">

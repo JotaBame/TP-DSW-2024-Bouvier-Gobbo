@@ -20,7 +20,7 @@ import { Dialogo } from '../../components/ui/Dialogo';
 import { SelectorHorario } from '../../components/ui/SelectorHorario';
 import { EncabezadoPagina, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { erroresPorCampo } from '../../lib/errores';
-import { DIAS, formatearKcal, formatearNumero, hoyLocal, NOMBRE_DIA } from '../../lib/formato';
+import { DIAS, formatearKcal, formatearNumero, hoyLocal, NOMBRE_DIA, porHorarioYCalorias } from '../../lib/formato';
 import { macrosDe, macrosDiarios, type ClaveMacro } from '../../lib/macros';
 import { colorNutriente, ordenarNutrientes } from '../../lib/nutrientes';
 import { MacrosDelDia } from '../../components/MacrosDelDia';
@@ -253,7 +253,10 @@ export function DietaFormPage() {
               <DiaDeLaDieta
                 key={dia}
                 dia={dia}
-                filas={filas.filter((f) => f.diaSemana === dia).sort((a, b) => a.horario.localeCompare(b.horario))}
+                filas={porHorarioYCalorias(
+                  filas.filter((f) => f.diaSemana === dia),
+                  (f) => comidaPorId.get(f.comidaId)?.calorias ?? 0,
+                )}
                 abierto={abiertos.has(dia)}
                 onAlternar={() => alternar(dia)}
                 misComidas={misComidas.datos ?? []}
@@ -384,7 +387,7 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId
             </p>
           )}
 
-          {macrosObjetivo && filas.length > 0 && <MacrosDelDia objetivo={macrosObjetivo} actual={macrosDe(nutrientes)} className="py-1" />}
+          {macrosObjetivo && filas.length > 0 && <MacrosDelDia objetivo={macrosObjetivo} actual={macrosDe(nutrientes)} enFila className="py-1" />}
 
           {filas.length > 0 && (
             <ul className="divide-y divide-slate-100">

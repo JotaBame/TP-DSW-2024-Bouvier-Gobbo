@@ -10,7 +10,7 @@ test('el usuario entra, ve las comidas de hoy en el inicio y marca una', async (
   await page.getByLabel('Contraseña', { exact: true }).fill(DEMO.contraseña);
   await page.getByRole('button', { name: 'Entrar' }).click();
 
-  await expect(page.getByText('Dieta que seguís', { exact: true })).toBeVisible();
+  await expect(page.getByText('Dieta actual', { exact: true })).toBeVisible();
   const primera = page.getByRole('region', { name: 'Comidas de hoy' }).getByRole('button').first();
   const estabaMarcada = (await primera.getAttribute('aria-pressed')) === 'true';
   await primera.click();
