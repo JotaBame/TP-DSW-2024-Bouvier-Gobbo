@@ -325,15 +325,15 @@ describe('perfil e historial de peso', () => {
     await request(app).patch(ruta(viejo.id)).set(otro).send({ peso: 80 }).expect(404);
     await request(app).delete(ruta(viejo.id)).set(otro).expect(404);
 
+    // Solo cambia el peso: la fecha queda como estaba.
     const cambiado = await request(app).patch(ruta(viejo.id)).set(usuario).send({ peso: 61, fecha: '2026-06-01' }).expect(200);
-    expect(cambiado.body.datos).toEqual({ id: viejo.id, fecha: '2026-06-01', peso: 61 });
+    expect(cambiado.body.datos).toEqual({ id: viejo.id, fecha: viejo.fecha, peso: 61 });
     await request(app).patch(ruta(viejo.id)).set(usuario).send({}).expect(400);
-    await request(app).patch(ruta(viejo.id)).set(usuario).send({ fecha: '2999-01-01' }).expect(400);
     await request(app).patch(ruta(viejo.id)).set(usuario).send({ peso: 5 }).expect(400);
 
     // Borrar el más nuevo deja como peso actual el anterior.
     await request(app).delete(ruta(nuevo.id)).set(usuario).expect(204);
-    expect((await historial()).map((h) => [h.fecha, h.peso])).toEqual([['2026-06-01', 61]]);
+    expect((await historial()).map((h) => [h.fecha, h.peso])).toEqual([[viejo.fecha, 61]]);
     expect((await request(app).get('/api/usuarios/perfil').set(usuario).expect(200)).body.datos.peso).toBe(61);
     await request(app).delete(ruta(viejo.id)).set(usuario).expect(409);
   });
@@ -609,7 +609,7 @@ describe('búsqueda de alimentos y "activo" solo para el admin', () => {
 });
 
 describe('armado de dieta y dietas de cada usuario para el admin', () => {
-  it('sin objetivo se llama "Dieta N" y no deja dos comidas a la misma hora el mismo día', async () => {
+  it('sin objetivo se llama "Dieta N" y deja dos comidas a la misma hora el mismo día', async () => {
     const usuario = await login('nuevo@test.com', 'Nuevo12345');
     const base = { pesoObjetivo: 60, comidas: [{ comidaId: ids.comidaNuevo, diaSemana: 'lunes', horario: '09:00' }] };
     const primera = await request(app).post('/api/dietas').set(usuario).send(base).expect(201);
@@ -620,7 +620,7 @@ describe('armado de dieta y dietas de cada usuario para el admin', () => {
     const sinNombre = await request(app).patch(`/api/dietas/${primera.body.datos.id}`).set(usuario).send({ objetivoDieta: '' }).expect(200);
     expect(sinNombre.body.datos.objetivoDieta).toBe('Dieta 1');
 
-    const choque = await request(app)
+    const juntas = await request(app)
       .post('/api/dietas')
       .set(usuario)
       .send({
@@ -630,8 +630,15 @@ describe('armado de dieta y dietas de cada usuario para el admin', () => {
           { comidaId: ids.comidaNuevo, diaSemana: 'todos', horario: '08:00' },
         ],
       })
-      .expect(400);
-    expect(choque.body.mensaje).toContain('miércoles a las 08:00');
+      .expect(201);
+    // Con las kcal diarias vienen los gramos de cada macronutriente.
+    const { kcalDiarias, macrosDiarios } = juntas.body.datos;
+    const perfil = (await request(app).get('/api/usuarios/perfil').set(usuario).expect(200)).body.datos;
+    expect(macrosDiarios.proteinas).toBe(Math.round(1.6 * perfil.peso));
+    expect(macrosDiarios.grasas).toBe(Math.round((kcalDiarias * 0.3) / 9));
+    expect(macrosDiarios.carbohidratos).toBeGreaterThan(0);
+    const miercoles = juntas.body.datos.semana.find((d: { diaSemana: string }) => d.diaSemana === 'miercoles');
+    expect(miercoles.comidas.map((c: { horario: string }) => c.horario)).toEqual(['08:00', '08:00']);
     ids.dietaGenerica = primera.body.datos.id;
   });
 

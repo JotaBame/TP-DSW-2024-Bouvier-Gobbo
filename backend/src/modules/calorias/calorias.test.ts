@@ -8,6 +8,7 @@ import {
   kcalDeComida,
   kcalDiarias,
   kcalPorPorcion,
+  macrosDiarios,
   nutrienteDeAlimento,
   porcentaje,
 } from './calorias.js';
@@ -100,5 +101,16 @@ describe('porcentaje', () => {
 
   it('no divide por cero', () => {
     expect(porcentaje(5, 0)).toBe(0);
+  });
+});
+
+describe('macrosDiarios', () => {
+  it('proteínas 1,6 g por kg, grasas el 30% de las kcal y carbohidratos lo que sobra', () => {
+    // 2000 kcal y 60 kg: 96 g de proteína (384 kcal), 67 g de grasa (603 kcal) y (2000 − 384 − 603) / 4 = 253 g de carbohidratos.
+    expect(macrosDiarios(2000, 60)).toEqual({ proteinas: 96, grasas: 67, carbohidratos: 253 });
+  });
+
+  it('si las proteínas y las grasas ya pasan las kcal, los carbohidratos quedan en 0', () => {
+    expect(macrosDiarios(1000, 200)).toEqual({ proteinas: 320, grasas: 33, carbohidratos: 0 });
   });
 });

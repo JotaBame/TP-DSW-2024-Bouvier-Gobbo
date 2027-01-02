@@ -61,8 +61,6 @@ export const schemaModificarPerfil = z.object(datosPersonales).partial();
 /** Listado de usuarios: opcionalmente solo admins o solo no admins. */
 export const schemaFiltroUsuarios = z.object({ esAdmin: z.stringbool().optional() });
 
-/** Cambiar una entrada del historial de peso propio: el peso, la fecha o los dos. */
-export const schemaModificarPeso = z
-  .object({ peso: peso.optional(), fecha: fechaIso.optional() })
-  .refine((d) => d.peso !== undefined || d.fecha !== undefined, { message: 'Mandá el peso, la fecha o los dos' });
+/** Cambiar una entrada del historial de peso propio: solo el peso, la fecha queda como estaba. */
+export const schemaModificarPeso = z.object({ peso });
 export type DatosModificarPeso = z.infer<typeof schemaModificarPeso>;

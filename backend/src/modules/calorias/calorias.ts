@@ -128,3 +128,38 @@ export function compararConKcalDiarias(caloriasDelDia: number, kcalDiariasObjeti
     fueraDeMargen: Math.abs(proporcion) > MARGEN_AVISO,
   };
 }
+
+// ---------- Macronutrientes diarios ----------
+//
+// Los acordó Juan el 2/1/2027, sin cambiar el modelo (se calculan en el momento):
+// - Proteínas: 1,6 g por kg de peso. Morton RW y otros, "A systematic review, meta-analysis and meta-regression of
+//   the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in
+//   healthy adults". British Journal of Sports Medicine, 2018; 52(6): 376-384.
+// - Grasas: 30% de las kcalDiarias, el máximo que recomienda la OMS (hoja informativa "Alimentación sana").
+// - Carbohidratos: las kcal que sobran.
+// Cada gramo de proteína o de carbohidrato da 4 kcal, y cada gramo de grasa, 9 (factores de Atwater).
+
+/** Gramos de proteína por kg de peso, por día. */
+export const PROTEINA_G_POR_KG = 1.6;
+/** Parte de las kcalDiarias que va a grasas. */
+export const PROPORCION_KCAL_GRASAS = 0.3;
+/** Kcal que da un gramo de cada macronutriente. */
+export const KCAL_POR_GRAMO = { proteinas: 4, grasas: 9, carbohidratos: 4 } as const;
+
+export interface MacrosDiarios {
+  /** Gramos por día, enteros. */
+  proteinas: number;
+  grasas: number;
+  carbohidratos: number;
+}
+
+/**
+ * Gramos de proteínas, grasas y carbohidratos por día, a partir de las kcalDiarias y el último peso.
+ * Si las proteínas y las grasas ya pasan las kcal (pasa con kcal muy bajas), los carbohidratos quedan en 0.
+ */
+export function macrosDiarios(kcal: number, peso: number): MacrosDiarios {
+  const proteinas = Math.round(PROTEINA_G_POR_KG * peso);
+  const grasas = Math.round((kcal * PROPORCION_KCAL_GRASAS) / KCAL_POR_GRAMO.grasas);
+  const sobran = kcal - proteinas * KCAL_POR_GRAMO.proteinas - grasas * KCAL_POR_GRAMO.grasas;
+  return { proteinas, grasas, carbohidratos: Math.max(0, Math.round(sobran / KCAL_POR_GRAMO.carbohidratos)) };
+}

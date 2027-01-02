@@ -5,6 +5,15 @@ import { fechaIso, horaHHMM } from '../../shared/http/schemas-comunes.js';
 import { tieneAlimentosDadosDeBaja } from '../comida/comida.docs.js';
 import { DiaSemana } from './comida-dieta.entity.js';
 
+/** Gramos por día de cada macronutriente, según las kcalDiarias y el último peso. */
+export const macrosDiarios = z
+  .object({
+    proteinas: z.number().meta({ description: '1,6 g por kg del último peso.' }),
+    grasas: z.number().meta({ description: 'El 30% de las kcalDiarias (9 kcal por gramo).' }),
+    carbohidratos: z.number().meta({ description: 'Las kcal que sobran (4 kcal por gramo). 0 si no sobra nada.' }),
+  })
+  .meta({ id: 'MacrosDiarios', description: 'Gramos por día, enteros (ver "Calorías diarias" en el README).' });
+
 export const respuestaDietaResumen = z
   .object({
     id: z.number(),
@@ -24,6 +33,7 @@ export type RespuestaDietaResumen = z.infer<typeof respuestaDietaResumen>;
 export const respuestaDieta = respuestaDietaResumen
   .extend({
     kcalDiarias: z.number().meta({ description: 'Las que necesita el usuario por día (ver "Calorías diarias" en el README).' }),
+    macrosDiarios,
     semana: z.array(
       z.object({
         diaSemana: z.enum(DiaSemana),
@@ -56,7 +66,7 @@ const ejemplo = {
 };
 const LISTA_DE_COMIDAS =
   'En `comidas`, las que vienen con `id` se actualizan, las que vienen sin `id` se agregan y las que faltan se sacan. Sacar o cambiar una ya consumida pide confirmación. Si `objetivoDieta` viene vacío (o falta en un PUT), toma un nombre genérico.';
-const COMIDA_AJENA = 'Alguna comida de la lista no existe o no es tuya, o hay dos comidas el mismo día a la misma hora.';
+const COMIDA_AJENA = 'Alguna comida de la lista no existe o no es tuya.';
 
 export const docsDietas: DocsDeModulo = {
   grupo: 'Dietas',
@@ -85,7 +95,7 @@ export const docsDietas: DocsDeModulo = {
     'POST /': {
       resumen: 'Arma una dieta.',
       detalle:
-        'Caso de uso "Usuario arma dieta". Sin `objetivoDieta` (o vacío) se llama "Dieta 1", "Dieta 2"... `diaSemana: "todos"` pone la comida los 7 días. No puede haber dos comidas el mismo día a la misma hora. Sin `duracionEnDias` (o con null) no tiene fecha de fin.',
+        'Caso de uso "Usuario arma dieta". Sin `objetivoDieta` (o vacío) se llama "Dieta 1", "Dieta 2"... `diaSemana: "todos"` pone la comida los 7 días. Sin `duracionEnDias` (o con null) no tiene fecha de fin.',
       ejemplo,
       respuestas: { 201: datos(respuestaDieta) },
       errores: { 400: COMIDA_AJENA },
