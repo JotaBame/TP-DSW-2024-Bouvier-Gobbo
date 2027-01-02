@@ -82,3 +82,14 @@ Revisé la primera iteración del frontend generado por la IA. Descubrí un prob
 * Corregí el modelo de dominio: cada comida de la dieta puede tener muchos seguimientos (0..N).
 * Decidí sumar los productos que no traían kcal, con valores investigados y marcados como estimados o posiblemente imprecisos.
 * Mergeé los PR #13 (backend) y #14 (front) con los cambios que pedí el 29/12.
+
+## 31/12/2026
+* Mergeé los PR que quedaban abiertos: #8, #10, #11 y #12.
+* Revisé el armado de comidas, el buscador de alimentos y los avisos de la dieta, y pedí correcciones. Entre ellas, buscar por partes de palabra, sacar el filtro por nutriente y que los avisos digan cuánto falta o sobra.
+* Dejé fuera de alcance que un usuario reporte datos de alimentos imprecisos, porque Open Food Facts ya permite actualizarlos.
+
+## 01/01/2027
+Se revisó el frontend y dejé una tanda de correcciones, relacionadas principalmente con el armado de dietas.
+
+## 02/01/2027
+Se desarrolló la tercera iteración del frontend.
