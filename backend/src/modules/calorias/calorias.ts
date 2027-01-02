@@ -83,7 +83,7 @@ export const FACTOR_ACTIVIDAD: Record<NivelActividad, number> = {
 export const AJUSTE_OBJETIVO_KCAL = 500;
 
 /** Margen fuera del cual se avisa que las comidas de un día no alcanzan o se pasan de las kcalDiarias. */
-export const MARGEN_AVISO = 0.02;
+export const MARGEN_AVISO = 0.025;
 
 /** Años cumplidos a una fecha. Las fechas son AAAA-MM-DD. */
 export function edadEn(fechaNacimiento: string, hoy: string): number {
@@ -118,7 +118,7 @@ export function kcalDiarias(datos: DatosParaKcal, peso: number, pesoObjetivo: nu
   return Math.round(mantenimiento + ajuste);
 }
 
-/** Qué tan lejos están las kcal de un día de las kcalDiarias, y si pasa el margen del 2%. */
+/** Qué tan lejos están las kcal de un día de las kcalDiarias, y si pasa el margen del 2,5%. */
 export function compararConKcalDiarias(caloriasDelDia: number, kcalDiariasObjetivo: number) {
   const diferencia = caloriasDelDia - kcalDiariasObjetivo;
   const proporcion = kcalDiariasObjetivo > 0 ? diferencia / kcalDiariasObjetivo : 0;

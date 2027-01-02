@@ -50,7 +50,7 @@ export const respuestaDieta = respuestaDietaResumen
         calorias: z.number(),
         diferencia: z.number().meta({ description: 'Calorías del día menos kcalDiarias.' }),
         porcentajeDiferencia: z.number(),
-        fueraDeMargen: z.boolean().meta({ description: 'true si el día se aleja más de un 2% de las kcalDiarias.' }),
+        fueraDeMargen: z.boolean().meta({ description: 'true si el día se aleja más de un 2,5% de las kcalDiarias.' }),
       }),
     ),
     avisos: z.array(z.string()).meta({ description: 'En palabras, los días fuera de margen. No impiden guardar la dieta.' }),

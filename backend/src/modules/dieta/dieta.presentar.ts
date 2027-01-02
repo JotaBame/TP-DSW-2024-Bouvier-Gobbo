@@ -35,7 +35,7 @@ export function presentarDietaResumen(d: Dieta, idSeguida: number | null): Respu
 /**
  * Dieta con su calendario semanal: cada día con sus comidas ordenadas por horario,
  * las calorías del día y cómo se comparan con /kcalDiarias. Con "dia" se muestra solo ese día.
- * "avisos": los días que no alcanzan o se pasan de las kcalDiarias por más del 2% (no impide guardarla).
+ * "avisos": los días que no alcanzan o se pasan de las kcalDiarias por más del 2,5% (no impide guardarla).
  * Necesita comidas.comida.alimentos.alimento.tipoAlimento cargado.
  */
 export function presentarDieta(d: Dieta, idSeguida: number | null, necesidades: NecesidadesDiarias, dia?: DiaSemana): RespuestaDieta {
