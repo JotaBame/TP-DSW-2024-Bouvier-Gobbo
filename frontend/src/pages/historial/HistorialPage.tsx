@@ -4,14 +4,17 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { ChevronLeft, ChevronRight, CircleCheck, CircleDashed, CircleX, History } from 'lucide-react';
 import { seguimientoServicio } from '../../api/servicios';
+import { useSesion } from '../../auth/SesionContext';
 import { useCarga } from '../../hooks/useCarga';
 import { AnilloProgreso } from '../../components/ui/AnilloProgreso';
 import { Boton } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { Campo } from '../../components/ui/Campo';
 import { EncabezadoPagina, EstadoVacio, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
-import { formatearFecha, formatearKcal, formatearNumero, hoyLocal, NOMBRE_DIA, restarMeses, sumarDias } from '../../lib/formato';
-import { ordenarNutrientes } from '../../lib/nutrientes';
+import { formatearFecha, formatearKcal, formatearNumero, hoyLocal, NOMBRE_DIA, restarMeses, sumarDias, porHorarioYCalorias } from '../../lib/formato';
+import { macrosDe, macrosDiarios } from '../../lib/macros';
+import { colorNutriente, ordenarNutrientes } from '../../lib/nutrientes';
+import { MacrosDelDia } from '../../components/MacrosDelDia';
 import type { EstadoSeguimiento } from '../../models';
 
 /** Cuántos meses se guardan los seguimientos (igual que en el backend). */
@@ -28,6 +31,9 @@ export function HistorialPage() {
   const primerDia = restarMeses(hoy, MESES_GUARDADOS);
   const [fecha, setFecha] = useState(sumarDias(hoy, -1));
   const { datos, error, cargando, recargar } = useCarga(() => seguimientoServicio.delDia(fecha), [fecha]);
+  const { usuario } = useSesion();
+  // Lo que hacía falta ese día de proteínas, carbohidratos y grasas (lo calcula el backend con el último peso).
+  const macrosObjetivo = datos?.macrosDiarios ?? (datos?.kcalDiarias && usuario?.peso ? macrosDiarios(datos.kcalDiarias, usuario.peso) : null);
 
   const irA = (nueva: string) => {
     if (nueva >= primerDia && nueva <= hoy) setFecha(nueva);
@@ -71,11 +77,12 @@ export function HistorialPage() {
                 <dd className="font-medium text-slate-700">{formatearKcal(datos.caloriasDelDia)}</dd>
               </div>
             </dl>
+            {macrosObjetivo && <MacrosDelDia objetivo={macrosObjetivo} actual={macrosDe(datos.nutrientesConsumidos)} className="w-full" />}
           </Tarjeta>
 
           {/* CAJA 2: lista de comidas (columna derecha) */}
           <Tarjeta className="divide-y divide-slate-100">
-            {datos.comidas.map((c) => {
+            {porHorarioYCalorias(datos.comidas, (c) => c.calorias).map((c) => {
               const estado = ESTADO[c.estado];
               const Icono = estado.icono;
               return (
@@ -102,7 +109,7 @@ export function HistorialPage() {
               <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
                 {ordenarNutrientes(datos.nutrientesConsumidos).map((n) => (
                   <div key={n.id} className="flex justify-between gap-3 border-b border-slate-100 pb-1">
-                    <dt className="text-slate-600">{n.nombre}</dt>
+                    <dt className={colorNutriente(n.nombre)}>{n.nombre}</dt>
                     <dd className="font-medium tabular-nums text-slate-900">
                       {formatearNumero(n.cantidad)} {n.unidadMedida}
                     </dd>

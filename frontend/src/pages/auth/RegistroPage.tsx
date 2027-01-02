@@ -6,6 +6,7 @@ import { Campo, CampoContraseña } from '../../components/ui/Campo';
 import { MensajeError } from '../../components/ui/Tarjeta';
 import { CamposPersonales, FORM_PERSONAL_VACIO, datosDesdeForm } from '../../components/CamposPersonales';
 import { mensajeDeError } from '../../hooks/useCarga';
+import { problemaDeContraseña, REQUISITOS_CONTRASEÑA } from '../../lib/contraseña';
 import { erroresPorCampo } from '../../lib/errores';
 import { AuthLayout } from './AuthLayout';
 
@@ -18,11 +19,16 @@ export function RegistroPage() {
   const [error, setError] = useState<string | null>(null);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
+  // Después del primer intento (o de salir del campo), lo que le falta a la contraseña se actualiza mientras se escribe.
+  const [intento, setIntento] = useState(false);
+  const faltaEnContraseña = intento ? problemaDeContraseña(contraseña) : undefined;
 
   if (usuario) return <Navigate to="/" replace />;
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
+    setIntento(true);
+    if (problemaDeContraseña(contraseña)) return;
     setEnviando(true);
     setError(null);
     setErrores({});
@@ -55,13 +61,14 @@ export function RegistroPage() {
         <Campo etiqueta="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={errores.email} />
         <CampoContraseña
           etiqueta="Contraseña"
+          aclaracion={REQUISITOS_CONTRASEÑA}
           autoComplete="new-password"
           required
-          minLength={8}
           value={contraseña}
           onChange={(e) => setContraseña(e.target.value)}
-          error={errores.contraseña}
-          ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número."
+          // Al salir del campo ya dice lo que le falta, sin esperar a que se mande el formulario.
+          onBlur={() => contraseña && setIntento(true)}
+          error={faltaEnContraseña ?? errores.contraseña}
         />
         <CamposPersonales valores={personales} onCambio={setPersonales} errores={errores} />
         <Boton type="submit" cargando={enviando} className="w-full">

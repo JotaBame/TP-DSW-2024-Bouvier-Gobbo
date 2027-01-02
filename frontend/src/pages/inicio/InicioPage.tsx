@@ -14,8 +14,10 @@ import { AnilloProgreso } from '../../components/ui/AnilloProgreso';
 import { Boton, BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
-import { diasEntre, formatearFecha, formatearKcal, hoyLocal, NOMBRE_DIA, sumarDias, textoTiempoConDieta } from '../../lib/formato';
+import { diasEntre, formatearFecha, formatearKcal, hoyLocal, NOMBRE_DIA, sumarDias, textoTiempoConDieta, porHorarioYCalorias } from '../../lib/formato';
+import { macrosDe, macrosDiarios } from '../../lib/macros';
 import { pedirPermiso, permisoNotificaciones, programarAvisos } from '../../lib/notificaciones';
+import { MacrosDelDia } from '../../components/MacrosDelDia';
 import type { ComidaDelDia } from '../../models';
 
 /** Cada cuánto se revisa cuál es la próxima comida (la hora avanza aunque nadie toque nada). */
@@ -107,9 +109,15 @@ export function InicioPage() {
   const diaDeLaDieta = diasConLaDieta + 1;
   const terminada = seguida.duracionEnDias !== null && diaDeLaDieta > seguida.duracionEnDias;
   const kcalDiarias = hoy.kcalDiarias ?? seguida.kcalDiarias;
-  // La primera pendiente que todavía no pasó. Si no queda ninguna, no se muestra nada hasta mañana.
-  const proxima = hoy.comidas.find((c) => c.estado === 'pendiente' && c.horario >= ahora);
+  // Si dos comidas caen a la misma hora, primero la de más calorías.
+  const comidasDeHoy = porHorarioYCalorias(hoy.comidas, (c) => c.calorias);
+  // Las pendientes del primer horario que todavía no pasó (puede haber más de una a esa hora).
+  // Si no queda ninguna, no se muestra nada hasta mañana.
+  const horaProxima = comidasDeHoy.find((c) => c.estado === 'pendiente' && c.horario >= ahora)?.horario;
+  const proximas = comidasDeHoy.filter((c) => c.estado === 'pendiente' && c.horario === horaProxima);
   const porcentaje = kcalDiarias > 0 ? Math.round((hoy.caloriasConsumidas / kcalDiarias) * 100) : 0;
+  // Proteínas, carbohidratos y grasas de lo comido hoy, contra lo que hace falta (lo calcula el backend con el último peso).
+  const macrosObjetivo = hoy.macrosDiarios ?? (kcalDiarias > 0 && usuario?.peso ? macrosDiarios(kcalDiarias, usuario.peso) : null);
 
   return (
     <>
@@ -128,8 +136,9 @@ export function InicioPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-6">
           <Tarjeta className="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center">
-            <div className="flex justify-center">
+            <div className="flex flex-col items-center gap-4">
               <AnilloProgreso porcentaje={porcentaje} titulo={formatearKcal(hoy.caloriasConsumidas)} subtitulo={`de ${formatearKcal(kcalDiarias)}`} />
+              {macrosObjetivo && <MacrosDelDia objetivo={macrosObjetivo} actual={macrosDe(hoy.nutrientesConsumidos)} className="w-full min-w-52" />}
             </div>
             <div className="space-y-4">
               <div>
@@ -160,21 +169,25 @@ export function InicioPage() {
             <h2 className="mb-3 flex items-center gap-2 font-medium text-slate-900">
               <Clock className="size-4" /> Próxima comida
             </h2>
-            {proxima ? (
-              <Tarjeta className="flex flex-wrap items-center gap-4 p-5">
-                <p className="w-16 text-2xl font-semibold tabular-nums text-marca-700">{proxima.horario}</p>
-                <div className="min-w-0 flex-1">
-                  <Link to={`/comidas/${proxima.comidaId}`} className="font-medium text-slate-900 hover:text-marca-700">
-                    {proxima.nombre}
-                  </Link>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-                    {formatearKcal(proxima.calorias)}
-                    {proxima.tieneAlimentosDadosDeBaja && <AvisoDadoDeBaja comidaId={proxima.comidaId} />}
+            {proximas.length > 0 ? (
+              <Tarjeta className="divide-y divide-slate-100">
+                {proximas.map((proxima) => (
+                  <div key={proxima.seguimientoId} className="flex flex-wrap items-center gap-4 p-5">
+                    <p className="w-16 text-2xl font-semibold tabular-nums text-marca-700">{proxima.horario}</p>
+                    <div className="min-w-0 flex-1">
+                      <Link to={`/comidas/${proxima.comidaId}`} className="font-medium text-slate-900 hover:text-marca-700">
+                        {proxima.nombre}
+                      </Link>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+                        {formatearKcal(proxima.calorias)}
+                        {proxima.tieneAlimentosDadosDeBaja && <AvisoDadoDeBaja comidaId={proxima.comidaId} />}
+                      </div>
+                    </div>
+                    <Boton icono={<Check className="size-4" />} cargando={marcando === proxima.seguimientoId} onClick={() => cambiarConsumida(proxima)}>
+                      Ya la comí
+                    </Boton>
                   </div>
-                </div>
-                <Boton icono={<Check className="size-4" />} cargando={marcando === proxima.seguimientoId} onClick={() => cambiarConsumida(proxima)}>
-                  Ya la comí
-                </Boton>
+                ))}
               </Tarjeta>
             ) : (
               <Tarjeta className="flex items-center gap-3 p-5 text-sm text-slate-500">
@@ -190,7 +203,7 @@ export function InicioPage() {
                 <UtensilsCrossed className="size-4" /> Comidas de hoy
               </h2>
               <Tarjeta className="divide-y divide-slate-100">
-                {hoy.comidas.map((c) => {
+                {comidasDeHoy.map((c) => {
                   const cumplida = c.estado === 'cumplido';
                   return (
                     <div key={c.seguimientoId} className={`flex items-center gap-4 px-5 py-3 ${cumplida ? 'bg-marca-50/40' : ''}`}>

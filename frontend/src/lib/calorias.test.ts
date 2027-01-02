@@ -21,9 +21,10 @@ describe('calorías', () => {
     expect(kcalDiarias(datos, 70, 65, '2026-12-26')).toBe(2402);
   });
 
-  it('avisa solo si el día se aleja más de un 2%', () => {
-    expect(fueraDeMargen(2040, 2000)).toBe(false);
-    expect(fueraDeMargen(2041, 2000)).toBe(true);
-    expect(fueraDeMargen(1959, 2000)).toBe(true);
+  it('avisa solo si el día se aleja más de un 2,5 %', () => {
+    expect(fueraDeMargen(2050, 2000)).toBe(false);
+    expect(fueraDeMargen(1950, 2000)).toBe(false);
+    expect(fueraDeMargen(2051, 2000)).toBe(true);
+    expect(fueraDeMargen(1949, 2000)).toBe(true);
   });
 });

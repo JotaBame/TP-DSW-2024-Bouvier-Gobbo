@@ -26,3 +26,8 @@ export function separarEstimacion(variedad: string): { nombre: string; estimacio
 
 /** El nombre de la variedad sin la marca de kcal estimadas y con la primera letra en mayúscula. */
 export const nombreVariedad = (variedad: string) => conMayuscula(separarEstimacion(variedad).nombre);
+
+/** Junta ["a", "b", "c"] como "a, b y c". */
+export function enLista(partes: string[]): string {
+  return partes.length <= 1 ? partes.join('') : `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}`;
+}

@@ -54,10 +54,20 @@ export function DialogoAgregarAlimentos({ abierto, yaAgregados, onAgregar, onCer
       }}
       className="m-auto flex h-[min(46rem,calc(100dvh-2rem))] w-[min(52rem,calc(100%-1.5rem))] flex-col rounded-tarjeta bg-fondo p-0 shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-sm not-open:hidden"
     >
-      <div className="flex items-center justify-between gap-3 border-b-4 border-gris bg-white px-5 py-4">
+      <div className="flex items-center gap-3 border-b-4 border-gris bg-white px-5 py-4">
         <h2 id="titulo-agregar-alimentos" className="text-lg font-semibold text-slate-900">
           Añadir alimento
         </h2>
+        {elegido !== null && (
+          <button
+            type="button"
+            onClick={() => setElegido(null)}
+            className="flex items-center gap-2 rounded-xl bg-gris/20 px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-gris/40 transition hover:bg-gris/35 hover:text-slate-900"
+          >
+            <ArrowLeft className="size-4" /> Volver a la búsqueda
+          </button>
+        )}
+        <span className="flex-1" />
         <button type="button" onClick={onCerrar} aria-label="Cerrar" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <X className="size-5" />
         </button>
@@ -70,13 +80,13 @@ export function DialogoAgregarAlimentos({ abierto, yaAgregados, onAgregar, onCer
               <FiltrosBusqueda busqueda={busqueda} autoFocus />
             </div>
             {!busqueda.buscando ? (
-              <EstadoVacio icono={<Search className="size-6" />} titulo="Escribí el nombre de un alimento" texto="Elegí el alimento y después sus variedades." />
+              <EstadoVacio icono={<Search className="size-6" />} titulo="Escribí el nombre de un alimento" />
             ) : busqueda.error ? (
               <MensajeError mensaje={busqueda.error} onReintentar={busqueda.recargar} />
             ) : busqueda.cargando ? (
               <Cargando />
             ) : busqueda.filas.length === 0 ? (
-              <EstadoVacio icono={<Search className="size-6" />} titulo="No hay alimentos que coincidan" texto="Probá con otra búsqueda o sacá algún filtro." />
+              <EstadoVacio icono={<Search className="size-6" />} titulo="No hay alimentos que coincidan" />
             ) : (
               <ul className={`divide-y divide-slate-100 overflow-hidden rounded-tarjeta bg-white shadow-sm ring-1 ring-slate-200/70 ${busqueda.actualizando ? 'opacity-60' : ''}`}>
                 {busqueda.filas.map((f) => (
@@ -104,7 +114,6 @@ export function DialogoAgregarAlimentos({ abierto, yaAgregados, onAgregar, onCer
               onAgregar(id);
               onCerrar();
             }}
-            onVolver={() => setElegido(null)}
           />
         )}
       </div>
@@ -122,10 +131,9 @@ interface PropsVariedades {
   idDestacada?: number;
   yaAgregados: Set<number>;
   onElegir: (idVariedad: number) => void;
-  onVolver: () => void;
 }
 
-function Variedades({ idTipo, idDestacada, yaAgregados, onElegir, onVolver }: PropsVariedades) {
+function Variedades({ idTipo, idDestacada, yaAgregados, onElegir }: PropsVariedades) {
   const { datos: tipo, cargando, error, recargar } = useCarga(() => tiposAlimentoServicio.obtener(idTipo), [idTipo]);
   const [buscar, setBuscar] = useState('');
   const lista = useRef<HTMLUListElement>(null);
@@ -140,13 +148,6 @@ function Variedades({ idTipo, idDestacada, yaAgregados, onElegir, onVolver }: Pr
 
   return (
     <>
-      <button
-        type="button"
-        onClick={onVolver}
-        className="mb-4 flex w-full items-center gap-2 rounded-xl bg-gris/20 px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-gris/40 transition hover:bg-gris/35 hover:text-slate-900"
-      >
-        <ArrowLeft className="size-4" /> Volver a la búsqueda
-      </button>
       {error ? (
         <MensajeError mensaje={error} onReintentar={recargar} />
       ) : cargando || !tipo ? (

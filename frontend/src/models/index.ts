@@ -262,6 +262,8 @@ export interface ResumenDelDia {
   dieta: { id: number; objetivoDieta: string } | null;
   kcalDiarias: number | null;
   porcentajeDeKcalDiarias: number;
+  /** Gramos por día de la dieta que sigue (1,6 g de proteína por kg, grasas 30 % de las kcal, el resto carbohidratos), o null. */
+  macrosDiarios: { proteinas: number; carbohidratos: number; grasas: number } | null;
 }
 
 /** Aviso de alimentos que el admin cambió, en comidas del usuario que todavía no abrió. */

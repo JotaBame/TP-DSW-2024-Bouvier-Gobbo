@@ -44,6 +44,10 @@ export const perfilServicio = {
   modificar: (datos: Partial<DatosPersonales>) => api.patch<Usuario>('/api/usuarios/perfil', datos),
   /** Del más nuevo al más viejo. */
   historialPeso: () => api.get<PesoRegistrado[]>('/api/usuarios/perfil/historial-peso'),
+  /** Cambia un peso del historial (la fecha queda como está). */
+  modificarPeso: (id: number, peso: number) => api.patch<PesoRegistrado>(`/api/usuarios/perfil/historial-peso/${id}`, { peso }),
+  /** El único que queda no se puede borrar. Si era el más nuevo, el peso actual pasa a ser el anterior. */
+  borrarPeso: (id: number) => api.delete(`/api/usuarios/perfil/historial-peso/${id}`),
 };
 
 export const usuariosServicio = {

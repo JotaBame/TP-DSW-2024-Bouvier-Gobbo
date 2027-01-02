@@ -18,7 +18,7 @@ import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '
 import { erroresPorCampo } from '../../lib/errores';
 import { formatearNumero, NOMBRE_UNIDAD, textoBase, textoPorcion } from '../../lib/formato';
 import { nombreVariedad, normalizar, separarEstimacion } from '../../lib/texto';
-import { ordenarNutrientes } from '../../lib/nutrientes';
+import { colorNutriente, ordenarNutrientes } from '../../lib/nutrientes';
 import { MarcaEstimada } from '../../components/ui/MarcaEstimada';
 import type { EstadoVolver } from './TiposAlimentoPage';
 import type { Alimento, DatosTipoAlimento, TipoAlimento, VariedadDeTipo } from '../../models';
@@ -393,7 +393,7 @@ function TarjetaVariedad({
             <tbody className="divide-y divide-slate-100">
               {nutrientes.map((n) => (
                 <tr key={n.id}>
-                  <td className="px-5 py-1.5 text-slate-700">{n.nombre}</td>
+                  <td className={`px-5 py-1.5 ${colorNutriente(n.nombre, 'text-slate-700')}`}>{n.nombre}</td>
                   <td className="px-3 py-1.5 text-right tabular-nums text-slate-900">
                     {formatearNumero(n.cantidadPor100g)} {n.unidadMedida}
                   </td>

@@ -22,7 +22,7 @@ import { EncabezadoPagina, Insignia, MensajeError, Tarjeta } from '../../compone
 import { gramosDe, kcalDe, UNIDADES_MAXIMAS_POR_COMIDA } from '../../lib/calorias';
 import { erroresPorCampo } from '../../lib/errores';
 import { abreviaturaUnidad, formatearKcal, formatearNumero, textoBase } from '../../lib/formato';
-import { ordenarNutrientes } from '../../lib/nutrientes';
+import { colorNutriente, ordenarNutrientes } from '../../lib/nutrientes';
 import { nombreVariedad, separarEstimacion } from '../../lib/texto';
 import type { Alimento, AlimentoDeComida, Comida, TipoNutriente } from '../../models';
 
@@ -339,7 +339,7 @@ export function ComidaFormPage() {
               <dl className="grid gap-x-6 gap-y-2 px-5 pb-5 text-sm sm:grid-cols-2">
                 {nutrientesTotales.map((n) => (
                   <div key={n.nombre} className="flex justify-between gap-3 border-b border-slate-100 pb-1">
-                    <dt className="text-slate-600">{n.nombre}</dt>
+                    <dt className={colorNutriente(n.nombre)}>{n.nombre}</dt>
                     <dd className="font-medium tabular-nums text-slate-900">
                       {formatearNumero(n.cantidad)} {n.unidadMedida}
                     </dd>

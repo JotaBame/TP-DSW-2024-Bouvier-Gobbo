@@ -27,14 +27,14 @@ interface Enlace {
   icono: LucideIcon;
 }
 
-/** Lo que tiene cualquier usuario (los admins también). */
+/** Lo que tiene cualquier usuario (los admins también). Alimentos va siempre debajo de Inicio. */
 const MENU_USUARIO: Enlace[] = [
   { a: '/', texto: 'Inicio', icono: House },
+  { a: '/alimentos', texto: 'Alimentos', icono: Apple },
   { a: '/comidas', texto: 'Comidas', icono: UtensilsCrossed },
   { a: '/dietas', texto: 'Dietas', icono: ClipboardList },
   { a: '/calendario', texto: 'Calendario', icono: CalendarRange },
   { a: '/historial', texto: 'Historial', icono: History },
-  { a: '/alimentos', texto: 'Alimentos', icono: Apple },
   { a: '/perfil', texto: 'Perfil', icono: CircleUserRound },
 ];
 
@@ -45,7 +45,7 @@ const MENU_ADMIN: Enlace[] = [
 ];
 
 /** Los que van siempre a la vista en la barra inferior del celular. El resto queda en "Más". */
-const EN_BARRA_INFERIOR = ['/', '/comidas', '/dietas', '/alimentos'];
+const EN_BARRA_INFERIOR = ['/', '/alimentos', '/comidas', '/dietas'];
 
 /** Medidas del logo: el moai y el nombre. */
 const TAMANIO_LOGO = {
