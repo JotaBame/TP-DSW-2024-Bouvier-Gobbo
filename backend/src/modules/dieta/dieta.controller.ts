@@ -15,8 +15,8 @@ import { Usuario } from '../usuario/usuario.entity.js';
 import { diasConsumidos, pedirConfirmacion, prepararSeguimientos, quitarPendientesDeHoy } from '../seguimiento/seguimiento.service.js';
 import { Dieta } from './dieta.entity.js';
 import { ComidaDieta, DIAS_EN_ORDEN, type DiaSemana } from './comida-dieta.entity.js';
-import { idDietaSeguida, kcalDiariasDeDieta, POPULATE_DIETA } from './dieta.service.js';
-import { NOMBRE_DIA, presentarDieta, presentarDietaResumen } from './dieta.presentar.js';
+import { idDietaSeguida, necesidadesDeDieta, POPULATE_DIETA } from './dieta.service.js';
+import { presentarDieta, presentarDietaResumen } from './dieta.presentar.js';
 import type { DatosDieta, ParamDietaDeUsuario } from './dieta.schemas.js';
 
 /** "Hoy" para el usuario que hace el pedido, en la zona horaria de su navegador. */
@@ -32,27 +32,15 @@ async function nombreGenerico(em: EntityManager, idUsuario: number) {
   return `${PREFIJO_NOMBRE_GENERICO} ${n}`;
 }
 
-/** Cada comida de un mismo día va en un horario distinto. */
-function verificarHorariosDistintos(dieta: Dieta) {
-  const ocupados = new Set<string>();
-  for (const cd of dieta.comidas.getItems()) {
-    const clave = `${cd.diaSemana} ${cd.horario}`;
-    if (ocupados.has(clave)) {
-      throw new ErrorHttp(400, `Hay dos comidas el ${NOMBRE_DIA[cd.diaSemana]} a las ${cd.horario}. Cada comida del día va en un horario distinto.`);
-    }
-    ocupados.add(clave);
-  }
-}
-
 async function buscarDietaPropia(em: EntityManager, id: number, idUsuario: number) {
   const dieta = await em.findOne(Dieta, { id, usuario: idUsuario }, { populate: POPULATE_DIETA });
   if (!dieta) throw noEncontrado('La dieta');
   return dieta;
 }
 
-/** La dieta con su semana, sus kcalDiarias y sus avisos. */
+/** La dieta con su semana, sus kcalDiarias, los gramos de cada macronutriente y sus avisos. */
 async function respuestaDieta(em: EntityManager, dieta: Dieta, idUsuario: number, hoy: string, dia?: DiaSemana) {
-  return presentarDieta(dieta, await idDietaSeguida(em, idUsuario), await kcalDiariasDeDieta(em, dieta, hoy), dia);
+  return presentarDieta(dieta, await idDietaSeguida(em, idUsuario), await necesidadesDeDieta(em, dieta, hoy), dia);
 }
 
 export async function listar(_req: Request, res: Response) {
@@ -154,7 +142,6 @@ async function sincronizarComidas(em: EntityManager, dieta: Dieta, lista: NonNul
     }
   }
   for (const cd of borradas) dieta.comidas.remove(cd);
-  verificarHorariosDistintos(dieta);
 }
 
 export async function crear(_req: Request, res: Response) {
@@ -253,7 +240,6 @@ export async function copiarPorCodigo(_req: Request, res: Response) {
   for (const [i, diaSemana, horario] of semana) {
     dieta.comidas.add(em.create(ComidaDieta, { dieta, comida: comidas[i]!, diaSemana, horario }));
   }
-  verificarHorariosDistintos(dieta);
   await em.flush();
   em.clear();
   const datos = await respuestaDieta(em, await buscarDietaPropia(em, dieta.id, idUsuario), idUsuario, hoy);

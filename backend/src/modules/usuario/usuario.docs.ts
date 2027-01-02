@@ -57,12 +57,11 @@ export const docsUsuarios: DocsDeModulo = {
       respuestas: { 200: datos(z.array(respuestaPeso)) },
     },
     'PATCH /perfil/historial-peso/:id': {
-      resumen: 'Cambia el peso o la fecha de uno de tus pesos.',
-      detalle:
-        'Se manda solo lo que cambia. La fecha no puede ser posterior a hoy. Si es el más nuevo, cambia tu peso actual y con él las calorías diarias de tus dietas.',
+      resumen: 'Cambia uno de tus pesos.',
+      detalle: 'Solo cambia el peso: la fecha queda como estaba. Si es el más nuevo, cambia tu peso actual y con él las calorías diarias de tus dietas.',
       ejemplo: { peso: 61.2 },
       respuestas: { 200: datos(respuestaPeso) },
-      errores: { 400: 'No vino ni el peso ni la fecha, o la fecha es posterior a hoy.', 404: 'Ese peso no existe o no es tuyo.' },
+      errores: { 404: 'Ese peso no existe o no es tuyo.' },
     },
     'DELETE /perfil/historial-peso/:id': {
       resumen: 'Borra uno de tus pesos.',

@@ -105,14 +105,13 @@ async function buscarPesoPropio(em: EntityManager, id: number, idUsuario: number
   return entrada;
 }
 
-/** Cambia el peso o la fecha de una entrada del historial propio. La fecha no puede ser posterior a hoy. */
+/** Cambia el peso de una entrada del historial propio. La fecha no se cambia. */
 export async function modificarPeso(_req: Request, res: Response) {
   const { id } = res.locals.params as ParamId;
-  const { peso, fecha } = res.locals.body as DatosModificarPeso;
+  const { peso } = res.locals.body as DatosModificarPeso;
   const em = orm().em;
   const entrada = await buscarPesoPropio(em, id, idUsuarioActual(res.locals));
-  if (fecha !== undefined && fecha > hoyIso(zonaHorariaDe(res.locals))) throw new ErrorHttp(400, 'La fecha no puede ser posterior a hoy.');
-  em.assign(entrada, { ...(peso !== undefined && { peso }), ...(fecha !== undefined && { fecha }) });
+  entrada.peso = peso;
   await em.flush();
   res.json({ datos: { id: entrada.id, fecha: entrada.fecha, peso: entrada.peso } satisfies RespuestaPeso });
 }

@@ -9,14 +9,14 @@ import { idUsuarioActual } from '../../shared/auth/middlewares.js';
 import { fechaDe, hoyIso } from '../../shared/fechas.js';
 import { zonaHorariaDe } from '../../shared/http/zona-horaria.js';
 import { Usuario } from '../usuario/usuario.entity.js';
-import { kcalDiariasDeDieta } from '../dieta/dieta.service.js';
+import { necesidadesDeDieta } from '../dieta/dieta.service.js';
 import { porcentaje } from '../calorias/calorias.js';
 import { EstadoSeguimiento, SeguimientoComida } from './seguimiento-comida.entity.js';
 import { prepararSeguimientos, resumenDelDia } from './seguimiento.service.js';
 
 /**
  * Resumen de un día (por defecto, hoy): las comidas con su estado, las calorías y nutrientes consumidos,
- * y las kcalDiarias de la dieta que sigue. Antes deja al día los seguimientos.
+ * y las kcalDiarias y los macronutrientes de la dieta que sigue. Antes deja al día los seguimientos.
  */
 export async function verDia(_req: Request, res: Response) {
   const em = orm().em;
@@ -28,12 +28,14 @@ export async function verDia(_req: Request, res: Response) {
   const resumen = await resumenDelDia(em, idUsuario, fecha);
   const usuario = await em.findOneOrFail(Usuario, idUsuario, { populate: ['dietaActual'] });
   const dieta = usuario.dietaActual ?? null;
-  const kcalDiarias = dieta ? await kcalDiariasDeDieta(em, dieta, hoy) : null;
+  const necesidades = dieta ? await necesidadesDeDieta(em, dieta, hoy) : null;
+  const kcalDiarias = necesidades?.kcalDiarias ?? null;
   res.json({
     datos: {
       ...resumen,
       dieta: dieta ? { id: dieta.id, objetivoDieta: dieta.objetivoDieta } : null,
       kcalDiarias,
+      macrosDiarios: necesidades?.macrosDiarios ?? null,
       /** Qué parte de las kcalDiarias ya consumió. */
       porcentajeDeKcalDiarias: kcalDiarias ? porcentaje(resumen.caloriasConsumidas, kcalDiarias) : 0,
     },

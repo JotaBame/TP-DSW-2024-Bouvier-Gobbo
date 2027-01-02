@@ -5,6 +5,7 @@ import { fechaIso, horaHHMM } from '../../shared/http/schemas-comunes.js';
 import { respuestaNutrienteSumado, tieneAlimentosDadosDeBaja } from '../comida/comida.docs.js';
 import { DiaSemana } from '../dieta/comida-dieta.entity.js';
 import { EstadoSeguimiento } from './seguimiento-comida.entity.js';
+import { macrosDiarios } from '../dieta/dieta.docs.js';
 
 /** Las comidas de un día con su estado, y las cuentas de ese día. */
 export const respuestaResumenDelDia = z.object({
@@ -36,6 +37,7 @@ export const respuestaDiaDeSeguimiento = respuestaResumenDelDia
   .extend({
     dieta: z.object({ id: z.number(), objetivoDieta: z.string() }).nullable().meta({ description: 'La dieta que sigue, o null.' }),
     kcalDiarias: z.number().nullable().meta({ description: 'Las de la dieta que sigue, o null.' }),
+    macrosDiarios: macrosDiarios.nullable().meta({ description: 'Los gramos por día de la dieta que sigue, o null.' }),
     porcentajeDeKcalDiarias: z.number().meta({ description: 'Qué parte de las kcalDiarias ya consumió.' }),
   })
   .meta({ id: 'DiaDeSeguimiento' });

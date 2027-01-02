@@ -128,7 +128,13 @@ Para comparar, en la misma tabla: Ricotta semidescremada 0,4 mg de hierro; Yogur
 * Se le restan 500 kcal si el peso objetivo de la dieta es menor que el peso actual, se le suman 500 si es mayor, y queda igual si son iguales.
 * Si las comidas de un día de la dieta se alejan más de un 2% de ese valor, la API devuelve un aviso (no impide guardarla).
 
-Fuente: Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. "A new predictive equation for resting energy expenditure in healthy individuals". The American Journal of Clinical Nutrition, 1990; 51(2): 241-247. El código está en `backend/src/modules/calorias/calorias.ts`.
+Con esas kcal y el mismo peso salen los gramos de cada macronutriente por día (`macrosDiarios`):
+
+* Proteínas: 1,6 g por kg de peso.
+* Grasas: el 30% de las kcal diarias, a 9 kcal por gramo.
+* Carbohidratos: las kcal que sobran, a 4 kcal por gramo (0 si no sobra nada).
+
+Fuentes: Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Koh YO. "A new predictive equation for resting energy expenditure in healthy individuals". The American Journal of Clinical Nutrition, 1990; 51(2): 241-247. Para las proteínas, Morton RW y otros, "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults", British Journal of Sports Medicine, 2018; 52(6): 376-384. Para las grasas, el máximo del 30% que recomienda la OMS en su hoja informativa "Alimentación sana". El código está en `backend/src/modules/calorias/calorias.ts`.
 
 ## Seguimiento diario
 

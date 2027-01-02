@@ -151,7 +151,7 @@ El perfil propio y, para los admins, la gestión de usuarios. Mandar `peso` en u
 | [GET /api/usuarios/perfil](#get-apiusuariosperfil) | 🔒 | Tus datos. |
 | [PATCH /api/usuarios/perfil](#patch-apiusuariosperfil) | 🔒 | Cambia tus datos personales. |
 | [GET /api/usuarios/perfil/historial-peso](#get-apiusuariosperfilhistorial-peso) | 🔒 | Tus pesos con su fecha, del más nuevo al más viejo. |
-| [PATCH /api/usuarios/perfil/historial-peso/{id}](#patch-apiusuariosperfilhistorial-pesoid) | 🔒 | Cambia el peso o la fecha de uno de tus pesos. |
+| [PATCH /api/usuarios/perfil/historial-peso/{id}](#patch-apiusuariosperfilhistorial-pesoid) | 🔒 | Cambia uno de tus pesos. |
 | [DELETE /api/usuarios/perfil/historial-peso/{id}](#delete-apiusuariosperfilhistorial-pesoid) | 🔒 | Borra uno de tus pesos. |
 | [GET /api/usuarios](#get-apiusuarios) | 🛡️ | Listado de usuarios. |
 | [POST /api/usuarios](#post-apiusuarios) | 🛡️ | Da de alta un usuario, que puede ser admin. |
@@ -220,18 +220,17 @@ Tus pesos con su fecha, del más nuevo al más viejo.
 
 ### PATCH /api/usuarios/perfil/historial-peso/{id}
 
-Cambia el peso o la fecha de uno de tus pesos.
+Cambia uno de tus pesos.
 
 🔒 Pide iniciar sesión.
 
-Se manda solo lo que cambia. La fecha no puede ser posterior a hoy. Si es el más nuevo, cambia tu peso actual y con él las calorías diarias de tus dietas.
+Solo cambia el peso: la fecha queda como estaba. Si es el más nuevo, cambia tu peso actual y con él las calorías diarias de tus dietas.
 
 Cuerpo:
 
 | Campo | Tipo | Obligatorio | Notas |
 |:-|:-|:-|:-|
-| `peso` | número | no | desde 20, hasta 500 |
-| `fecha` | fecha AAAA-MM-DD | no |  |
+| `peso` | número | sí | desde 20, hasta 500 |
 
 Ejemplo:
 
@@ -244,7 +243,7 @@ Ejemplo:
 | Código | Respuesta |
 |:-|:-|
 | 200 | Salió bien. `datos`: [PesoDelHistorial](#pesodelhistorial). |
-| 400 | No vino ni el peso ni la fecha, o la fecha es posterior a hoy. Datos inválidos: los detalles dicen qué campo. |
+| 400 | Datos inválidos: los detalles dicen qué campo. |
 | 401 | Falta el token, no es válido o venció. |
 | 404 | Ese peso no existe o no es tuyo. No existe, o no es tuyo. |
 
@@ -1327,7 +1326,7 @@ Arma una dieta.
 
 🔒 Pide iniciar sesión.
 
-Caso de uso "Usuario arma dieta". Sin `objetivoDieta` (o vacío) se llama "Dieta 1", "Dieta 2"... `diaSemana: "todos"` pone la comida los 7 días. No puede haber dos comidas el mismo día a la misma hora. Sin `duracionEnDias` (o con null) no tiene fecha de fin.
+Caso de uso "Usuario arma dieta". Sin `objetivoDieta` (o vacío) se llama "Dieta 1", "Dieta 2"... `diaSemana: "todos"` pone la comida los 7 días. Sin `duracionEnDias` (o con null) no tiene fecha de fin.
 
 Cuerpo:
 
@@ -1362,7 +1361,7 @@ Ejemplo:
 | Código | Respuesta |
 |:-|:-|
 | 201 | Se creó. `datos`: [Dieta](#dieta). |
-| 400 | Alguna comida de la lista no existe o no es tuya, o hay dos comidas el mismo día a la misma hora. Datos inválidos: los detalles dicen qué campo. |
+| 400 | Alguna comida de la lista no existe o no es tuya. Datos inválidos: los detalles dicen qué campo. |
 | 401 | Falta el token, no es válido o venció. |
 
 ### GET /api/dietas/seguida
@@ -1494,7 +1493,7 @@ Ejemplo:
 | Código | Respuesta |
 |:-|:-|
 | 200 | Salió bien. `datos`: [Dieta](#dieta). |
-| 400 | Alguna comida de la lista no existe o no es tuya, o hay dos comidas el mismo día a la misma hora. Datos inválidos: los detalles dicen qué campo. |
+| 400 | Alguna comida de la lista no existe o no es tuya. Datos inválidos: los detalles dicen qué campo. |
 | 401 | Falta el token, no es válido o venció. |
 | 404 | No existe, o no es tuyo. |
 | 409 | Cambia días ya consumidos: hay que repetir el pedido con `?confirmar=true`. |
@@ -1537,7 +1536,7 @@ Ejemplo:
 | Código | Respuesta |
 |:-|:-|
 | 200 | Salió bien. `datos`: [Dieta](#dieta). |
-| 400 | Alguna comida de la lista no existe o no es tuya, o hay dos comidas el mismo día a la misma hora. Datos inválidos: los detalles dicen qué campo. |
+| 400 | Alguna comida de la lista no existe o no es tuya. Datos inválidos: los detalles dicen qué campo. |
 | 401 | Falta el token, no es válido o venció. |
 | 404 | No existe, o no es tuyo. |
 | 409 | Cambia días ya consumidos: hay que repetir el pedido con `?confirmar=true`. |
@@ -1760,6 +1759,7 @@ Los objetos que vienen en `datos`, y el que llega cuando hay un error.
 | `dieta.id` | número |  |
 | `dieta.objetivoDieta` | texto |  |
 | `kcalDiarias` |  | Las de la dieta que sigue, o null. |
+| `macrosDiarios` | [MacrosDiarios](#macrosdiarios) o null | Los gramos por día de la dieta que sigue, o null. |
 | `porcentajeDeKcalDiarias` | número | Qué parte de las kcalDiarias ya consumió. |
 
 ### Dieta
@@ -1775,6 +1775,7 @@ Los objetos que vienen en `datos`, y el que llega cuando hay un error.
 | `seguida` | true o false | Si es la dieta que seguís. |
 | `cantidadComidas` | número |  |
 | `kcalDiarias` | número | Las que necesita el usuario por día (ver "Calorías diarias" en el README). |
+| `macrosDiarios` | [MacrosDiarios](#macrosdiarios) |  |
 | `semana` | lista de objeto |  |
 | `semana[].diaSemana` | `domingo`, `lunes`, `martes`, `miercoles`, `jueves`, `viernes`, `sabado` |  |
 | `semana[].comidas` | lista de objeto |  |
@@ -1812,6 +1813,16 @@ Lo que devuelve la API cuando algo sale mal.
 | `mensaje` | texto | Para mostrarle al usuario. |
 | `detalles` | lista de objeto o objeto | Si los datos no son válidos (400), una lista con el `campo` y el `problema` de cada uno. Si hace falta confirmar (409), `{ "requiereConfirmacion": true }`. |
 | `detalles.requiereConfirmacion` | `true` |  |
+
+### MacrosDiarios
+
+Gramos por día, enteros (ver "Calorías diarias" en el README).
+
+| Campo | Tipo | Notas |
+|:-|:-|:-|
+| `proteinas` | número | 1,6 g por kg del último peso. |
+| `grasas` | número | El 30% de las kcalDiarias (9 kcal por gramo). |
+| `carbohidratos` | número | Las kcal que sobran (4 kcal por gramo). 0 si no sobra nada. |
 
 ### Nutriente
 
