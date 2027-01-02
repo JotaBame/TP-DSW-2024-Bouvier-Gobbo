@@ -313,6 +313,31 @@ describe('perfil e historial de peso', () => {
     expect(historial.body.datos.map((h: { peso: number }) => h.peso)).toEqual([59.5, 60]);
   });
 
+  it('el usuario cambia y borra sus pesos, pero no los de otro ni el único que le queda', async () => {
+    const usuario = await login('usuario@test.com', 'Usuario12345');
+    const otro = await login('otro@test.com', 'Otro123456');
+    const historial = async () =>
+      (await request(app).get('/api/usuarios/perfil/historial-peso').set(usuario).expect(200)).body.datos as { id: number; fecha: string; peso: number }[];
+    const [nuevo, viejo] = await historial();
+    const ruta = (id: number) => `/api/usuarios/perfil/historial-peso/${id}`;
+
+    // El de otro usuario responde como si no existiera.
+    await request(app).patch(ruta(viejo.id)).set(otro).send({ peso: 80 }).expect(404);
+    await request(app).delete(ruta(viejo.id)).set(otro).expect(404);
+
+    const cambiado = await request(app).patch(ruta(viejo.id)).set(usuario).send({ peso: 61, fecha: '2026-06-01' }).expect(200);
+    expect(cambiado.body.datos).toEqual({ id: viejo.id, fecha: '2026-06-01', peso: 61 });
+    await request(app).patch(ruta(viejo.id)).set(usuario).send({}).expect(400);
+    await request(app).patch(ruta(viejo.id)).set(usuario).send({ fecha: '2999-01-01' }).expect(400);
+    await request(app).patch(ruta(viejo.id)).set(usuario).send({ peso: 5 }).expect(400);
+
+    // Borrar el más nuevo deja como peso actual el anterior.
+    await request(app).delete(ruta(nuevo.id)).set(usuario).expect(204);
+    expect((await historial()).map((h) => [h.fecha, h.peso])).toEqual([['2026-06-01', 61]]);
+    expect((await request(app).get('/api/usuarios/perfil').set(usuario).expect(200)).body.datos.peso).toBe(61);
+    await request(app).delete(ruta(viejo.id)).set(usuario).expect(409);
+  });
+
   it('el admin puede borrar a un usuario que sigue una dieta', async () => {
     const admin = await login('admin@test.com', 'Admin12345');
     const usuarios = await request(app).get('/api/usuarios?esAdmin=false').set(admin).expect(200);

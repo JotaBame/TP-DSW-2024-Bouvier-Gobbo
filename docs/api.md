@@ -151,6 +151,8 @@ El perfil propio y, para los admins, la gestión de usuarios. Mandar `peso` en u
 | [GET /api/usuarios/perfil](#get-apiusuariosperfil) | 🔒 | Tus datos. |
 | [PATCH /api/usuarios/perfil](#patch-apiusuariosperfil) | 🔒 | Cambia tus datos personales. |
 | [GET /api/usuarios/perfil/historial-peso](#get-apiusuariosperfilhistorial-peso) | 🔒 | Tus pesos con su fecha, del más nuevo al más viejo. |
+| [PATCH /api/usuarios/perfil/historial-peso/{id}](#patch-apiusuariosperfilhistorial-pesoid) | 🔒 | Cambia el peso o la fecha de uno de tus pesos. |
+| [DELETE /api/usuarios/perfil/historial-peso/{id}](#delete-apiusuariosperfilhistorial-pesoid) | 🔒 | Borra uno de tus pesos. |
 | [GET /api/usuarios](#get-apiusuarios) | 🛡️ | Listado de usuarios. |
 | [POST /api/usuarios](#post-apiusuarios) | 🛡️ | Da de alta un usuario, que puede ser admin. |
 | [GET /api/usuarios/{id}](#get-apiusuariosid) | 🛡️ | Un usuario. |
@@ -215,6 +217,52 @@ Tus pesos con su fecha, del más nuevo al más viejo.
 |:-|:-|
 | 200 | Salió bien. `datos`: lista de [PesoDelHistorial](#pesodelhistorial). |
 | 401 | Falta el token, no es válido o venció. |
+
+### PATCH /api/usuarios/perfil/historial-peso/{id}
+
+Cambia el peso o la fecha de uno de tus pesos.
+
+🔒 Pide iniciar sesión.
+
+Se manda solo lo que cambia. La fecha no puede ser posterior a hoy. Si es el más nuevo, cambia tu peso actual y con él las calorías diarias de tus dietas.
+
+Cuerpo:
+
+| Campo | Tipo | Obligatorio | Notas |
+|:-|:-|:-|:-|
+| `peso` | número | no | desde 20, hasta 500 |
+| `fecha` | fecha AAAA-MM-DD | no |  |
+
+Ejemplo:
+
+```json
+{
+  "peso": 61.2
+}
+```
+
+| Código | Respuesta |
+|:-|:-|
+| 200 | Salió bien. `datos`: [PesoDelHistorial](#pesodelhistorial). |
+| 400 | No vino ni el peso ni la fecha, o la fecha es posterior a hoy. Datos inválidos: los detalles dicen qué campo. |
+| 401 | Falta el token, no es válido o venció. |
+| 404 | Ese peso no existe o no es tuyo. No existe, o no es tuyo. |
+
+### DELETE /api/usuarios/perfil/historial-peso/{id}
+
+Borra uno de tus pesos.
+
+🔒 Pide iniciar sesión.
+
+Si era el más nuevo, tu peso actual pasa a ser el anterior.
+
+| Código | Respuesta |
+|:-|:-|
+| 204 | Salió bien. No devuelve nada. |
+| 400 | Datos inválidos: los detalles dicen qué campo. |
+| 401 | Falta el token, no es válido o venció. |
+| 404 | Ese peso no existe o no es tuyo. No existe, o no es tuyo. |
+| 409 | Es el único peso que tenés: se puede cambiar, pero no borrar. |
 
 ### GET /api/usuarios
 

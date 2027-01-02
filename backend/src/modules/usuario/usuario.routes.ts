@@ -6,12 +6,24 @@ import {
   schemaCrearUsuario,
   schemaFiltroUsuarios,
   schemaModificarPerfil,
+  schemaModificarPeso,
   schemaModificarUsuario,
   schemaReemplazarUsuario,
 } from './usuario.schemas.js';
 import { listarDeUsuario, obtenerDeUsuario } from '../dieta/dieta.controller.js';
 import { paramDietaDeUsuario, schemaFiltroSemana } from '../dieta/dieta.schemas.js';
-import { crear, eliminar, listar, modificar, modificarPerfil, obtener, verHistorialPeso, verPerfil } from './usuario.controller.js';
+import {
+  crear,
+  eliminar,
+  eliminarPeso,
+  listar,
+  modificar,
+  modificarPerfil,
+  modificarPeso,
+  obtener,
+  verHistorialPeso,
+  verPerfil,
+} from './usuario.controller.js';
 
 export const rutasUsuarios = Router();
 
@@ -19,6 +31,8 @@ export const rutasUsuarios = Router();
 rutasUsuarios.get('/perfil', autenticar, verPerfil);
 rutasUsuarios.patch('/perfil', autenticar, validar({ body: schemaModificarPerfil }), modificarPerfil);
 rutasUsuarios.get('/perfil/historial-peso', autenticar, verHistorialPeso);
+rutasUsuarios.patch('/perfil/historial-peso/:id', autenticar, validar({ params: paramId, body: schemaModificarPeso }), modificarPeso);
+rutasUsuarios.delete('/perfil/historial-peso/:id', autenticar, validar({ params: paramId }), eliminarPeso);
 
 // Gestión de usuarios: solo admins.
 rutasUsuarios.use(autenticar, soloAdmin);
