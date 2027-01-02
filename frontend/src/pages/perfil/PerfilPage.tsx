@@ -1,5 +1,5 @@
-// Perfil del usuario logueado: datos personales, historial de peso (gráfico y carga de un peso
-// nuevo) y cambio de contraseña. El peso se carga aparte porque cada peso queda en el historial.
+// Perfil del usuario logueado: datos personales, historial de peso (gráfico, carga de un peso
+// nuevo y cambio o borrado de los cargados) y cambio de contraseña. El peso se carga aparte porque cada peso queda en el historial.
 import { useEffect, useState, type FormEvent } from 'react';
 import { KeyRound, LogOut, Plus, Save, Scale } from 'lucide-react';
 import { authServicio, perfilServicio } from '../../api/servicios';
@@ -12,6 +12,8 @@ import { Campo, CampoContraseña } from '../../components/ui/Campo';
 import { EncabezadoPagina, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { CamposPersonales, datosDesdeForm, FORM_PERSONAL_VACIO, formDesdeDatos, PESO_MAXIMO, PESO_MINIMO } from '../../components/CamposPersonales';
 import { GraficoPeso } from '../../components/graficos/GraficoPeso';
+import { ListaPesos } from '../../components/perfil/ListaPesos';
+import { problemaDeContraseña, REQUISITOS_CONTRASEÑA } from '../../lib/contraseña';
 import { erroresPorCampo } from '../../lib/errores';
 import { formatearFecha, formatearNumero } from '../../lib/formato';
 
@@ -32,6 +34,8 @@ export function PerfilPage() {
   const [nueva, setNueva] = useState('');
   const [erroresClave, setErroresClave] = useState<Record<string, string>>({});
   const [cambiando, setCambiando] = useState(false);
+  // Después del primer intento, lo que le falta a la contraseña nueva se actualiza mientras se escribe.
+  const [intentoClave, setIntentoClave] = useState(false);
 
   useEffect(() => {
     if (perfil.datos) setPersonales(formDesdeDatos(perfil.datos));
@@ -73,6 +77,8 @@ export function PerfilPage() {
 
   async function cambiarContraseña(e: FormEvent) {
     e.preventDefault();
+    setIntentoClave(true);
+    if (problemaDeContraseña(nueva)) return;
     setCambiando(true);
     setErroresClave({});
     try {
@@ -80,6 +86,7 @@ export function PerfilPage() {
       avisar('exito', 'Contraseña cambiada.');
       setActual('');
       setNueva('');
+      setIntentoClave(false);
     } catch (err) {
       setErroresClave(erroresPorCampo(err));
       avisar('error', mensajeDeError(err));
@@ -152,7 +159,17 @@ export function PerfilPage() {
             </div>
             {historial.error && <MensajeError mensaje={historial.error} onReintentar={historial.recargar} />}
             {pesos.length > 0 ? (
-              <GraficoPeso historial={pesos} />
+              <>
+                <GraficoPeso historial={pesos} />
+                <ListaPesos
+                  pesos={pesos}
+                  onCambio={async () => {
+                    const [actualizado] = await Promise.all([perfilServicio.ver(), historial.recargar()]);
+                    actualizarUsuario(actualizado);
+                    perfil.setDatos(actualizado);
+                  }}
+                />
+              </>
             ) : (
               !historial.cargando && <p className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">Todavía no cargaste ningún peso.</p>
             )}
@@ -178,7 +195,15 @@ export function PerfilPage() {
                 <KeyRound className="size-4" /> Cambiar contraseña
               </h2>
               <CampoContraseña etiqueta="Contraseña actual" autoComplete="current-password" required value={actual} onChange={(e) => setActual(e.target.value)} error={erroresClave.contraseñaActual} />
-              <CampoContraseña etiqueta="Contraseña nueva" autoComplete="new-password" required minLength={8} maxLength={72} value={nueva} onChange={(e) => setNueva(e.target.value)} error={erroresClave.contraseñaNueva} ayuda="Al menos 8 caracteres, con una mayúscula, una minúscula y un número." />
+              <CampoContraseña
+                etiqueta="Contraseña nueva"
+                aclaracion={REQUISITOS_CONTRASEÑA}
+                autoComplete="new-password"
+                required
+                value={nueva}
+                onChange={(e) => setNueva(e.target.value)}
+                error={(intentoClave ? problemaDeContraseña(nueva) : undefined) ?? erroresClave.contraseñaNueva}
+              />
               <Boton type="submit" variante="secundario" cargando={cambiando} className="w-full">
                 Cambiar contraseña
               </Boton>

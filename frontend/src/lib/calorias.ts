@@ -36,7 +36,7 @@ const FACTOR_ACTIVIDAD: Record<NivelActividad, number> = { bajo: 1.2, medio: 1.5
 /** Kcal que se restan (para bajar de peso) o se suman (para subir) por día. */
 const AJUSTE_OBJETIVO_KCAL = 500;
 /** Margen fuera del cual se avisa que un día no alcanza o se pasa de las kcalDiarias. */
-export const MARGEN_AVISO = 0.02;
+export const MARGEN_AVISO = 0.025;
 
 function edadEn(fechaNacimiento: string, hoy: string): number {
   const [an, mn, dn] = fechaNacimiento.split('-').map(Number);
@@ -59,7 +59,7 @@ export function kcalDiarias(datos: DatosParaKcal, peso: number, pesoObjetivo: nu
   return Math.round(enReposo * FACTOR_ACTIVIDAD[datos.nivelActividad] + Math.sign(pesoObjetivo - peso) * AJUSTE_OBJETIVO_KCAL);
 }
 
-/** Si las kcal de un día se alejan más del margen (2%) de las kcalDiarias. */
+/** Si las kcal de un día se alejan más del margen (2,5 %) de las kcalDiarias. */
 export function fueraDeMargen(caloriasDelDia: number, kcalDiariasObjetivo: number): boolean {
   return kcalDiariasObjetivo > 0 && Math.abs(caloriasDelDia - kcalDiariasObjetivo) / kcalDiariasObjetivo > MARGEN_AVISO;
 }

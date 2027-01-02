@@ -87,7 +87,7 @@ describe('InicioPage', () => {
     mostrar();
     await userEvent.click(await screen.findByRole('button', { name: 'Ya la comí' }));
     expect(marcar).toHaveBeenCalledWith(8, true);
-    expect(await screen.findByText('No te quedan comidas por hoy.')).toBeInTheDocument();
+    expect(await screen.findByText('Cumpliste con todas tus comidas.')).toBeInTheDocument();
     expect(screen.getByText('1 de 2')).toBeInTheDocument();
     expect(screen.getByText(/Empezaste hoy con esta dieta/)).toBeInTheDocument();
   });
