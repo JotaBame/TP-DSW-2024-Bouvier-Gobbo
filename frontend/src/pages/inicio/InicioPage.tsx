@@ -116,8 +116,8 @@ export function InicioPage() {
   const horaProxima = comidasDeHoy.find((c) => c.estado === 'pendiente' && c.horario >= ahora)?.horario;
   const proximas = comidasDeHoy.filter((c) => c.estado === 'pendiente' && c.horario === horaProxima);
   const porcentaje = kcalDiarias > 0 ? Math.round((hoy.caloriasConsumidas / kcalDiarias) * 100) : 0;
-  // Proteínas, carbohidratos y grasas de lo comido hoy, contra lo que hace falta con el último peso.
-  const macrosObjetivo = kcalDiarias > 0 && usuario?.peso ? macrosDiarios(kcalDiarias, usuario.peso) : null;
+  // Proteínas, carbohidratos y grasas de lo comido hoy, contra lo que hace falta (lo calcula el backend con el último peso).
+  const macrosObjetivo = hoy.macrosDiarios ?? (kcalDiarias > 0 && usuario?.peso ? macrosDiarios(kcalDiarias, usuario.peso) : null);
 
   return (
     <>

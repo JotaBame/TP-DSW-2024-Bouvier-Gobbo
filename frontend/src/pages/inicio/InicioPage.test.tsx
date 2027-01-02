@@ -32,6 +32,7 @@ function dia(consumida: boolean): ResumenDelDia {
     porcentajeDeCalorias: consumida ? 67 : 0,
     kcalDiarias: 2000,
     porcentajeDeKcalDiarias: consumida ? 40 : 0,
+    macrosDiarios: { proteinas: 112, carbohidratos: 480, grasas: 110 },
   };
 }
 

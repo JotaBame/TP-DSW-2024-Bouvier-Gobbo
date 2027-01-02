@@ -32,8 +32,8 @@ export function HistorialPage() {
   const [fecha, setFecha] = useState(sumarDias(hoy, -1));
   const { datos, error, cargando, recargar } = useCarga(() => seguimientoServicio.delDia(fecha), [fecha]);
   const { usuario } = useSesion();
-  // Lo que hacía falta ese día de proteínas, carbohidratos y grasas, con el último peso.
-  const macrosObjetivo = datos?.kcalDiarias && usuario?.peso ? macrosDiarios(datos.kcalDiarias, usuario.peso) : null;
+  // Lo que hacía falta ese día de proteínas, carbohidratos y grasas (lo calcula el backend con el último peso).
+  const macrosObjetivo = datos?.macrosDiarios ?? (datos?.kcalDiarias && usuario?.peso ? macrosDiarios(datos.kcalDiarias, usuario.peso) : null);
 
   const irA = (nueva: string) => {
     if (nueva >= primerDia && nueva <= hoy) setFecha(nueva);
