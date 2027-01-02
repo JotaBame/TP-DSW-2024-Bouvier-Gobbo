@@ -1,10 +1,10 @@
-// Los pesos del historial, uno por renglón, para cambiar el peso o la fecha de cada uno o borrarlo.
+// Los pesos del historial, uno por renglón, para cambiar el peso de cada uno o borrarlo. La fecha no se cambia.
 import { useState } from 'react';
 import { Check, ChevronDown, Pencil, Trash2, X } from 'lucide-react';
 import { perfilServicio } from '../../api/servicios';
 import { mensajeDeError } from '../../hooks/useCarga';
 import { erroresPorCampo } from '../../lib/errores';
-import { formatearFecha, formatearNumero, hoyLocal } from '../../lib/formato';
+import { formatearFecha, formatearNumero } from '../../lib/formato';
 import type { PesoRegistrado } from '../../models';
 import { PESO_MAXIMO, PESO_MINIMO } from '../CamposPersonales';
 import { useAvisos } from '../ui/Avisos';
@@ -99,24 +99,19 @@ export function ListaPesos({ pesos, onCambio }: Props) {
   );
 }
 
-/** Un renglón en modo edición: peso y fecha. Solo se manda lo que cambió. */
+/** Un renglón en modo edición: solo el peso. */
 function EditarPeso({ peso, onCancelar, onGuardado }: { peso: PesoRegistrado; onCancelar: () => void; onGuardado: () => Promise<void> }) {
   const avisar = useAvisos();
   const [valor, setValor] = useState(String(peso.peso));
-  const [fecha, setFecha] = useState(peso.fecha);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
 
   async function guardar() {
-    const datos = {
-      ...(Number(valor) !== peso.peso && { peso: Number(valor) }),
-      ...(fecha !== peso.fecha && { fecha }),
-    };
-    if (Object.keys(datos).length === 0) return onCancelar();
+    if (Number(valor) === peso.peso) return onCancelar();
     setGuardando(true);
     setErrores({});
     try {
-      await perfilServicio.modificarPeso(peso.id, datos);
+      await perfilServicio.modificarPeso(peso.id, Number(valor));
       avisar('exito', 'Peso cambiado.');
       await onGuardado();
     } catch (err) {
@@ -141,7 +136,7 @@ function EditarPeso({ peso, onCancelar, onGuardado }: { peso: PesoRegistrado; on
           if (e.key === 'Escape') onCancelar();
         }}
       >
-        <input type="date" aria-label="Fecha" max={hoyLocal()} required value={fecha} onChange={(e) => setFecha(e.target.value)} className={`${campo} flex-1`} />
+        <span className="flex-1 text-slate-600">{formatearFecha(peso.fecha)}</span>
         <span className="relative">
           <input
             type="number"
@@ -161,7 +156,7 @@ function EditarPeso({ peso, onCancelar, onGuardado }: { peso: PesoRegistrado; on
         <button
           type="button"
           onClick={() => void guardar()}
-          disabled={guardando || !valor || !fecha}
+          disabled={guardando || !valor}
           aria-label="Guardar el peso"
           className="rounded-lg p-1.5 text-marca-700 hover:bg-marca-50 disabled:opacity-40"
         >
@@ -171,7 +166,7 @@ function EditarPeso({ peso, onCancelar, onGuardado }: { peso: PesoRegistrado; on
           <X className="size-4" />
         </button>
       </div>
-      {(errores.peso || errores.fecha) && <p className="mt-1 text-xs text-rose-600">{errores.peso ?? errores.fecha}</p>}
+      {errores.peso && <p className="mt-1 text-xs text-rose-600">{errores.peso}</p>}
     </li>
   );
 }

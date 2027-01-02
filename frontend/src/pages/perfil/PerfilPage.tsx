@@ -34,7 +34,7 @@ export function PerfilPage() {
   const [nueva, setNueva] = useState('');
   const [erroresClave, setErroresClave] = useState<Record<string, string>>({});
   const [cambiando, setCambiando] = useState(false);
-  // Después del primer intento, lo que le falta a la contraseña nueva se actualiza mientras se escribe.
+  // Después del primer intento (o de salir del campo), lo que le falta a la contraseña nueva se actualiza mientras se escribe.
   const [intentoClave, setIntentoClave] = useState(false);
 
   useEffect(() => {
@@ -202,6 +202,8 @@ export function PerfilPage() {
                 required
                 value={nueva}
                 onChange={(e) => setNueva(e.target.value)}
+                // Al salir del campo ya dice lo que le falta, sin esperar a que se mande el formulario.
+                onBlur={() => nueva && setIntentoClave(true)}
                 error={(intentoClave ? problemaDeContraseña(nueva) : undefined) ?? erroresClave.contraseñaNueva}
               />
               <Boton type="submit" variante="secundario" cargando={cambiando} className="w-full">

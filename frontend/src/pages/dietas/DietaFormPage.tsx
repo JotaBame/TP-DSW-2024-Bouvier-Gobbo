@@ -21,7 +21,9 @@ import { SelectorHorario } from '../../components/ui/SelectorHorario';
 import { EncabezadoPagina, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { erroresPorCampo } from '../../lib/errores';
 import { DIAS, formatearKcal, formatearNumero, hoyLocal, NOMBRE_DIA } from '../../lib/formato';
-import { ordenarNutrientes } from '../../lib/nutrientes';
+import { macrosDe, macrosDiarios, type ClaveMacro } from '../../lib/macros';
+import { colorNutriente, ordenarNutrientes } from '../../lib/nutrientes';
+import { MacrosDelDia } from '../../components/MacrosDelDia';
 import { enLista } from '../../lib/texto';
 import type { Comida, ComidaResumen, DiaSemana, TipoNutriente } from '../../models';
 
@@ -90,6 +92,7 @@ export function DietaFormPage() {
   // Las calorías diarias con el peso objetivo que se está escribiendo (sin peso cargado, el backend usa el objetivo).
   const objetivo = Number(pesoObjetivo);
   const kcalObjetivo = usuario && objetivo > 0 ? kcalDiarias(usuario, usuario.peso ?? objetivo, objetivo, hoyLocal()) : null;
+  const macrosObjetivo = kcalObjetivo !== null ? macrosDiarios(kcalObjetivo, usuario?.peso ?? objetivo) : null;
 
   const agregarADia = (diaSemana: DiaSemana, comidaId: number, horario: string) => setFilas([...filas, { clave: nuevaClave(), comidaId, diaSemana, horario }]);
   const cambiarHorario = (clave: string, horario: string) => setFilas(filas.map((f) => (f.clave === clave ? { ...f, horario } : f)));
@@ -225,7 +228,10 @@ export function DietaFormPage() {
             />
           </div>
           {kcalObjetivo !== null && (
-            <p className="mt-4 inline-flex rounded-lg bg-marca-50 px-3 py-1.5 text-sm font-semibold text-marca-800 ring-1 ring-marca-200">Objetivo: {formatearKcal(kcalObjetivo)} diarias</p>
+            <div className="mt-4 space-y-2">
+              <p className="inline-flex rounded-lg bg-marca-50 px-3 py-1.5 text-sm font-semibold text-marca-800 ring-1 ring-marca-200">Objetivo: {formatearKcal(kcalObjetivo)} diarias</p>
+              {macrosObjetivo && <MacrosDelDia objetivo={macrosObjetivo} className="px-1" />}
+            </div>
           )}
         </Tarjeta>
 
@@ -254,6 +260,7 @@ export function DietaFormPage() {
                 comidaPorId={comidaPorId}
                 detalles={detalles}
                 kcalObjetivo={kcalObjetivo}
+                macrosObjetivo={macrosObjetivo}
                 onAgregar={(comidaId, horario) => agregarADia(dia, comidaId, horario)}
                 onHorario={cambiarHorario}
                 onSacar={sacarDeDia}
@@ -317,6 +324,7 @@ interface PropsDia {
   comidaPorId: Map<number, ComidaResumen>;
   detalles: Map<number, Comida>;
   kcalObjetivo: number | null;
+  macrosObjetivo: Record<ClaveMacro, number> | null;
   onAgregar: (comidaId: number, horario: string) => void;
   onHorario: (clave: string, horario: string) => void;
   onSacar: (clave: string) => void;
@@ -325,7 +333,7 @@ interface PropsDia {
   onCopiar: (clave: string) => void;
 }
 
-function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId, detalles, kcalObjetivo, onAgregar, onHorario, onSacar, onCambiarComida, onCopiar }: PropsDia) {
+function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId, detalles, kcalObjetivo, macrosObjetivo, onAgregar, onHorario, onSacar, onCambiarComida, onCopiar }: PropsDia) {
   const [comidaId, setComidaId] = useState('');
   // Vacío mientras la persona no elige una hora: se propone la primera libre con las comidas que el día tiene ahora
   // (cambian al cargar la dieta o al copiar una comida a todos los días). Después de agregar queda la hora usada.
@@ -375,6 +383,8 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId
               {diferencia < 0 ? 'Faltan' : 'Sobran'} {formatearKcal(Math.abs(diferencia))}.
             </p>
           )}
+
+          {macrosObjetivo && filas.length > 0 && <MacrosDelDia objetivo={macrosObjetivo} actual={macrosDe(nutrientes)} className="py-1" />}
 
           {filas.length > 0 && (
             <ul className="divide-y divide-slate-100">
@@ -454,7 +464,7 @@ function DiaDeLaDieta({ dia, filas, abierto, onAlternar, misComidas, comidaPorId
               <dl className="grid gap-x-6 gap-y-1.5 px-3 pb-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
                 {nutrientes.map((n) => (
                   <div key={n.nombre} className="flex justify-between gap-3 border-b border-slate-100 pb-1">
-                    <dt className="text-slate-600">{n.nombre}</dt>
+                    <dt className={colorNutriente(n.nombre)}>{n.nombre}</dt>
                     <dd className="font-medium tabular-nums text-slate-900">
                       {formatearNumero(n.cantidad)} {n.unidadMedida}
                     </dd>

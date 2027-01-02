@@ -19,7 +19,7 @@ export function RegistroPage() {
   const [error, setError] = useState<string | null>(null);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
-  // Después del primer intento, lo que le falta a la contraseña se actualiza mientras se escribe.
+  // Después del primer intento (o de salir del campo), lo que le falta a la contraseña se actualiza mientras se escribe.
   const [intento, setIntento] = useState(false);
   const faltaEnContraseña = intento ? problemaDeContraseña(contraseña) : undefined;
 
@@ -66,6 +66,8 @@ export function RegistroPage() {
           required
           value={contraseña}
           onChange={(e) => setContraseña(e.target.value)}
+          // Al salir del campo ya dice lo que le falta, sin esperar a que se mande el formulario.
+          onBlur={() => contraseña && setIntento(true)}
           error={faltaEnContraseña ?? errores.contraseña}
         />
         <CamposPersonales valores={personales} onCambio={setPersonales} errores={errores} />

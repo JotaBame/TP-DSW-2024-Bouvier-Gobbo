@@ -15,7 +15,9 @@ import { Boton, BotonEnlace } from '../../components/ui/Boton';
 import { Cargando } from '../../components/ui/Cargando';
 import { EncabezadoPagina, EstadoVacio, Insignia, MensajeError, Tarjeta } from '../../components/ui/Tarjeta';
 import { diasEntre, formatearFecha, formatearKcal, hoyLocal, NOMBRE_DIA, sumarDias, textoTiempoConDieta } from '../../lib/formato';
+import { macrosDe, macrosDiarios } from '../../lib/macros';
 import { pedirPermiso, permisoNotificaciones, programarAvisos } from '../../lib/notificaciones';
+import { MacrosDelDia } from '../../components/MacrosDelDia';
 import type { ComidaDelDia } from '../../models';
 
 /** Cada cuánto se revisa cuál es la próxima comida (la hora avanza aunque nadie toque nada). */
@@ -110,6 +112,8 @@ export function InicioPage() {
   // La primera pendiente que todavía no pasó. Si no queda ninguna, no se muestra nada hasta mañana.
   const proxima = hoy.comidas.find((c) => c.estado === 'pendiente' && c.horario >= ahora);
   const porcentaje = kcalDiarias > 0 ? Math.round((hoy.caloriasConsumidas / kcalDiarias) * 100) : 0;
+  // Proteínas, carbohidratos y grasas de lo comido hoy, contra lo que hace falta con el último peso.
+  const macrosObjetivo = kcalDiarias > 0 && usuario?.peso ? macrosDiarios(kcalDiarias, usuario.peso) : null;
 
   return (
     <>
@@ -128,8 +132,9 @@ export function InicioPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-6">
           <Tarjeta className="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center">
-            <div className="flex justify-center">
+            <div className="flex flex-col items-center gap-4">
               <AnilloProgreso porcentaje={porcentaje} titulo={formatearKcal(hoy.caloriasConsumidas)} subtitulo={`de ${formatearKcal(kcalDiarias)}`} />
+              {macrosObjetivo && <MacrosDelDia objetivo={macrosObjetivo} actual={macrosDe(hoy.nutrientesConsumidos)} className="w-full min-w-52" />}
             </div>
             <div className="space-y-4">
               <div>
