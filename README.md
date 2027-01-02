@@ -126,7 +126,7 @@ Para comparar, en la misma tabla: Ricotta semidescremada 0,4 mg de hierro; Yogur
 * Gasto en reposo: 10 × peso (kg) + 6,25 × altura (cm) − 5 × edad (años), más 5 en hombres o menos 161 en mujeres.
 * Se multiplica por el nivel de actividad: bajo 1,2, medio 1,55, alto 1,725.
 * Se le restan 500 kcal si el peso objetivo de la dieta es menor que el peso actual, se le suman 500 si es mayor, y queda igual si son iguales.
-* Si las comidas de un día de la dieta se alejan más de un 2% de ese valor, la API devuelve un aviso (no impide guardarla).
+* Si las comidas de un día de la dieta se alejan más de un 2,5% de ese valor, la API devuelve un aviso (no impide guardarla).
 
 Con esas kcal y el mismo peso salen los gramos de cada macronutriente por día (`macrosDiarios`):
 

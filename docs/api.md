@@ -1788,7 +1788,7 @@ Los objetos que vienen en `datos`, y el que llega cuando hay un error.
 | `semana[].calorias` | número |  |
 | `semana[].diferencia` | número | Calorías del día menos kcalDiarias. |
 | `semana[].porcentajeDiferencia` | número |  |
-| `semana[].fueraDeMargen` | true o false | true si el día se aleja más de un 2% de las kcalDiarias. |
+| `semana[].fueraDeMargen` | true o false | true si el día se aleja más de un 2,5% de las kcalDiarias. |
 | `avisos` | lista de texto | En palabras, los días fuera de margen. No impiden guardar la dieta. |
 
 ### DietaResumen
