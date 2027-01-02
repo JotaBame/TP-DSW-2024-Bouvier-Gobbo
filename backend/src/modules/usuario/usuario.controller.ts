@@ -2,7 +2,7 @@
 import type { Request, Response } from 'express';
 import type { EntityManager } from '@mikro-orm/core';
 import { orm } from '../../shared/db/orm.js';
-import { ErrorHttp } from '../../shared/http/errores.js';
+import { ErrorHttp, noEncontrado } from '../../shared/http/errores.js';
 import { idUsuarioActual } from '../../shared/auth/middlewares.js';
 import type { ParamId } from '../../shared/http/schemas-comunes.js';
 import { hoyIso } from '../../shared/fechas.js';
@@ -12,7 +12,7 @@ import { HistorialPesoUsuario } from './historial-peso-usuario.entity.js';
 import { crearUsuario, pesoActual, registrarPeso } from './usuario.service.js';
 import { presentarUsuario } from './usuario.presentar.js';
 import { Dieta } from '../dieta/dieta.entity.js';
-import type { DatosCrearUsuario } from './usuario.schemas.js';
+import type { DatosCrearUsuario, DatosModificarPeso } from './usuario.schemas.js';
 import type { RespuestaPeso } from './usuario.docs.js';
 
 type DatosUsuario = Partial<Omit<DatosCrearUsuario, 'contraseña'>>;
@@ -96,4 +96,37 @@ export async function verHistorialPeso(_req: Request, res: Response) {
     { orderBy: { fecha: 'desc', id: 'desc' } },
   );
   res.json({ datos: historial.map(({ id, fecha, peso }): RespuestaPeso => ({ id, fecha, peso })) });
+}
+
+/** Busca una entrada del historial del usuario logueado. Si es de otro, responde 404 (no revela que existe). */
+async function buscarPesoPropio(em: EntityManager, id: number, idUsuario: number) {
+  const entrada = await em.findOne(HistorialPesoUsuario, { id, usuario: idUsuario });
+  if (!entrada) throw noEncontrado('Ese peso');
+  return entrada;
+}
+
+/** Cambia el peso o la fecha de una entrada del historial propio. La fecha no puede ser posterior a hoy. */
+export async function modificarPeso(_req: Request, res: Response) {
+  const { id } = res.locals.params as ParamId;
+  const { peso, fecha } = res.locals.body as DatosModificarPeso;
+  const em = orm().em;
+  const entrada = await buscarPesoPropio(em, id, idUsuarioActual(res.locals));
+  if (fecha !== undefined && fecha > hoyIso(zonaHorariaDe(res.locals))) throw new ErrorHttp(400, 'La fecha no puede ser posterior a hoy.');
+  em.assign(entrada, { ...(peso !== undefined && { peso }), ...(fecha !== undefined && { fecha }) });
+  await em.flush();
+  res.json({ datos: { id: entrada.id, fecha: entrada.fecha, peso: entrada.peso } satisfies RespuestaPeso });
+}
+
+/** Borra una entrada del historial propio. El último peso que queda no se borra: el perfil y las calorías lo necesitan. */
+export async function eliminarPeso(_req: Request, res: Response) {
+  const { id } = res.locals.params as ParamId;
+  const idUsuario = idUsuarioActual(res.locals);
+  const em = orm().em;
+  const entrada = await buscarPesoPropio(em, id, idUsuario);
+  if ((await em.count(HistorialPesoUsuario, { usuario: idUsuario })) === 1) {
+    throw new ErrorHttp(409, 'Es el único peso que tenés cargado, así que no se puede borrar. Podés cambiarlo.');
+  }
+  em.remove(entrada);
+  await em.flush();
+  res.status(204).end();
 }
